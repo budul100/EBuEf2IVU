@@ -1,5 +1,5 @@
-﻿using EBuEf2IVU.Shareds.Commons.Enums;
-using System;
+﻿using System;
+using EBuEf2IVU.Shareds.Commons.Enums;
 
 namespace EBuEf2IVU.Shareds.Commons.Models
 {

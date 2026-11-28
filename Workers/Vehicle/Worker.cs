@@ -1,3 +1,5 @@
+using System.Threading;
+using System.Threading.Tasks;
 using EBuEf2IVU.Shareds.Commons.Enums;
 using EBuEf2IVU.Shareds.Commons.EventsArgs;
 using EBuEf2IVU.Shareds.Commons.Extensions;
@@ -8,8 +10,6 @@ using EnumerableExtensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace EBuEf2IVU.Workers.Vehicle
 {
@@ -107,7 +107,6 @@ namespace EBuEf2IVU.Workers.Vehicle
                         else
                         {
                             // Allow other tasks to run
-
                             await Task.Delay(
                                 delay: delay,
                                 cancellationToken: sessionCancellationToken);

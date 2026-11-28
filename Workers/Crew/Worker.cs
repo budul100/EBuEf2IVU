@@ -2,13 +2,13 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
 using EBuEf2IVU.Shareds.Commons.Enums;
 using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Interfaces;
 using EBuEf2IVU.Shareds.Commons.Settings;
 using EnumerableExtensions;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 
 namespace EBuEf2IVU.Workers.Crew
 {
@@ -57,7 +57,6 @@ namespace EBuEf2IVU.Workers.Crew
                         else
                         {
                             // Allow other tasks to run
-
                             await Task.Delay(
                                 delay: delay,
                                 cancellationToken: sessionCancellationToken);

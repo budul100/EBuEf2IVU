@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.Extensions.Configuration;
 using EBuEf2IVU.Services.Message2TrainRunConverter.Extensions;
 using EBuEf2IVU.Shareds.Commons.Interfaces;
 using EBuEf2IVU.Shareds.Commons.Models;
 using EnumerableExtensions;
+using Microsoft.Extensions.Configuration;
 
 namespace EBuEf2IVU.Services.Message2TrainRunConverter
 {

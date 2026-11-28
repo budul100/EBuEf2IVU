@@ -1,22 +1,21 @@
 using System;
 using System.IO;
+using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
 using EBuEf2IVU.Services.TrainPathSender;
 using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Models;
 using EBuEf2IVU.Shareds.Commons.Settings;
 using EBuEf2IVU.Shareds.TestsBase;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Newtonsoft.Json;
-using System.ServiceModel;
 
 namespace EBuEf2IVU.Shareds.TrainPathSenderTests
 {
     // Database must be activated for tests!
-
     public class Tests
         : Base, IDisposable
     {
@@ -133,7 +132,7 @@ namespace EBuEf2IVU.Shareds.TrainPathSenderTests
             try
             {
                 await task.WaitAsync(
-                    TimeSpan.FromSeconds(5), 
+                    TimeSpan.FromSeconds(5),
                     CancellationToken.None);
             }
             catch (CommunicationException)

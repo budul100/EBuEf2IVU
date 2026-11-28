@@ -3,15 +3,15 @@ using System.IO;
 using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using EBuEf2IVU.Services.RealtimeSender;
 using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Interfaces;
 using EBuEf2IVU.Shareds.Commons.Models;
 using EBuEf2IVU.Shareds.TestsBase;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Moq;
 
 namespace EBuEf2IVU.Shareds.RealTimeSenderTests
@@ -74,12 +74,12 @@ namespace EBuEf2IVU.Shareds.RealTimeSenderTests
                 sessionStart: DateTime.Now.TimeOfDay,
                 cancellationToken: cancellationTokenSource.Token));
 
-            // Kurze Verzögerung, damit ExecuteAsync starten kann
+            // Kurze Verzï¿½gerung, damit ExecuteAsync starten kann
             await Task.Delay(100, CancellationToken.None);
 
             sender.Add(trainLeg);
 
-            // Wartezeit für Verarbeitung
+            // Wartezeit fï¿½r Verarbeitung
             await Task.Delay(1000, CancellationToken.None);
 
             var hasCommunicationException = false;

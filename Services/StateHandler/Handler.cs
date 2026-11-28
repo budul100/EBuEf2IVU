@@ -2,12 +2,12 @@
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
 using EBuEf2IVU.Services.StateHandler.Extensions;
 using EBuEf2IVU.Shareds.Commons.Enums;
 using EBuEf2IVU.Shareds.Commons.EventsArgs;
 using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace EBuEf2IVU.Services.StateHandler
 {

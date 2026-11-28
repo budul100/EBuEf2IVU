@@ -26,7 +26,6 @@ namespace EBuEf2IVU.Services.StateHandler.Extensions
         public static Regex GetSessionStatusRegex(this string statusPattern)
         {
             // The new value cannot be created with \d!
-
             var correctedPattern = statusPattern.Replace(
                 oldValue: StatusRegexGroupWildcard,
                 newValue: $"(?<{StatusRegexGroupName}>[0-9])");

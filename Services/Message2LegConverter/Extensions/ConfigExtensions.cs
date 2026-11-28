@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using Microsoft.Extensions.Configuration;
 using EBuEf2IVU.Services.Message2LegConverter.Settings;
 using EBuEf2IVU.Shareds.Commons.Settings;
+using Microsoft.Extensions.Configuration;
 
 namespace EBuEf2IVU.Services.Message2LegConverter.Extensions
 {

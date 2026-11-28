@@ -1,5 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
-using EBuEf2IVU.Services.DatabaseConnector.Models;
+﻿using EBuEf2IVU.Services.DatabaseConnector.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace EBuEf2IVU.Services.DatabaseConnector.Contexts
 {

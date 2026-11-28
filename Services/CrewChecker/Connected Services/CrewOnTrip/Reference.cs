@@ -6,50 +6,56 @@
 //     der Code erneut generiert wird.
 // </auto-generated>
 //------------------------------------------------------------------------------
-
 namespace CrewChecker
 {
-    
-    
+
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.ServiceModel.ServiceContractAttribute(Namespace="http://www.ivu.de/CrewOnTripWebService", ConfigurationName="CrewChecker.CrewOnTripPortType")]
     internal interface CrewOnTripPortType
     {
-        
+        #region Public Methods
+
         [System.ServiceModel.OperationContractAttribute(Action="http://www.ivu.de/CrewOnTripWebService/exportCrewAssignmentsForRoute", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         System.Threading.Tasks.Task<CrewChecker.exportCrewAssignmentsForRouteResponse> exportCrewAssignmentsForRouteAsync(CrewChecker.exportCrewAssignmentsForRoute request);
-        
+
         [System.ServiceModel.OperationContractAttribute(Action="http://www.ivu.de/CrewOnTripWebService/exportCrewAssignmentsForTrip", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         System.Threading.Tasks.Task<CrewChecker.exportCrewAssignmentsForTripResponse> exportCrewAssignmentsForTripAsync(CrewChecker.exportCrewAssignmentsForTrip request);
-        
+
         [System.ServiceModel.OperationContractAttribute(Action="http://www.ivu.de/CrewOnTripWebService/exportCrewAssignmentsForTrips", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         System.Threading.Tasks.Task<CrewChecker.exportCrewAssignmentsForTripsResponse> exportCrewAssignmentsForTripsAsync(CrewChecker.exportCrewAssignmentsForTrips request);
+
+        #endregion Public Methods
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/CrewOnTripWebService")]
     public partial class exportCrewAssignmentsForRouteRequest
     {
-        
+        #region Private Fields
+
         private string divisionField;
-        
+
         private System.DateTime fromField;
-        
-        private System.DateTime toField;
-        
-        private string routeField;
-        
+
         private string planningLevelField;
-        
+
+        private string routeField;
+
+        private System.DateTime toField;
+
         private bool withPassengersField;
-        
+
         private bool withPassengersFieldSpecified;
-        
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=0)]
         public string division
@@ -63,7 +69,7 @@ namespace CrewChecker
                 this.divisionField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="date", Order=1)]
         public System.DateTime from
@@ -77,35 +83,7 @@ namespace CrewChecker
                 this.fromField = value;
             }
         }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="date", Order=2)]
-        public System.DateTime to
-        {
-            get
-            {
-                return this.toField;
-            }
-            set
-            {
-                this.toField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=3)]
-        public string route
-        {
-            get
-            {
-                return this.routeField;
-            }
-            set
-            {
-                this.routeField = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=4)]
         public string planningLevel
@@ -119,85 +97,21 @@ namespace CrewChecker
                 this.planningLevelField = value;
             }
         }
-        
+
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=5)]
-        public bool withPassengers
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=3)]
+        public string route
         {
             get
             {
-                return this.withPassengersField;
+                return this.routeField;
             }
             set
             {
-                this.withPassengersField = value;
+                this.routeField = value;
             }
         }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool withPassengersSpecified
-        {
-            get
-            {
-                return this.withPassengersFieldSpecified;
-            }
-            set
-            {
-                this.withPassengersFieldSpecified = value;
-            }
-        }
-    }
-    
-    /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/CrewOnTripWebService")]
-    public partial class exportCrewAssignmentsForTripsRequest
-    {
-        
-        private string divisionField;
-        
-        private System.DateTime fromField;
-        
-        private System.DateTime toField;
-        
-        private string[] tripNumbersField;
-        
-        private string planningLevelField;
-        
-        private bool withPassengersField;
-        
-        private bool withPassengersFieldSpecified;
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=0)]
-        public string division
-        {
-            get
-            {
-                return this.divisionField;
-            }
-            set
-            {
-                this.divisionField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="date", Order=1)]
-        public System.DateTime from
-        {
-            get
-            {
-                return this.fromField;
-            }
-            set
-            {
-                this.fromField = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="date", Order=2)]
         public System.DateTime to
@@ -211,7 +125,120 @@ namespace CrewChecker
                 this.toField = value;
             }
         }
-        
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=5)]
+        public bool withPassengers
+        {
+            get
+            {
+                return this.withPassengersField;
+            }
+            set
+            {
+                this.withPassengersField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool withPassengersSpecified
+        {
+            get
+            {
+                return this.withPassengersFieldSpecified;
+            }
+            set
+            {
+                this.withPassengersFieldSpecified = value;
+            }
+        }
+
+        #endregion Public Properties
+    }
+
+    /// <remarks/>
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/CrewOnTripWebService")]
+    public partial class exportCrewAssignmentsForTripsRequest
+    {
+        #region Private Fields
+
+        private string divisionField;
+
+        private System.DateTime fromField;
+
+        private string planningLevelField;
+
+        private System.DateTime toField;
+
+        private string[] tripNumbersField;
+
+        private bool withPassengersField;
+
+        private bool withPassengersFieldSpecified;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=0)]
+        public string division
+        {
+            get
+            {
+                return this.divisionField;
+            }
+            set
+            {
+                this.divisionField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="date", Order=1)]
+        public System.DateTime from
+        {
+            get
+            {
+                return this.fromField;
+            }
+            set
+            {
+                this.fromField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=4)]
+        public string planningLevel
+        {
+            get
+            {
+                return this.planningLevelField;
+            }
+            set
+            {
+                this.planningLevelField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="date", Order=2)]
+        public System.DateTime to
+        {
+            get
+            {
+                return this.toField;
+            }
+            set
+            {
+                this.toField = value;
+            }
+        }
+
         /// <remarks/>
         [System.Xml.Serialization.XmlArrayAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=3)]
         [System.Xml.Serialization.XmlArrayItemAttribute("tripNumber", Form=System.Xml.Schema.XmlSchemaForm.Unqualified, IsNullable=false)]
@@ -226,21 +253,7 @@ namespace CrewChecker
                 this.tripNumbersField = value;
             }
         }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=4)]
-        public string planningLevel
-        {
-            get
-            {
-                return this.planningLevelField;
-            }
-            set
-            {
-                this.planningLevelField = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=5)]
         public bool withPassengers
@@ -254,7 +267,7 @@ namespace CrewChecker
                 this.withPassengersField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlIgnoreAttribute()]
         public bool withPassengersSpecified
@@ -268,41 +281,34 @@ namespace CrewChecker
                 this.withPassengersFieldSpecified = value;
             }
         }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/CrewOnTripWebService")]
     public partial class exportCrewAssignmentsForTripRequest
     {
-        
-        private string divisionField;
-        
+        #region Private Fields
+
         private System.DateTime dateField;
-        
-        private string tripNumberField;
-        
+
+        private string divisionField;
+
         private string planningLevelField;
-        
+
+        private string tripNumberField;
+
         private bool withPassengersField;
-        
+
         private bool withPassengersFieldSpecified;
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=0)]
-        public string division
-        {
-            get
-            {
-                return this.divisionField;
-            }
-            set
-            {
-                this.divisionField = value;
-            }
-        }
-        
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="date", Order=1)]
         public System.DateTime date
@@ -316,7 +322,35 @@ namespace CrewChecker
                 this.dateField = value;
             }
         }
-        
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=0)]
+        public string division
+        {
+            get
+            {
+                return this.divisionField;
+            }
+            set
+            {
+                this.divisionField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=3)]
+        public string planningLevel
+        {
+            get
+            {
+                return this.planningLevelField;
+            }
+            set
+            {
+                this.planningLevelField = value;
+            }
+        }
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=2)]
         public string tripNumber
@@ -330,21 +364,7 @@ namespace CrewChecker
                 this.tripNumberField = value;
             }
         }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=3)]
-        public string planningLevel
-        {
-            get
-            {
-                return this.planningLevelField;
-            }
-            set
-            {
-                this.planningLevelField = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=4)]
         public bool withPassengers
@@ -358,7 +378,7 @@ namespace CrewChecker
                 this.withPassengersField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlIgnoreAttribute()]
         public bool withPassengersSpecified
@@ -372,19 +392,26 @@ namespace CrewChecker
                 this.withPassengersFieldSpecified = value;
             }
         }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/CrewOnTripWebService")]
     public partial class error
     {
-        
+        #region Private Fields
+
         private string codeField;
-        
+
         private string descriptionField;
-        
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="integer", Order=0)]
         public string code
@@ -398,7 +425,7 @@ namespace CrewChecker
                 this.codeField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=1)]
         public string description
@@ -412,33 +439,26 @@ namespace CrewChecker
                 this.descriptionField = value;
             }
         }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/CrewOnTripWebService")]
     public partial class phoneNumber
     {
-        
-        private string typeField;
-        
+        #region Private Fields
+
         private string numberField;
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=0)]
-        public string type
-        {
-            get
-            {
-                return this.typeField;
-            }
-            set
-            {
-                this.typeField = value;
-            }
-        }
-        
+
+        private string typeField;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=1)]
         public string number
@@ -452,99 +472,120 @@ namespace CrewChecker
                 this.numberField = value;
             }
         }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=0)]
+        public string type
+        {
+            get
+            {
+                return this.typeField;
+            }
+            set
+            {
+                this.typeField = value;
+            }
+        }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/CrewOnTripWebService")]
     public partial class tripAssignment
     {
-        
+        #region Private Fields
+
         private System.DateTime dateField;
-        
-        private System.DateTime plannedDateField;
-        
-        private bool plannedDateFieldSpecified;
-        
-        private string tripField;
-        
-        private string dutyField;
-        
-        private string surnameField;
-        
-        private string nameField;
-        
-        private string personnelNumberField;
-        
+
         private string depotField;
-        
-        private string divisionField;
-        
+
         private string divisionDescriptionField;
-        
-        private string dutyCrewTypeField;
-        
+
+        private string divisionField;
+
         private string dutyCrewTypeDescriptionField;
-        
-        private System.DateTime tripDepartureTimeField;
-        
-        private string tripDepartureTimezoneField;
-        
-        private string tripDepartureStationField;
-        
-        private System.DateTime tripArrivalTimeField;
-        
-        private string tripArrivalTimezoneField;
-        
-        private string tripArrivalStationField;
-        
-        private System.DateTime previousTripDayField;
-        
-        private bool previousTripDayFieldSpecified;
-        
-        private string previousTripNumberField;
-        
-        private System.DateTime previousTripArrivalTimeField;
-        
-        private bool previousTripArrivalTimeFieldSpecified;
-        
-        private System.DateTime nextTripDayField;
-        
-        private bool nextTripDayFieldSpecified;
-        
-        private string nextTripNumberField;
-        
-        private System.DateTime nextTripDepartureTimeField;
-        
-        private bool nextTripDepartureTimeFieldSpecified;
-        
-        private phoneNumber[] phoneNumberField;
-        
-        private string employeePersonnelTypeField;
-        
-        private string employeeOriginField;
-        
-        private string employeeOriginTimezoneField;
-        
-        private System.DateTime employeeDepartureTimeField;
-        
-        private bool employeeDepartureTimeFieldSpecified;
-        
-        private string employeeDestinationField;
-        
-        private string employeeDestinationTimezoneField;
-        
-        private System.DateTime employeeArrivalTimeField;
-        
-        private bool employeeArrivalTimeFieldSpecified;
-        
+
+        private string dutyCrewTypeField;
+
         private string[] dutyElementCrewTypeField;
-        
+
+        private string dutyField;
+
+        private System.DateTime employeeArrivalTimeField;
+
+        private bool employeeArrivalTimeFieldSpecified;
+
+        private System.DateTime employeeDepartureTimeField;
+
+        private bool employeeDepartureTimeFieldSpecified;
+
+        private string employeeDestinationField;
+
+        private string employeeDestinationTimezoneField;
+
+        private string employeeOriginField;
+
+        private string employeeOriginTimezoneField;
+
+        private string employeePersonnelTypeField;
+
         private bool isPassengerField;
-        
+
         private bool isPassengerFieldSpecified;
-        
+
+        private string nameField;
+
+        private System.DateTime nextTripDayField;
+
+        private bool nextTripDayFieldSpecified;
+
+        private System.DateTime nextTripDepartureTimeField;
+
+        private bool nextTripDepartureTimeFieldSpecified;
+
+        private string nextTripNumberField;
+
+        private string personnelNumberField;
+
+        private phoneNumber[] phoneNumberField;
+
+        private System.DateTime plannedDateField;
+
+        private bool plannedDateFieldSpecified;
+
+        private System.DateTime previousTripArrivalTimeField;
+
+        private bool previousTripArrivalTimeFieldSpecified;
+
+        private System.DateTime previousTripDayField;
+
+        private bool previousTripDayFieldSpecified;
+
+        private string previousTripNumberField;
+
+        private string surnameField;
+
+        private string tripArrivalStationField;
+
+        private System.DateTime tripArrivalTimeField;
+
+        private string tripArrivalTimezoneField;
+
+        private string tripDepartureStationField;
+
+        private System.DateTime tripDepartureTimeField;
+
+        private string tripDepartureTimezoneField;
+
+        private string tripField;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="date", Order=0)]
         public System.DateTime date
@@ -558,105 +599,7 @@ namespace CrewChecker
                 this.dateField = value;
             }
         }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="date", Order=1)]
-        public System.DateTime plannedDate
-        {
-            get
-            {
-                return this.plannedDateField;
-            }
-            set
-            {
-                this.plannedDateField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool plannedDateSpecified
-        {
-            get
-            {
-                return this.plannedDateFieldSpecified;
-            }
-            set
-            {
-                this.plannedDateFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=2)]
-        public string trip
-        {
-            get
-            {
-                return this.tripField;
-            }
-            set
-            {
-                this.tripField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=3)]
-        public string duty
-        {
-            get
-            {
-                return this.dutyField;
-            }
-            set
-            {
-                this.dutyField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=4)]
-        public string surname
-        {
-            get
-            {
-                return this.surnameField;
-            }
-            set
-            {
-                this.surnameField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=5)]
-        public string name
-        {
-            get
-            {
-                return this.nameField;
-            }
-            set
-            {
-                this.nameField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=6)]
-        public string personnelNumber
-        {
-            get
-            {
-                return this.personnelNumberField;
-            }
-            set
-            {
-                this.personnelNumberField = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=7)]
         public string depot
@@ -670,7 +613,7 @@ namespace CrewChecker
                 this.depotField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=8)]
         public string division
@@ -684,7 +627,7 @@ namespace CrewChecker
                 this.divisionField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=9)]
         public string divisionDescription
@@ -698,7 +641,21 @@ namespace CrewChecker
                 this.divisionDescriptionField = value;
             }
         }
-        
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=3)]
+        public string duty
+        {
+            get
+            {
+                return this.dutyField;
+            }
+            set
+            {
+                this.dutyField = value;
+            }
+        }
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=10)]
         public string dutyCrewType
@@ -712,7 +669,7 @@ namespace CrewChecker
                 this.dutyCrewTypeField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=11)]
         public string dutyCrewTypeDescription
@@ -726,371 +683,7 @@ namespace CrewChecker
                 this.dutyCrewTypeDescriptionField = value;
             }
         }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=12)]
-        public System.DateTime tripDepartureTime
-        {
-            get
-            {
-                return this.tripDepartureTimeField;
-            }
-            set
-            {
-                this.tripDepartureTimeField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=13)]
-        public string tripDepartureTimezone
-        {
-            get
-            {
-                return this.tripDepartureTimezoneField;
-            }
-            set
-            {
-                this.tripDepartureTimezoneField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=14)]
-        public string tripDepartureStation
-        {
-            get
-            {
-                return this.tripDepartureStationField;
-            }
-            set
-            {
-                this.tripDepartureStationField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=15)]
-        public System.DateTime tripArrivalTime
-        {
-            get
-            {
-                return this.tripArrivalTimeField;
-            }
-            set
-            {
-                this.tripArrivalTimeField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=16)]
-        public string tripArrivalTimezone
-        {
-            get
-            {
-                return this.tripArrivalTimezoneField;
-            }
-            set
-            {
-                this.tripArrivalTimezoneField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=17)]
-        public string tripArrivalStation
-        {
-            get
-            {
-                return this.tripArrivalStationField;
-            }
-            set
-            {
-                this.tripArrivalStationField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="date", Order=18)]
-        public System.DateTime previousTripDay
-        {
-            get
-            {
-                return this.previousTripDayField;
-            }
-            set
-            {
-                this.previousTripDayField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool previousTripDaySpecified
-        {
-            get
-            {
-                return this.previousTripDayFieldSpecified;
-            }
-            set
-            {
-                this.previousTripDayFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=19)]
-        public string previousTripNumber
-        {
-            get
-            {
-                return this.previousTripNumberField;
-            }
-            set
-            {
-                this.previousTripNumberField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=20)]
-        public System.DateTime previousTripArrivalTime
-        {
-            get
-            {
-                return this.previousTripArrivalTimeField;
-            }
-            set
-            {
-                this.previousTripArrivalTimeField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool previousTripArrivalTimeSpecified
-        {
-            get
-            {
-                return this.previousTripArrivalTimeFieldSpecified;
-            }
-            set
-            {
-                this.previousTripArrivalTimeFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="date", Order=21)]
-        public System.DateTime nextTripDay
-        {
-            get
-            {
-                return this.nextTripDayField;
-            }
-            set
-            {
-                this.nextTripDayField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool nextTripDaySpecified
-        {
-            get
-            {
-                return this.nextTripDayFieldSpecified;
-            }
-            set
-            {
-                this.nextTripDayFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=22)]
-        public string nextTripNumber
-        {
-            get
-            {
-                return this.nextTripNumberField;
-            }
-            set
-            {
-                this.nextTripNumberField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=23)]
-        public System.DateTime nextTripDepartureTime
-        {
-            get
-            {
-                return this.nextTripDepartureTimeField;
-            }
-            set
-            {
-                this.nextTripDepartureTimeField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool nextTripDepartureTimeSpecified
-        {
-            get
-            {
-                return this.nextTripDepartureTimeFieldSpecified;
-            }
-            set
-            {
-                this.nextTripDepartureTimeFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute("phoneNumber", Form=System.Xml.Schema.XmlSchemaForm.Unqualified, IsNullable=true, Order=24)]
-        public phoneNumber[] phoneNumber
-        {
-            get
-            {
-                return this.phoneNumberField;
-            }
-            set
-            {
-                this.phoneNumberField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=25)]
-        public string employeePersonnelType
-        {
-            get
-            {
-                return this.employeePersonnelTypeField;
-            }
-            set
-            {
-                this.employeePersonnelTypeField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=26)]
-        public string employeeOrigin
-        {
-            get
-            {
-                return this.employeeOriginField;
-            }
-            set
-            {
-                this.employeeOriginField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=27)]
-        public string employeeOriginTimezone
-        {
-            get
-            {
-                return this.employeeOriginTimezoneField;
-            }
-            set
-            {
-                this.employeeOriginTimezoneField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=28)]
-        public System.DateTime employeeDepartureTime
-        {
-            get
-            {
-                return this.employeeDepartureTimeField;
-            }
-            set
-            {
-                this.employeeDepartureTimeField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool employeeDepartureTimeSpecified
-        {
-            get
-            {
-                return this.employeeDepartureTimeFieldSpecified;
-            }
-            set
-            {
-                this.employeeDepartureTimeFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=29)]
-        public string employeeDestination
-        {
-            get
-            {
-                return this.employeeDestinationField;
-            }
-            set
-            {
-                this.employeeDestinationField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=30)]
-        public string employeeDestinationTimezone
-        {
-            get
-            {
-                return this.employeeDestinationTimezoneField;
-            }
-            set
-            {
-                this.employeeDestinationTimezoneField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=31)]
-        public System.DateTime employeeArrivalTime
-        {
-            get
-            {
-                return this.employeeArrivalTimeField;
-            }
-            set
-            {
-                this.employeeArrivalTimeField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool employeeArrivalTimeSpecified
-        {
-            get
-            {
-                return this.employeeArrivalTimeFieldSpecified;
-            }
-            set
-            {
-                this.employeeArrivalTimeFieldSpecified = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute("dutyElementCrewType", Form=System.Xml.Schema.XmlSchemaForm.Unqualified, IsNullable=true, Order=32)]
         public string[] dutyElementCrewType
@@ -1104,7 +697,133 @@ namespace CrewChecker
                 this.dutyElementCrewTypeField = value;
             }
         }
-        
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=31)]
+        public System.DateTime employeeArrivalTime
+        {
+            get
+            {
+                return this.employeeArrivalTimeField;
+            }
+            set
+            {
+                this.employeeArrivalTimeField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool employeeArrivalTimeSpecified
+        {
+            get
+            {
+                return this.employeeArrivalTimeFieldSpecified;
+            }
+            set
+            {
+                this.employeeArrivalTimeFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=28)]
+        public System.DateTime employeeDepartureTime
+        {
+            get
+            {
+                return this.employeeDepartureTimeField;
+            }
+            set
+            {
+                this.employeeDepartureTimeField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool employeeDepartureTimeSpecified
+        {
+            get
+            {
+                return this.employeeDepartureTimeFieldSpecified;
+            }
+            set
+            {
+                this.employeeDepartureTimeFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=29)]
+        public string employeeDestination
+        {
+            get
+            {
+                return this.employeeDestinationField;
+            }
+            set
+            {
+                this.employeeDestinationField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=30)]
+        public string employeeDestinationTimezone
+        {
+            get
+            {
+                return this.employeeDestinationTimezoneField;
+            }
+            set
+            {
+                this.employeeDestinationTimezoneField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=26)]
+        public string employeeOrigin
+        {
+            get
+            {
+                return this.employeeOriginField;
+            }
+            set
+            {
+                this.employeeOriginField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=27)]
+        public string employeeOriginTimezone
+        {
+            get
+            {
+                return this.employeeOriginTimezoneField;
+            }
+            set
+            {
+                this.employeeOriginTimezoneField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=25)]
+        public string employeePersonnelType
+        {
+            get
+            {
+                return this.employeePersonnelTypeField;
+            }
+            set
+            {
+                this.employeePersonnelTypeField = value;
+            }
+        }
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=33)]
         public bool isPassenger
@@ -1118,7 +837,7 @@ namespace CrewChecker
                 this.isPassengerField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlIgnoreAttribute()]
         public bool isPassengerSpecified
@@ -1132,33 +851,348 @@ namespace CrewChecker
                 this.isPassengerFieldSpecified = value;
             }
         }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=5)]
+        public string name
+        {
+            get
+            {
+                return this.nameField;
+            }
+            set
+            {
+                this.nameField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="date", Order=21)]
+        public System.DateTime nextTripDay
+        {
+            get
+            {
+                return this.nextTripDayField;
+            }
+            set
+            {
+                this.nextTripDayField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool nextTripDaySpecified
+        {
+            get
+            {
+                return this.nextTripDayFieldSpecified;
+            }
+            set
+            {
+                this.nextTripDayFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=23)]
+        public System.DateTime nextTripDepartureTime
+        {
+            get
+            {
+                return this.nextTripDepartureTimeField;
+            }
+            set
+            {
+                this.nextTripDepartureTimeField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool nextTripDepartureTimeSpecified
+        {
+            get
+            {
+                return this.nextTripDepartureTimeFieldSpecified;
+            }
+            set
+            {
+                this.nextTripDepartureTimeFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=22)]
+        public string nextTripNumber
+        {
+            get
+            {
+                return this.nextTripNumberField;
+            }
+            set
+            {
+                this.nextTripNumberField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=6)]
+        public string personnelNumber
+        {
+            get
+            {
+                return this.personnelNumberField;
+            }
+            set
+            {
+                this.personnelNumberField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute("phoneNumber", Form=System.Xml.Schema.XmlSchemaForm.Unqualified, IsNullable=true, Order=24)]
+        public phoneNumber[] phoneNumber
+        {
+            get
+            {
+                return this.phoneNumberField;
+            }
+            set
+            {
+                this.phoneNumberField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="date", Order=1)]
+        public System.DateTime plannedDate
+        {
+            get
+            {
+                return this.plannedDateField;
+            }
+            set
+            {
+                this.plannedDateField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool plannedDateSpecified
+        {
+            get
+            {
+                return this.plannedDateFieldSpecified;
+            }
+            set
+            {
+                this.plannedDateFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=20)]
+        public System.DateTime previousTripArrivalTime
+        {
+            get
+            {
+                return this.previousTripArrivalTimeField;
+            }
+            set
+            {
+                this.previousTripArrivalTimeField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool previousTripArrivalTimeSpecified
+        {
+            get
+            {
+                return this.previousTripArrivalTimeFieldSpecified;
+            }
+            set
+            {
+                this.previousTripArrivalTimeFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="date", Order=18)]
+        public System.DateTime previousTripDay
+        {
+            get
+            {
+                return this.previousTripDayField;
+            }
+            set
+            {
+                this.previousTripDayField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool previousTripDaySpecified
+        {
+            get
+            {
+                return this.previousTripDayFieldSpecified;
+            }
+            set
+            {
+                this.previousTripDayFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=19)]
+        public string previousTripNumber
+        {
+            get
+            {
+                return this.previousTripNumberField;
+            }
+            set
+            {
+                this.previousTripNumberField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=4)]
+        public string surname
+        {
+            get
+            {
+                return this.surnameField;
+            }
+            set
+            {
+                this.surnameField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=2)]
+        public string trip
+        {
+            get
+            {
+                return this.tripField;
+            }
+            set
+            {
+                this.tripField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=17)]
+        public string tripArrivalStation
+        {
+            get
+            {
+                return this.tripArrivalStationField;
+            }
+            set
+            {
+                this.tripArrivalStationField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=15)]
+        public System.DateTime tripArrivalTime
+        {
+            get
+            {
+                return this.tripArrivalTimeField;
+            }
+            set
+            {
+                this.tripArrivalTimeField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=16)]
+        public string tripArrivalTimezone
+        {
+            get
+            {
+                return this.tripArrivalTimezoneField;
+            }
+            set
+            {
+                this.tripArrivalTimezoneField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=14)]
+        public string tripDepartureStation
+        {
+            get
+            {
+                return this.tripDepartureStationField;
+            }
+            set
+            {
+                this.tripDepartureStationField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=12)]
+        public System.DateTime tripDepartureTime
+        {
+            get
+            {
+                return this.tripDepartureTimeField;
+            }
+            set
+            {
+                this.tripDepartureTimeField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=13)]
+        public string tripDepartureTimezone
+        {
+            get
+            {
+                return this.tripDepartureTimezoneField;
+            }
+            set
+            {
+                this.tripDepartureTimezoneField = value;
+            }
+        }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/CrewOnTripWebService")]
     public partial class exportCrewAssignmentsResponse
     {
-        
-        private tripAssignment[] tripAssignmentField;
-        
+        #region Private Fields
+
         private error errorField;
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute("tripAssignment", Form=System.Xml.Schema.XmlSchemaForm.Unqualified, IsNullable=true, Order=0)]
-        public tripAssignment[] tripAssignment
-        {
-            get
-            {
-                return this.tripAssignmentField;
-            }
-            set
-            {
-                this.tripAssignmentField = value;
-            }
-        }
-        
+
+        private tripAssignment[] tripAssignmentField;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=1)]
         public error error
@@ -1172,227 +1206,304 @@ namespace CrewChecker
                 this.errorField = value;
             }
         }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute("tripAssignment", Form=System.Xml.Schema.XmlSchemaForm.Unqualified, IsNullable=true, Order=0)]
+        public tripAssignment[] tripAssignment
+        {
+            get
+            {
+                return this.tripAssignmentField;
+            }
+            set
+            {
+                this.tripAssignmentField = value;
+            }
+        }
+
+        #endregion Public Properties
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
     internal partial class exportCrewAssignmentsForRoute
     {
-        
+        #region Public Fields
+
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://www.ivu.de/CrewOnTripWebService", Order=0)]
         public CrewChecker.exportCrewAssignmentsForRouteRequest exportCrewAssignmentsForRouteRequest;
-        
+
+        #endregion Public Fields
+
+        #region Public Constructors
+
         public exportCrewAssignmentsForRoute()
         {
         }
-        
+
         public exportCrewAssignmentsForRoute(CrewChecker.exportCrewAssignmentsForRouteRequest exportCrewAssignmentsForRouteRequest)
         {
             this.exportCrewAssignmentsForRouteRequest = exportCrewAssignmentsForRouteRequest;
         }
+
+        #endregion Public Constructors
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
     internal partial class exportCrewAssignmentsForRouteResponse
     {
-        
+        #region Public Fields
+
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://www.ivu.de/CrewOnTripWebService", Order=0)]
         public CrewChecker.exportCrewAssignmentsResponse exportCrewAssignmentsResponse;
-        
+
+        #endregion Public Fields
+
+        #region Public Constructors
+
         public exportCrewAssignmentsForRouteResponse()
         {
         }
-        
+
         public exportCrewAssignmentsForRouteResponse(CrewChecker.exportCrewAssignmentsResponse exportCrewAssignmentsResponse)
         {
             this.exportCrewAssignmentsResponse = exportCrewAssignmentsResponse;
         }
+
+        #endregion Public Constructors
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
     internal partial class exportCrewAssignmentsForTrip
     {
-        
+        #region Public Fields
+
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://www.ivu.de/CrewOnTripWebService", Order=0)]
         public CrewChecker.exportCrewAssignmentsForTripRequest exportCrewAssignmentsForTripRequest;
-        
+
+        #endregion Public Fields
+
+        #region Public Constructors
+
         public exportCrewAssignmentsForTrip()
         {
         }
-        
+
         public exportCrewAssignmentsForTrip(CrewChecker.exportCrewAssignmentsForTripRequest exportCrewAssignmentsForTripRequest)
         {
             this.exportCrewAssignmentsForTripRequest = exportCrewAssignmentsForTripRequest;
         }
+
+        #endregion Public Constructors
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
     internal partial class exportCrewAssignmentsForTripResponse
     {
-        
+        #region Public Fields
+
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://www.ivu.de/CrewOnTripWebService", Order=0)]
         public CrewChecker.exportCrewAssignmentsResponse exportCrewAssignmentsResponse;
-        
+
+        #endregion Public Fields
+
+        #region Public Constructors
+
         public exportCrewAssignmentsForTripResponse()
         {
         }
-        
+
         public exportCrewAssignmentsForTripResponse(CrewChecker.exportCrewAssignmentsResponse exportCrewAssignmentsResponse)
         {
             this.exportCrewAssignmentsResponse = exportCrewAssignmentsResponse;
         }
+
+        #endregion Public Constructors
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
     internal partial class exportCrewAssignmentsForTrips
     {
-        
+        #region Public Fields
+
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://www.ivu.de/CrewOnTripWebService", Order=0)]
         public CrewChecker.exportCrewAssignmentsForTripsRequest exportCrewAssignmentsForTripsRequest;
-        
+
+        #endregion Public Fields
+
+        #region Public Constructors
+
         public exportCrewAssignmentsForTrips()
         {
         }
-        
+
         public exportCrewAssignmentsForTrips(CrewChecker.exportCrewAssignmentsForTripsRequest exportCrewAssignmentsForTripsRequest)
         {
             this.exportCrewAssignmentsForTripsRequest = exportCrewAssignmentsForTripsRequest;
         }
+
+        #endregion Public Constructors
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
     internal partial class exportCrewAssignmentsForTripsResponse
     {
-        
+        #region Public Fields
+
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://www.ivu.de/CrewOnTripWebService", Order=0)]
         public CrewChecker.exportCrewAssignmentsResponse exportCrewAssignmentsResponse;
-        
+
+        #endregion Public Fields
+
+        #region Public Constructors
+
         public exportCrewAssignmentsForTripsResponse()
         {
         }
-        
+
         public exportCrewAssignmentsForTripsResponse(CrewChecker.exportCrewAssignmentsResponse exportCrewAssignmentsResponse)
         {
             this.exportCrewAssignmentsResponse = exportCrewAssignmentsResponse;
         }
+
+        #endregion Public Constructors
     }
-    
+
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     internal interface CrewOnTripPortTypeChannel : CrewChecker.CrewOnTripPortType, System.ServiceModel.IClientChannel
     {
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     internal partial class CrewOnTripPortTypeClient : System.ServiceModel.ClientBase<CrewChecker.CrewOnTripPortType>, CrewChecker.CrewOnTripPortType
     {
-        
-        /// <summary>
-        /// Implementieren Sie diese partielle Methode, um den Dienstendpunkt zu konfigurieren.
-        /// </summary>
-        /// <param name="serviceEndpoint">Der zu konfigurierende Endpunkt</param>
-        /// <param name="clientCredentials">Die Clientanmeldeinformationen</param>
-        static partial void ConfigureEndpoint(System.ServiceModel.Description.ServiceEndpoint serviceEndpoint, System.ServiceModel.Description.ClientCredentials clientCredentials);
-        
-        public CrewOnTripPortTypeClient() : 
+        #region Public Constructors
+
+        public CrewOnTripPortTypeClient() :
                 base(CrewOnTripPortTypeClient.GetDefaultBinding(), CrewOnTripPortTypeClient.GetDefaultEndpointAddress())
         {
             this.Endpoint.Name = EndpointConfiguration.CrewOnTripWebFacadeBeanPort.ToString();
             ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
         }
-        
-        public CrewOnTripPortTypeClient(EndpointConfiguration endpointConfiguration) : 
+
+        public CrewOnTripPortTypeClient(EndpointConfiguration endpointConfiguration) :
                 base(CrewOnTripPortTypeClient.GetBindingForEndpoint(endpointConfiguration), CrewOnTripPortTypeClient.GetEndpointAddress(endpointConfiguration))
         {
             this.Endpoint.Name = endpointConfiguration.ToString();
             ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
         }
-        
-        public CrewOnTripPortTypeClient(EndpointConfiguration endpointConfiguration, string remoteAddress) : 
+
+        public CrewOnTripPortTypeClient(EndpointConfiguration endpointConfiguration, string remoteAddress) :
                 base(CrewOnTripPortTypeClient.GetBindingForEndpoint(endpointConfiguration), new System.ServiceModel.EndpointAddress(remoteAddress))
         {
             this.Endpoint.Name = endpointConfiguration.ToString();
             ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
         }
-        
-        public CrewOnTripPortTypeClient(EndpointConfiguration endpointConfiguration, System.ServiceModel.EndpointAddress remoteAddress) : 
+
+        public CrewOnTripPortTypeClient(EndpointConfiguration endpointConfiguration, System.ServiceModel.EndpointAddress remoteAddress) :
                 base(CrewOnTripPortTypeClient.GetBindingForEndpoint(endpointConfiguration), remoteAddress)
         {
             this.Endpoint.Name = endpointConfiguration.ToString();
             ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
         }
-        
-        public CrewOnTripPortTypeClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+
+        public CrewOnTripPortTypeClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
                 base(binding, remoteAddress)
         {
         }
-        
+
+        #endregion Public Constructors
+
+        #region Public Enums
+
+        public enum EndpointConfiguration
+        {
+
+            CrewOnTripWebFacadeBeanPort,
+        }
+
+        #endregion Public Enums
+
+        #region Public Methods
+
+        public virtual System.Threading.Tasks.Task CloseAsync()
+        {
+            return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginClose(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndClose));
+        }
+
         [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
         System.Threading.Tasks.Task<CrewChecker.exportCrewAssignmentsForRouteResponse> CrewChecker.CrewOnTripPortType.exportCrewAssignmentsForRouteAsync(CrewChecker.exportCrewAssignmentsForRoute request)
         {
             return base.Channel.exportCrewAssignmentsForRouteAsync(request);
         }
-        
+
         public System.Threading.Tasks.Task<CrewChecker.exportCrewAssignmentsForRouteResponse> exportCrewAssignmentsForRouteAsync(CrewChecker.exportCrewAssignmentsForRouteRequest exportCrewAssignmentsForRouteRequest)
         {
             CrewChecker.exportCrewAssignmentsForRoute inValue = new CrewChecker.exportCrewAssignmentsForRoute();
             inValue.exportCrewAssignmentsForRouteRequest = exportCrewAssignmentsForRouteRequest;
             return ((CrewChecker.CrewOnTripPortType)(this)).exportCrewAssignmentsForRouteAsync(inValue);
         }
-        
+
         [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
         System.Threading.Tasks.Task<CrewChecker.exportCrewAssignmentsForTripResponse> CrewChecker.CrewOnTripPortType.exportCrewAssignmentsForTripAsync(CrewChecker.exportCrewAssignmentsForTrip request)
         {
             return base.Channel.exportCrewAssignmentsForTripAsync(request);
         }
-        
+
         public System.Threading.Tasks.Task<CrewChecker.exportCrewAssignmentsForTripResponse> exportCrewAssignmentsForTripAsync(CrewChecker.exportCrewAssignmentsForTripRequest exportCrewAssignmentsForTripRequest)
         {
             CrewChecker.exportCrewAssignmentsForTrip inValue = new CrewChecker.exportCrewAssignmentsForTrip();
             inValue.exportCrewAssignmentsForTripRequest = exportCrewAssignmentsForTripRequest;
             return ((CrewChecker.CrewOnTripPortType)(this)).exportCrewAssignmentsForTripAsync(inValue);
         }
-        
+
         [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
         System.Threading.Tasks.Task<CrewChecker.exportCrewAssignmentsForTripsResponse> CrewChecker.CrewOnTripPortType.exportCrewAssignmentsForTripsAsync(CrewChecker.exportCrewAssignmentsForTrips request)
         {
             return base.Channel.exportCrewAssignmentsForTripsAsync(request);
         }
-        
+
         public System.Threading.Tasks.Task<CrewChecker.exportCrewAssignmentsForTripsResponse> exportCrewAssignmentsForTripsAsync(CrewChecker.exportCrewAssignmentsForTripsRequest exportCrewAssignmentsForTripsRequest)
         {
             CrewChecker.exportCrewAssignmentsForTrips inValue = new CrewChecker.exportCrewAssignmentsForTrips();
             inValue.exportCrewAssignmentsForTripsRequest = exportCrewAssignmentsForTripsRequest;
             return ((CrewChecker.CrewOnTripPortType)(this)).exportCrewAssignmentsForTripsAsync(inValue);
         }
-        
+
         public virtual System.Threading.Tasks.Task OpenAsync()
         {
             return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginOpen(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndOpen));
         }
-        
-        public virtual System.Threading.Tasks.Task CloseAsync()
-        {
-            return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginClose(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndClose));
-        }
-        
+
+        #endregion Public Methods
+
+        #region Private Methods
+
+        /// <summary>
+        /// Implementieren Sie diese partielle Methode, um den Dienstendpunkt zu konfigurieren.
+        /// </summary>
+        /// <param name="serviceEndpoint">Der zu konfigurierende Endpunkt</param>
+        /// <param name="clientCredentials">Die Clientanmeldeinformationen</param>
+        static partial void ConfigureEndpoint(System.ServiceModel.Description.ServiceEndpoint serviceEndpoint, System.ServiceModel.Description.ClientCredentials clientCredentials);
+
         private static System.ServiceModel.Channels.Binding GetBindingForEndpoint(EndpointConfiguration endpointConfiguration)
         {
             if ((endpointConfiguration == EndpointConfiguration.CrewOnTripWebFacadeBeanPort))
@@ -1406,7 +1517,17 @@ namespace CrewChecker
             }
             throw new System.InvalidOperationException(string.Format("Es wurde kein Endpunkt mit dem Namen \"{0}\" gefunden.", endpointConfiguration));
         }
-        
+
+        private static System.ServiceModel.Channels.Binding GetDefaultBinding()
+        {
+            return CrewOnTripPortTypeClient.GetBindingForEndpoint(EndpointConfiguration.CrewOnTripWebFacadeBeanPort);
+        }
+
+        private static System.ServiceModel.EndpointAddress GetDefaultEndpointAddress()
+        {
+            return CrewOnTripPortTypeClient.GetEndpointAddress(EndpointConfiguration.CrewOnTripWebFacadeBeanPort);
+        }
+
         private static System.ServiceModel.EndpointAddress GetEndpointAddress(EndpointConfiguration endpointConfiguration)
         {
             if ((endpointConfiguration == EndpointConfiguration.CrewOnTripWebFacadeBeanPort))
@@ -1415,21 +1536,7 @@ namespace CrewChecker
             }
             throw new System.InvalidOperationException(string.Format("Es wurde kein Endpunkt mit dem Namen \"{0}\" gefunden.", endpointConfiguration));
         }
-        
-        private static System.ServiceModel.Channels.Binding GetDefaultBinding()
-        {
-            return CrewOnTripPortTypeClient.GetBindingForEndpoint(EndpointConfiguration.CrewOnTripWebFacadeBeanPort);
-        }
-        
-        private static System.ServiceModel.EndpointAddress GetDefaultEndpointAddress()
-        {
-            return CrewOnTripPortTypeClient.GetEndpointAddress(EndpointConfiguration.CrewOnTripWebFacadeBeanPort);
-        }
-        
-        public enum EndpointConfiguration
-        {
-            
-            CrewOnTripWebFacadeBeanPort,
-        }
+
+        #endregion Private Methods
     }
 }

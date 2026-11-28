@@ -1,16 +1,16 @@
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using EBuEf2IVU.Services.MQTTReceiver;
 using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Interfaces;
 using EBuEf2IVU.Shareds.TestsBase;
-using Moq;
 using MQTTnet;
 using MQTTnet.Server;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Moq;
 
 namespace EBuEf2IVU.Shareds.MQTTReceiverTests
 {
@@ -104,7 +104,7 @@ namespace EBuEf2IVU.Shareds.MQTTReceiverTests
 
             await client.DisconnectAsync();
 
-            // Beende den Receiver ordnungsgemäß
+            // Beende den Receiver ordnungsgemï¿½ï¿½
             cts.Cancel();
 
             try

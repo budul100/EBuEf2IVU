@@ -2,12 +2,12 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
 using EBuEf2IVU.Shareds.Commons.EventsArgs;
 using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Interfaces;
 using EBuEf2IVU.Shareds.Commons.Settings;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Moq;
 
 namespace EBuEf2IVU.Shareds.CommonsTests
@@ -16,7 +16,6 @@ namespace EBuEf2IVU.Shareds.CommonsTests
     // Check hosts file on C:\Windows\System32\drivers\etc for the following entry:
     // 127.0.0.1 db.ebuef
     // Check that the DB user ebuef2ivucore with rights for SELECT, INSERT, UPDATE is created
-
     public class SessionTests
         : IDisposable
     {
@@ -77,7 +76,6 @@ namespace EBuEf2IVU.Shareds.CommonsTests
             var expOffset = TimeZoneInfo.FindSystemTimeZoneById("Central European Standard Time").BaseUtcOffset;
 
             // The values must possibly adjusted if a new database was imported
-
             Assert.Equal(query.IVUDatum.Date, query.IVUDatum);
             Assert.Equal(DayOfWeek.Friday, query.Wochentag);
             Assert.Equal(new TimeSpan(10, 0, 0).Add(curOffset).Subtract(expOffset), query.SessionStart);

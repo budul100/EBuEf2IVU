@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.Extensions.Logging;
-using RealtimeSenderIS;
 using EBuEf2IVU.Services.RealtimeSenderIS.Extensions;
 using EBuEf2IVU.Shareds.Commons.Models;
+using Microsoft.Extensions.Logging;
+using RealtimeSenderIS;
 
 namespace EBuEf2IVU.Services.RealtimeSenderIS.Converters
 {
@@ -15,6 +15,7 @@ namespace EBuEf2IVU.Services.RealtimeSenderIS.Converters
         private const string EnvironmentComputer = "COMPUTERNAME";
 
         private readonly string deviceID = Environment.GetEnvironmentVariable(EnvironmentComputer);
+
         private DateTime ivuDatum;
         private TimeSpan sessionStart;
 

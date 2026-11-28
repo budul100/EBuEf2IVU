@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
 using EBuEf2IVU.Shareds.Commons.Enums;
 using EBuEf2IVU.Shareds.Commons.EventsArgs;
 using EBuEf2IVU.Shareds.Commons.Extensions;
@@ -11,6 +9,8 @@ using EBuEf2IVU.Shareds.Commons.Interfaces;
 using EBuEf2IVU.Shareds.Commons.Models;
 using EBuEf2IVU.Shareds.Commons.Settings;
 using EnumerableExtensions;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 
 namespace EBuEf2IVU.Workers.Path
@@ -97,7 +97,6 @@ namespace EBuEf2IVU.Workers.Path
                         else
                         {
                             // Allow other tasks to run
-
                             await Task.Delay(
                                 delay: delay,
                                 cancellationToken: sessionCancellationToken);

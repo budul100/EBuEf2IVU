@@ -1,7 +1,7 @@
 ﻿using System;
-using Microsoft.Extensions.Configuration;
 using EBuEf2IVU.Shareds.Commons.Models;
 using EBuEf2IVU.Shareds.Commons.Settings;
+using Microsoft.Extensions.Configuration;
 
 namespace EBuEf2IVU.Services.Message2TrainRunConverter.Extensions
 {

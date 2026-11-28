@@ -1,5 +1,5 @@
-﻿using EBuEf2IVU.Shareds.Commons.Models;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using EBuEf2IVU.Shareds.Commons.Models;
 
 namespace EBuEf2IVU.Shareds.Commons.Interfaces
 {

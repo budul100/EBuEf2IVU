@@ -6,36 +6,42 @@
 //     der Code erneut generiert wird.
 // </auto-generated>
 //------------------------------------------------------------------------------
-
 namespace RealtimeSenderIS
 {
-    
-    
+
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.ServiceModel.ServiceContractAttribute(Namespace="http://web.facade.ejb.fzd.mb.ivu.de/jaws", ConfigurationName="RealtimeSender20.RealTimeInformationImportFacade")]
     internal interface RealTimeInformationImportFacade
     {
-        
+        #region Public Methods
+
         [System.ServiceModel.OperationContractAttribute(Action="", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(AbstractRealTimeInfoTO))]
         System.Threading.Tasks.Task<RealtimeSenderIS.importRealTimeInfoResponse> importRealTimeInfoAsync(RealtimeSenderIS.importRealTimeInfoRequest request);
-        
+
         [System.ServiceModel.OperationContractAttribute(Action="", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(AbstractRealTimeInfoTO))]
         System.Threading.Tasks.Task<RealtimeSenderIS.periodicTaskResponse1> periodicTaskAsync(RealtimeSenderIS.periodicTaskRequest request);
+
+        #endregion Public Methods
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://web.facade.ejb.fzd.mb.ivu.de/jaws")]
     public partial class RealTimeInfoTO : AbstractRealTimeInfoTO
     {
-        
+        #region Private Fields
+
         private DetailTO[] detailsField;
-        
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute("details", Order=0)]
         public DetailTO[] details
@@ -49,19 +55,26 @@ namespace RealtimeSenderIS
                 this.detailsField = value;
             }
         }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://web.facade.ejb.fzd.mb.ivu.de/jaws")]
     public partial class DetailTO
     {
-        
+        #region Private Fields
+
         private string causeField;
-        
+
         private string commentField;
-        
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=0)]
         public string cause
@@ -75,7 +88,7 @@ namespace RealtimeSenderIS
                 this.causeField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=1)]
         public string comment
@@ -89,17 +102,24 @@ namespace RealtimeSenderIS
                 this.commentField = value;
             }
         }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://web.facade.ejb.fzd.mb.ivu.de/jaws")]
     public partial class periodicTaskResponse
     {
-        
+        #region Private Fields
+
         private string outputField;
-        
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=0)]
         public string output
@@ -113,17 +133,24 @@ namespace RealtimeSenderIS
                 this.outputField = value;
             }
         }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://web.facade.ejb.fzd.mb.ivu.de/jaws")]
     public partial class periodicTask
     {
-        
+        #region Private Fields
+
         private string inputField;
-        
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=0)]
         public string input
@@ -137,19 +164,26 @@ namespace RealtimeSenderIS
                 this.inputField = value;
             }
         }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://web.facade.ejb.fzd.mb.ivu.de/jaws")]
     public partial class ValidationErrorTO
     {
-        
+        #region Private Fields
+
         private int codeField;
-        
+
         private string messageField;
-        
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=0)]
         public int code
@@ -163,7 +197,7 @@ namespace RealtimeSenderIS
                 this.codeField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=1)]
         public string message
@@ -177,65 +211,30 @@ namespace RealtimeSenderIS
                 this.messageField = value;
             }
         }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://web.facade.ejb.fzd.mb.ivu.de/jaws")]
     public partial class VehicleCompositionTO
     {
-        
-        private string nameField;
-        
-        private int positionInTrainField;
-        
-        private bool positionInTrainFieldSpecified;
-        
+        #region Private Fields
+
         private VehicleTO leadingVehicleField;
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=0)]
-        public string name
-        {
-            get
-            {
-                return this.nameField;
-            }
-            set
-            {
-                this.nameField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=1)]
-        public int positionInTrain
-        {
-            get
-            {
-                return this.positionInTrainField;
-            }
-            set
-            {
-                this.positionInTrainField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool positionInTrainSpecified
-        {
-            get
-            {
-                return this.positionInTrainFieldSpecified;
-            }
-            set
-            {
-                this.positionInTrainFieldSpecified = value;
-            }
-        }
-        
+
+        private string nameField;
+
+        private int positionInTrainField;
+
+        private bool positionInTrainFieldSpecified;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=2)]
         public VehicleTO leadingVehicle
@@ -249,27 +248,76 @@ namespace RealtimeSenderIS
                 this.leadingVehicleField = value;
             }
         }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=0)]
+        public string name
+        {
+            get
+            {
+                return this.nameField;
+            }
+            set
+            {
+                this.nameField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=1)]
+        public int positionInTrain
+        {
+            get
+            {
+                return this.positionInTrainField;
+            }
+            set
+            {
+                this.positionInTrainField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool positionInTrainSpecified
+        {
+            get
+            {
+                return this.positionInTrainFieldSpecified;
+            }
+            set
+            {
+                this.positionInTrainFieldSpecified = value;
+            }
+        }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://web.facade.ejb.fzd.mb.ivu.de/jaws")]
     public partial class VehicleTO
     {
-        
+        #region Private Fields
+
         private string deviceIdField;
-        
+
         private string numberField;
-        
-        private int positionField;
-        
-        private bool positionFieldSpecified;
-        
+
         private int orientationField;
-        
+
         private bool orientationFieldSpecified;
-        
+
+        private int positionField;
+
+        private bool positionFieldSpecified;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=0)]
         public string deviceId
@@ -283,7 +331,7 @@ namespace RealtimeSenderIS
                 this.deviceIdField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=1)]
         public string number
@@ -297,35 +345,7 @@ namespace RealtimeSenderIS
                 this.numberField = value;
             }
         }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=2)]
-        public int position
-        {
-            get
-            {
-                return this.positionField;
-            }
-            set
-            {
-                this.positionField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool positionSpecified
-        {
-            get
-            {
-                return this.positionFieldSpecified;
-            }
-            set
-            {
-                this.positionFieldSpecified = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=3)]
         public int orientation
@@ -339,7 +359,7 @@ namespace RealtimeSenderIS
                 this.orientationField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlIgnoreAttribute()]
         public bool orientationSpecified
@@ -353,8 +373,38 @@ namespace RealtimeSenderIS
                 this.orientationFieldSpecified = value;
             }
         }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=2)]
+        public int position
+        {
+            get
+            {
+                return this.positionField;
+            }
+            set
+            {
+                this.positionField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool positionSpecified
+        {
+            get
+            {
+                return this.positionFieldSpecified;
+            }
+            set
+            {
+                this.positionFieldSpecified = value;
+            }
+        }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.Xml.Serialization.XmlIncludeAttribute(typeof(RealTimeInfoTO))]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
@@ -362,127 +412,104 @@ namespace RealtimeSenderIS
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://web.facade.ejb.fzd.mb.ivu.de/jaws")]
     public partial class AbstractRealTimeInfoTO
     {
-        
-        private int eventCodeField;
-        
-        private string divisionField;
-        
-        private string stopAreaField;
-        
-        private long timeStampField;
-        
-        private int deltaField;
-        
-        private bool deltaFieldSpecified;
-        
-        private VehicleTO[] vehiclesField;
-        
-        private VehicleCompositionTO[] vehicleCompositionsField;
-        
-        private long trainCombinationCompleteField;
-        
-        private bool trainCombinationCompleteFieldSpecified;
-        
-        private long tripIdentificationDateField;
-        
-        private bool tripIdentificationDateFieldSpecified;
-        
-        private string tripNumberField;
-        
-        private string tripStartLocationField;
-        
-        private string trackField;
-        
-        private string tracksectionField;
-        
-        private int trackpositionField;
-        
-        private bool trackpositionFieldSpecified;
-        
-        private string vehicleNumberField;
-        
-        private string employeeIdField;
-        
-        private string deviceIdField;
-        
-        private string plannedTripNumberField;
-        
-        private long plannedTripIdentificationDateField;
-        
-        private bool plannedTripIdentificationDateFieldSpecified;
-        
-        private string versionField;
-        
-        private int shuntingTripField;
-        
-        private bool shuntingTripFieldSpecified;
-        
+        #region Private Fields
+
         private int classifierField;
-        
+
         private bool classifierFieldSpecified;
-        
-        private string nextStopAreaField;
-        
+
+        private int deltaField;
+
+        private bool deltaFieldSpecified;
+
+        private string deviceIdField;
+
         private int distanceToStopAreaField;
-        
+
         private bool distanceToStopAreaFieldSpecified;
-        
+
+        private string divisionField;
+
+        private string employeeIdField;
+
+        private int eventCodeField;
+
+        private string nextStopAreaField;
+
+        private long plannedTripIdentificationDateField;
+
+        private bool plannedTripIdentificationDateFieldSpecified;
+
+        private string plannedTripNumberField;
+
+        private int shuntingTripField;
+
+        private bool shuntingTripFieldSpecified;
+
+        private string stopAreaField;
+
+        private long timeStampField;
+
+        private string trackField;
+
+        private int trackpositionField;
+
+        private bool trackpositionFieldSpecified;
+
+        private string tracksectionField;
+
+        private long trainCombinationCompleteField;
+
+        private bool trainCombinationCompleteFieldSpecified;
+
+        private long tripIdentificationDateField;
+
+        private bool tripIdentificationDateFieldSpecified;
+
+        private string tripNumberField;
+
+        private string tripStartLocationField;
+
+        private VehicleCompositionTO[] vehicleCompositionsField;
+
+        private string vehicleNumberField;
+
+        private VehicleTO[] vehiclesField;
+
+        private string versionField;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=0)]
-        public int eventCode
+        [System.Xml.Serialization.XmlElementAttribute(Order=21)]
+        public int classifier
         {
             get
             {
-                return this.eventCodeField;
+                return this.classifierField;
             }
             set
             {
-                this.eventCodeField = value;
+                this.classifierField = value;
             }
         }
-        
+
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=1)]
-        public string division
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool classifierSpecified
         {
             get
             {
-                return this.divisionField;
+                return this.classifierFieldSpecified;
             }
             set
             {
-                this.divisionField = value;
+                this.classifierFieldSpecified = value;
             }
         }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=2)]
-        public string stopArea
-        {
-            get
-            {
-                return this.stopAreaField;
-            }
-            set
-            {
-                this.stopAreaField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=3)]
-        public long timeStamp
-        {
-            get
-            {
-                return this.timeStampField;
-            }
-            set
-            {
-                this.timeStampField = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=4)]
         public int delta
@@ -496,7 +523,7 @@ namespace RealtimeSenderIS
                 this.deltaField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlIgnoreAttribute()]
         public bool deltaSpecified
@@ -510,21 +537,343 @@ namespace RealtimeSenderIS
                 this.deltaFieldSpecified = value;
             }
         }
-        
+
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute("vehicles", Order=5)]
-        public VehicleTO[] vehicles
+        [System.Xml.Serialization.XmlElementAttribute(Order=16)]
+        public string deviceId
         {
             get
             {
-                return this.vehiclesField;
+                return this.deviceIdField;
             }
             set
             {
-                this.vehiclesField = value;
+                this.deviceIdField = value;
             }
         }
-        
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=23)]
+        public int distanceToStopArea
+        {
+            get
+            {
+                return this.distanceToStopAreaField;
+            }
+            set
+            {
+                this.distanceToStopAreaField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool distanceToStopAreaSpecified
+        {
+            get
+            {
+                return this.distanceToStopAreaFieldSpecified;
+            }
+            set
+            {
+                this.distanceToStopAreaFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=1)]
+        public string division
+        {
+            get
+            {
+                return this.divisionField;
+            }
+            set
+            {
+                this.divisionField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=15)]
+        public string employeeId
+        {
+            get
+            {
+                return this.employeeIdField;
+            }
+            set
+            {
+                this.employeeIdField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=0)]
+        public int eventCode
+        {
+            get
+            {
+                return this.eventCodeField;
+            }
+            set
+            {
+                this.eventCodeField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=22)]
+        public string nextStopArea
+        {
+            get
+            {
+                return this.nextStopAreaField;
+            }
+            set
+            {
+                this.nextStopAreaField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=18)]
+        public long plannedTripIdentificationDate
+        {
+            get
+            {
+                return this.plannedTripIdentificationDateField;
+            }
+            set
+            {
+                this.plannedTripIdentificationDateField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool plannedTripIdentificationDateSpecified
+        {
+            get
+            {
+                return this.plannedTripIdentificationDateFieldSpecified;
+            }
+            set
+            {
+                this.plannedTripIdentificationDateFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=17)]
+        public string plannedTripNumber
+        {
+            get
+            {
+                return this.plannedTripNumberField;
+            }
+            set
+            {
+                this.plannedTripNumberField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=20)]
+        public int shuntingTrip
+        {
+            get
+            {
+                return this.shuntingTripField;
+            }
+            set
+            {
+                this.shuntingTripField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool shuntingTripSpecified
+        {
+            get
+            {
+                return this.shuntingTripFieldSpecified;
+            }
+            set
+            {
+                this.shuntingTripFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=2)]
+        public string stopArea
+        {
+            get
+            {
+                return this.stopAreaField;
+            }
+            set
+            {
+                this.stopAreaField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=3)]
+        public long timeStamp
+        {
+            get
+            {
+                return this.timeStampField;
+            }
+            set
+            {
+                this.timeStampField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=11)]
+        public string track
+        {
+            get
+            {
+                return this.trackField;
+            }
+            set
+            {
+                this.trackField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=13)]
+        public int trackposition
+        {
+            get
+            {
+                return this.trackpositionField;
+            }
+            set
+            {
+                this.trackpositionField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool trackpositionSpecified
+        {
+            get
+            {
+                return this.trackpositionFieldSpecified;
+            }
+            set
+            {
+                this.trackpositionFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=12)]
+        public string tracksection
+        {
+            get
+            {
+                return this.tracksectionField;
+            }
+            set
+            {
+                this.tracksectionField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=7)]
+        public long trainCombinationComplete
+        {
+            get
+            {
+                return this.trainCombinationCompleteField;
+            }
+            set
+            {
+                this.trainCombinationCompleteField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool trainCombinationCompleteSpecified
+        {
+            get
+            {
+                return this.trainCombinationCompleteFieldSpecified;
+            }
+            set
+            {
+                this.trainCombinationCompleteFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=8)]
+        public long tripIdentificationDate
+        {
+            get
+            {
+                return this.tripIdentificationDateField;
+            }
+            set
+            {
+                this.tripIdentificationDateField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool tripIdentificationDateSpecified
+        {
+            get
+            {
+                return this.tripIdentificationDateFieldSpecified;
+            }
+            set
+            {
+                this.tripIdentificationDateFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=9)]
+        public string tripNumber
+        {
+            get
+            {
+                return this.tripNumberField;
+            }
+            set
+            {
+                this.tripNumberField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=10)]
+        public string tripStartLocation
+        {
+            get
+            {
+                return this.tripStartLocationField;
+            }
+            set
+            {
+                this.tripStartLocationField = value;
+            }
+        }
+
         /// <remarks/>
         [System.Xml.Serialization.XmlArrayAttribute(Order=6)]
         [System.Xml.Serialization.XmlArrayItemAttribute("vehicleComposition", IsNullable=false)]
@@ -539,147 +888,7 @@ namespace RealtimeSenderIS
                 this.vehicleCompositionsField = value;
             }
         }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=7)]
-        public long trainCombinationComplete
-        {
-            get
-            {
-                return this.trainCombinationCompleteField;
-            }
-            set
-            {
-                this.trainCombinationCompleteField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool trainCombinationCompleteSpecified
-        {
-            get
-            {
-                return this.trainCombinationCompleteFieldSpecified;
-            }
-            set
-            {
-                this.trainCombinationCompleteFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=8)]
-        public long tripIdentificationDate
-        {
-            get
-            {
-                return this.tripIdentificationDateField;
-            }
-            set
-            {
-                this.tripIdentificationDateField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool tripIdentificationDateSpecified
-        {
-            get
-            {
-                return this.tripIdentificationDateFieldSpecified;
-            }
-            set
-            {
-                this.tripIdentificationDateFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=9)]
-        public string tripNumber
-        {
-            get
-            {
-                return this.tripNumberField;
-            }
-            set
-            {
-                this.tripNumberField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=10)]
-        public string tripStartLocation
-        {
-            get
-            {
-                return this.tripStartLocationField;
-            }
-            set
-            {
-                this.tripStartLocationField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=11)]
-        public string track
-        {
-            get
-            {
-                return this.trackField;
-            }
-            set
-            {
-                this.trackField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=12)]
-        public string tracksection
-        {
-            get
-            {
-                return this.tracksectionField;
-            }
-            set
-            {
-                this.tracksectionField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=13)]
-        public int trackposition
-        {
-            get
-            {
-                return this.trackpositionField;
-            }
-            set
-            {
-                this.trackpositionField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool trackpositionSpecified
-        {
-            get
-            {
-                return this.trackpositionFieldSpecified;
-            }
-            set
-            {
-                this.trackpositionFieldSpecified = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=14)]
         public string vehicleNumber
@@ -693,77 +902,21 @@ namespace RealtimeSenderIS
                 this.vehicleNumberField = value;
             }
         }
-        
+
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=15)]
-        public string employeeId
+        [System.Xml.Serialization.XmlElementAttribute("vehicles", Order=5)]
+        public VehicleTO[] vehicles
         {
             get
             {
-                return this.employeeIdField;
+                return this.vehiclesField;
             }
             set
             {
-                this.employeeIdField = value;
+                this.vehiclesField = value;
             }
         }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=16)]
-        public string deviceId
-        {
-            get
-            {
-                return this.deviceIdField;
-            }
-            set
-            {
-                this.deviceIdField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=17)]
-        public string plannedTripNumber
-        {
-            get
-            {
-                return this.plannedTripNumberField;
-            }
-            set
-            {
-                this.plannedTripNumberField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=18)]
-        public long plannedTripIdentificationDate
-        {
-            get
-            {
-                return this.plannedTripIdentificationDateField;
-            }
-            set
-            {
-                this.plannedTripIdentificationDateField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool plannedTripIdentificationDateSpecified
-        {
-            get
-            {
-                return this.plannedTripIdentificationDateFieldSpecified;
-            }
-            set
-            {
-                this.plannedTripIdentificationDateFieldSpecified = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=19)]
         public string version
@@ -777,274 +930,224 @@ namespace RealtimeSenderIS
                 this.versionField = value;
             }
         }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=20)]
-        public int shuntingTrip
-        {
-            get
-            {
-                return this.shuntingTripField;
-            }
-            set
-            {
-                this.shuntingTripField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool shuntingTripSpecified
-        {
-            get
-            {
-                return this.shuntingTripFieldSpecified;
-            }
-            set
-            {
-                this.shuntingTripFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=21)]
-        public int classifier
-        {
-            get
-            {
-                return this.classifierField;
-            }
-            set
-            {
-                this.classifierField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool classifierSpecified
-        {
-            get
-            {
-                return this.classifierFieldSpecified;
-            }
-            set
-            {
-                this.classifierFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=22)]
-        public string nextStopArea
-        {
-            get
-            {
-                return this.nextStopAreaField;
-            }
-            set
-            {
-                this.nextStopAreaField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=23)]
-        public int distanceToStopArea
-        {
-            get
-            {
-                return this.distanceToStopAreaField;
-            }
-            set
-            {
-                this.distanceToStopAreaField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool distanceToStopAreaSpecified
-        {
-            get
-            {
-                return this.distanceToStopAreaFieldSpecified;
-            }
-            set
-            {
-                this.distanceToStopAreaFieldSpecified = value;
-            }
-        }
+
+        #endregion Public Properties
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
     internal partial class importRealTimeInfoRequest
     {
-        
+        #region Public Fields
+
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://web.facade.ejb.fzd.mb.ivu.de/jaws", Order=0)]
         [System.Xml.Serialization.XmlArrayItemAttribute("realTimeInfoTO", IsNullable=false)]
         public RealtimeSenderIS.RealTimeInfoTO[] importRealTimeInfo;
-        
+
+        #endregion Public Fields
+
+        #region Public Constructors
+
         public importRealTimeInfoRequest()
         {
         }
-        
+
         public importRealTimeInfoRequest(RealtimeSenderIS.RealTimeInfoTO[] importRealTimeInfo)
         {
             this.importRealTimeInfo = importRealTimeInfo;
         }
+
+        #endregion Public Constructors
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
     internal partial class importRealTimeInfoResponse
     {
-        
+        #region Public Fields
+
         [System.ServiceModel.MessageBodyMemberAttribute(Name="importRealTimeInfoResponse", Namespace="http://web.facade.ejb.fzd.mb.ivu.de/jaws", Order=0)]
         [System.Xml.Serialization.XmlArrayItemAttribute("result", IsNullable=false)]
         public RealtimeSenderIS.ValidationErrorTO[] importRealTimeInfoResponse1;
-        
+
+        #endregion Public Fields
+
+        #region Public Constructors
+
         public importRealTimeInfoResponse()
         {
         }
-        
+
         public importRealTimeInfoResponse(RealtimeSenderIS.ValidationErrorTO[] importRealTimeInfoResponse1)
         {
             this.importRealTimeInfoResponse1 = importRealTimeInfoResponse1;
         }
+
+        #endregion Public Constructors
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
     internal partial class periodicTaskRequest
     {
-        
+        #region Public Fields
+
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://web.facade.ejb.fzd.mb.ivu.de/jaws", Order=0)]
         public RealtimeSenderIS.periodicTask periodicTask;
-        
+
+        #endregion Public Fields
+
+        #region Public Constructors
+
         public periodicTaskRequest()
         {
         }
-        
+
         public periodicTaskRequest(RealtimeSenderIS.periodicTask periodicTask)
         {
             this.periodicTask = periodicTask;
         }
+
+        #endregion Public Constructors
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
     internal partial class periodicTaskResponse1
     {
-        
+        #region Public Fields
+
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://web.facade.ejb.fzd.mb.ivu.de/jaws", Order=0)]
         public RealtimeSenderIS.periodicTaskResponse periodicTaskResponse;
-        
+
+        #endregion Public Fields
+
+        #region Public Constructors
+
         public periodicTaskResponse1()
         {
         }
-        
+
         public periodicTaskResponse1(RealtimeSenderIS.periodicTaskResponse periodicTaskResponse)
         {
             this.periodicTaskResponse = periodicTaskResponse;
         }
+
+        #endregion Public Constructors
     }
-    
+
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     internal interface RealTimeInformationImportFacadeChannel : RealtimeSenderIS.RealTimeInformationImportFacade, System.ServiceModel.IClientChannel
     {
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     internal partial class RealTimeInformationImportFacadeClient : System.ServiceModel.ClientBase<RealtimeSenderIS.RealTimeInformationImportFacade>, RealtimeSenderIS.RealTimeInformationImportFacade
     {
-        
-        /// <summary>
-        /// Implementieren Sie diese partielle Methode, um den Dienstendpunkt zu konfigurieren.
-        /// </summary>
-        /// <param name="serviceEndpoint">Der zu konfigurierende Endpunkt</param>
-        /// <param name="clientCredentials">Die Clientanmeldeinformationen</param>
-        static partial void ConfigureEndpoint(System.ServiceModel.Description.ServiceEndpoint serviceEndpoint, System.ServiceModel.Description.ClientCredentials clientCredentials);
-        
-        public RealTimeInformationImportFacadeClient() : 
+        #region Public Constructors
+
+        public RealTimeInformationImportFacadeClient() :
                 base(RealTimeInformationImportFacadeClient.GetDefaultBinding(), RealTimeInformationImportFacadeClient.GetDefaultEndpointAddress())
         {
             this.Endpoint.Name = EndpointConfiguration.RealTimeInformationImportFacadePort.ToString();
             ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
         }
-        
-        public RealTimeInformationImportFacadeClient(EndpointConfiguration endpointConfiguration) : 
+
+        public RealTimeInformationImportFacadeClient(EndpointConfiguration endpointConfiguration) :
                 base(RealTimeInformationImportFacadeClient.GetBindingForEndpoint(endpointConfiguration), RealTimeInformationImportFacadeClient.GetEndpointAddress(endpointConfiguration))
         {
             this.Endpoint.Name = endpointConfiguration.ToString();
             ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
         }
-        
-        public RealTimeInformationImportFacadeClient(EndpointConfiguration endpointConfiguration, string remoteAddress) : 
+
+        public RealTimeInformationImportFacadeClient(EndpointConfiguration endpointConfiguration, string remoteAddress) :
                 base(RealTimeInformationImportFacadeClient.GetBindingForEndpoint(endpointConfiguration), new System.ServiceModel.EndpointAddress(remoteAddress))
         {
             this.Endpoint.Name = endpointConfiguration.ToString();
             ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
         }
-        
-        public RealTimeInformationImportFacadeClient(EndpointConfiguration endpointConfiguration, System.ServiceModel.EndpointAddress remoteAddress) : 
+
+        public RealTimeInformationImportFacadeClient(EndpointConfiguration endpointConfiguration, System.ServiceModel.EndpointAddress remoteAddress) :
                 base(RealTimeInformationImportFacadeClient.GetBindingForEndpoint(endpointConfiguration), remoteAddress)
         {
             this.Endpoint.Name = endpointConfiguration.ToString();
             ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
         }
-        
-        public RealTimeInformationImportFacadeClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+
+        public RealTimeInformationImportFacadeClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
                 base(binding, remoteAddress)
         {
         }
-        
+
+        #endregion Public Constructors
+
+        #region Public Enums
+
+        public enum EndpointConfiguration
+        {
+            RealTimeInformationImportFacadePort,
+        }
+
+        #endregion Public Enums
+
+        #region Public Methods
+
+        public virtual System.Threading.Tasks.Task CloseAsync()
+        {
+            return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginClose(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndClose));
+        }
+
         [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
         System.Threading.Tasks.Task<RealtimeSenderIS.importRealTimeInfoResponse> RealtimeSenderIS.RealTimeInformationImportFacade.importRealTimeInfoAsync(RealtimeSenderIS.importRealTimeInfoRequest request)
         {
             return base.Channel.importRealTimeInfoAsync(request);
         }
-        
+
         public System.Threading.Tasks.Task<RealtimeSenderIS.importRealTimeInfoResponse> importRealTimeInfoAsync(RealtimeSenderIS.RealTimeInfoTO[] importRealTimeInfo)
         {
             RealtimeSenderIS.importRealTimeInfoRequest inValue = new RealtimeSenderIS.importRealTimeInfoRequest();
             inValue.importRealTimeInfo = importRealTimeInfo;
             return ((RealtimeSenderIS.RealTimeInformationImportFacade)(this)).importRealTimeInfoAsync(inValue);
         }
-        
+
+        public virtual System.Threading.Tasks.Task OpenAsync()
+        {
+            return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginOpen(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndOpen));
+        }
+
         [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
         System.Threading.Tasks.Task<RealtimeSenderIS.periodicTaskResponse1> RealtimeSenderIS.RealTimeInformationImportFacade.periodicTaskAsync(RealtimeSenderIS.periodicTaskRequest request)
         {
             return base.Channel.periodicTaskAsync(request);
         }
-        
+
         public System.Threading.Tasks.Task<RealtimeSenderIS.periodicTaskResponse1> periodicTaskAsync(RealtimeSenderIS.periodicTask periodicTask)
         {
             RealtimeSenderIS.periodicTaskRequest inValue = new RealtimeSenderIS.periodicTaskRequest();
             inValue.periodicTask = periodicTask;
             return ((RealtimeSenderIS.RealTimeInformationImportFacade)(this)).periodicTaskAsync(inValue);
         }
-        
-        public virtual System.Threading.Tasks.Task OpenAsync()
-        {
-            return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginOpen(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndOpen));
-        }
-        
-        public virtual System.Threading.Tasks.Task CloseAsync()
-        {
-            return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginClose(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndClose));
-        }
-        
+
+        #endregion Public Methods
+
+        #region Private Methods
+
+        /// <summary>
+        /// Implementieren Sie diese partielle Methode, um den Dienstendpunkt zu konfigurieren.
+        /// </summary>
+        /// <param name="serviceEndpoint">Der zu konfigurierende Endpunkt</param>
+        /// <param name="clientCredentials">Die Clientanmeldeinformationen</param>
+        static partial void ConfigureEndpoint(System.ServiceModel.Description.ServiceEndpoint serviceEndpoint, System.ServiceModel.Description.ClientCredentials clientCredentials);
+
         private static System.ServiceModel.Channels.Binding GetBindingForEndpoint(EndpointConfiguration endpointConfiguration)
         {
             if ((endpointConfiguration == EndpointConfiguration.RealTimeInformationImportFacadePort))
@@ -1058,7 +1161,17 @@ namespace RealtimeSenderIS
             }
             throw new System.InvalidOperationException(string.Format("Es wurde kein Endpunkt mit dem Namen \"{0}\" gefunden.", endpointConfiguration));
         }
-        
+
+        private static System.ServiceModel.Channels.Binding GetDefaultBinding()
+        {
+            return RealTimeInformationImportFacadeClient.GetBindingForEndpoint(EndpointConfiguration.RealTimeInformationImportFacadePort);
+        }
+
+        private static System.ServiceModel.EndpointAddress GetDefaultEndpointAddress()
+        {
+            return RealTimeInformationImportFacadeClient.GetEndpointAddress(EndpointConfiguration.RealTimeInformationImportFacadePort);
+        }
+
         private static System.ServiceModel.EndpointAddress GetEndpointAddress(EndpointConfiguration endpointConfiguration)
         {
             if ((endpointConfiguration == EndpointConfiguration.RealTimeInformationImportFacadePort))
@@ -1067,20 +1180,7 @@ namespace RealtimeSenderIS
             }
             throw new System.InvalidOperationException(string.Format("Es wurde kein Endpunkt mit dem Namen \"{0}\" gefunden.", endpointConfiguration));
         }
-        
-        private static System.ServiceModel.Channels.Binding GetDefaultBinding()
-        {
-            return RealTimeInformationImportFacadeClient.GetBindingForEndpoint(EndpointConfiguration.RealTimeInformationImportFacadePort);
-        }
-        
-        private static System.ServiceModel.EndpointAddress GetDefaultEndpointAddress()
-        {
-            return RealTimeInformationImportFacadeClient.GetEndpointAddress(EndpointConfiguration.RealTimeInformationImportFacadePort);
-        }
-        
-        public enum EndpointConfiguration
-        {
-            RealTimeInformationImportFacadePort,
-        }
+
+        #endregion Private Methods
     }
 }

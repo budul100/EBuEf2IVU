@@ -1,8 +1,8 @@
-﻿using EBuEf2IVU.Shareds.Commons.Models;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using EBuEf2IVU.Shareds.Commons.Models;
 
 namespace EBuEf2IVU.Shareds.Commons.Interfaces
 {

@@ -6,7 +6,6 @@
 //     der Code erneut generiert wird.
 // </auto-generated>
 //------------------------------------------------------------------------------
-
 namespace TrainPathImportService110
 {
     /// <remarks/>
@@ -16,16 +15,21 @@ namespace TrainPathImportService110
     public partial class TechnicalFaultResponse
     {
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class TrainPathImportResponse
     {
-        
+        #region Private Fields
+
         private int protocolTransactionIdField;
-        
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=0)]
         public int protocolTransactionId
@@ -39,21 +43,28 @@ namespace TrainPathImportService110
                 this.protocolTransactionIdField = value;
             }
         }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class TimetableVersion
     {
-        
+        #region Private Fields
+
         private string abbreviationField;
-        
-        private DateInterval validityField;
-        
+
         private string idField;
-        
+
+        private DateInterval validityField;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         public string abbreviation
         {
@@ -66,20 +77,7 @@ namespace TrainPathImportService110
                 this.abbreviationField = value;
             }
         }
-        
-        /// <remarks/>
-        public DateInterval validity
-        {
-            get
-            {
-                return this.validityField;
-            }
-            set
-            {
-                this.validityField = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlAttributeAttribute(DataType="ID")]
         public string id
@@ -93,21 +91,41 @@ namespace TrainPathImportService110
                 this.idField = value;
             }
         }
+
+        /// <remarks/>
+        public DateInterval validity
+        {
+            get
+            {
+                return this.validityField;
+            }
+            set
+            {
+                this.validityField = value;
+            }
+        }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class DateInterval
     {
-        
+        #region Private Fields
+
         private System.DateTime beginField;
-        
-        private System.DateTime endField;
-        
+
         private string bitmaskField;
-        
+
+        private System.DateTime endField;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(DataType="date")]
         public System.DateTime begin
@@ -121,7 +139,20 @@ namespace TrainPathImportService110
                 this.beginField = value;
             }
         }
-        
+
+        /// <remarks/>
+        public string bitmask
+        {
+            get
+            {
+                return this.bitmaskField;
+            }
+            set
+            {
+                this.bitmaskField = value;
+            }
+        }
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(DataType="date")]
         public System.DateTime end
@@ -135,38 +166,32 @@ namespace TrainPathImportService110
                 this.endField = value;
             }
         }
-        
-        /// <remarks/>
-        public string bitmask
-        {
-            get
-            {
-                return this.bitmaskField;
-            }
-            set
-            {
-                this.bitmaskField = value;
-            }
-        }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class NetworkPointKey
     {
-        
+        #region Private Fields
+
         private string abbreviationField;
-        
+
         private string externalNumberField;
-        
-        private string primaryLocationCodeField;
-        
-        private StopType stopTypeField;
-        
+
         private string idField;
-        
+
+        private string primaryLocationCodeField;
+
+        private StopType stopTypeField;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         public string abbreviation
         {
@@ -179,7 +204,7 @@ namespace TrainPathImportService110
                 this.abbreviationField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(DataType="integer")]
         public string externalNumber
@@ -193,33 +218,7 @@ namespace TrainPathImportService110
                 this.externalNumberField = value;
             }
         }
-        
-        /// <remarks/>
-        public string primaryLocationCode
-        {
-            get
-            {
-                return this.primaryLocationCodeField;
-            }
-            set
-            {
-                this.primaryLocationCodeField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public StopType stopType
-        {
-            get
-            {
-                return this.stopTypeField;
-            }
-            set
-            {
-                this.stopTypeField = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlAttributeAttribute(DataType="ID")]
         public string id
@@ -233,156 +232,189 @@ namespace TrainPathImportService110
                 this.idField = value;
             }
         }
+
+        /// <remarks/>
+        public string primaryLocationCode
+        {
+            get
+            {
+                return this.primaryLocationCodeField;
+            }
+            set
+            {
+                this.primaryLocationCodeField = value;
+            }
+        }
+
+        /// <remarks/>
+        public StopType stopType
+        {
+            get
+            {
+                return this.stopTypeField;
+            }
+            set
+            {
+                this.stopTypeField = value;
+            }
+        }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public enum StopType
     {
-        
+
         /// <remarks/>
         STOP_POST,
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class TafTapTsiAttributes
     {
-        
-        private string referenceTrainIdCoreField;
-        
-        private string trainIdCoreField;
-        
-        private string trainIdVariantField;
-        
-        private string routeIdCoreField;
-        
-        private string routeIdVariantField;
-        
-        private string pathRequestIdCoreField;
-        
-        private string pathRequestIdVariantField;
-        
-        private string pathIdCoreField;
-        
-        private string pathIdVariantField;
-        
-        private ProcessType processTypeField;
-        
-        private bool processTypeFieldSpecified;
-        
-        private bool waiveAcceptanceField;
-        
-        private bool waiveAcceptanceFieldSpecified;
-        
-        private string contactInfoNameField;
-        
+        #region Private Fields
+
         private string contactInfoAddressField;
-        
-        private string contactInfoPhoneNumberField;
-        
-        private string contactInfoFaxNumberField;
-        
+
         private string contactInfoEmailField;
-        
+
+        private string contactInfoFaxNumberField;
+
         private string contactInfoFreeTextFieldField;
-        
+
+        private string contactInfoNameField;
+
+        private string contactInfoPhoneNumberField;
+
         private string freeTextFieldField;
-        
+
+        private string pathIdCoreField;
+
+        private string pathIdVariantField;
+
+        private string pathRequestIdCoreField;
+
+        private string pathRequestIdVariantField;
+
+        private ProcessType processTypeField;
+
+        private bool processTypeFieldSpecified;
+
+        private string referenceTrainIdCoreField;
+
+        private string routeIdCoreField;
+
+        private string routeIdVariantField;
+
+        private string trainIdCoreField;
+
+        private string trainIdVariantField;
+
+        private bool waiveAcceptanceField;
+
+        private bool waiveAcceptanceFieldSpecified;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
-        public string referenceTrainIdCore
+        public string contactInfoAddress
         {
             get
             {
-                return this.referenceTrainIdCoreField;
+                return this.contactInfoAddressField;
             }
             set
             {
-                this.referenceTrainIdCoreField = value;
+                this.contactInfoAddressField = value;
             }
         }
-        
+
         /// <remarks/>
-        public string trainIdCore
+        public string contactInfoEmail
         {
             get
             {
-                return this.trainIdCoreField;
+                return this.contactInfoEmailField;
             }
             set
             {
-                this.trainIdCoreField = value;
+                this.contactInfoEmailField = value;
             }
         }
-        
+
         /// <remarks/>
-        public string trainIdVariant
+        public string contactInfoFaxNumber
         {
             get
             {
-                return this.trainIdVariantField;
+                return this.contactInfoFaxNumberField;
             }
             set
             {
-                this.trainIdVariantField = value;
+                this.contactInfoFaxNumberField = value;
             }
         }
-        
+
         /// <remarks/>
-        public string routeIdCore
+        public string contactInfoFreeTextField
         {
             get
             {
-                return this.routeIdCoreField;
+                return this.contactInfoFreeTextFieldField;
             }
             set
             {
-                this.routeIdCoreField = value;
+                this.contactInfoFreeTextFieldField = value;
             }
         }
-        
+
         /// <remarks/>
-        public string routeIdVariant
+        public string contactInfoName
         {
             get
             {
-                return this.routeIdVariantField;
+                return this.contactInfoNameField;
             }
             set
             {
-                this.routeIdVariantField = value;
+                this.contactInfoNameField = value;
             }
         }
-        
+
         /// <remarks/>
-        public string pathRequestIdCore
+        public string contactInfoPhoneNumber
         {
             get
             {
-                return this.pathRequestIdCoreField;
+                return this.contactInfoPhoneNumberField;
             }
             set
             {
-                this.pathRequestIdCoreField = value;
+                this.contactInfoPhoneNumberField = value;
             }
         }
-        
+
         /// <remarks/>
-        public string pathRequestIdVariant
+        public string freeTextField
         {
             get
             {
-                return this.pathRequestIdVariantField;
+                return this.freeTextFieldField;
             }
             set
             {
-                this.pathRequestIdVariantField = value;
+                this.freeTextFieldField = value;
             }
         }
-        
+
         /// <remarks/>
         public string pathIdCore
         {
@@ -395,7 +427,7 @@ namespace TrainPathImportService110
                 this.pathIdCoreField = value;
             }
         }
-        
+
         /// <remarks/>
         public string pathIdVariant
         {
@@ -408,7 +440,33 @@ namespace TrainPathImportService110
                 this.pathIdVariantField = value;
             }
         }
-        
+
+        /// <remarks/>
+        public string pathRequestIdCore
+        {
+            get
+            {
+                return this.pathRequestIdCoreField;
+            }
+            set
+            {
+                this.pathRequestIdCoreField = value;
+            }
+        }
+
+        /// <remarks/>
+        public string pathRequestIdVariant
+        {
+            get
+            {
+                return this.pathRequestIdVariantField;
+            }
+            set
+            {
+                this.pathRequestIdVariantField = value;
+            }
+        }
+
         /// <remarks/>
         public ProcessType processType
         {
@@ -421,7 +479,7 @@ namespace TrainPathImportService110
                 this.processTypeField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlIgnoreAttribute()]
         public bool processTypeSpecified
@@ -435,7 +493,72 @@ namespace TrainPathImportService110
                 this.processTypeFieldSpecified = value;
             }
         }
-        
+
+        /// <remarks/>
+        public string referenceTrainIdCore
+        {
+            get
+            {
+                return this.referenceTrainIdCoreField;
+            }
+            set
+            {
+                this.referenceTrainIdCoreField = value;
+            }
+        }
+
+        /// <remarks/>
+        public string routeIdCore
+        {
+            get
+            {
+                return this.routeIdCoreField;
+            }
+            set
+            {
+                this.routeIdCoreField = value;
+            }
+        }
+
+        /// <remarks/>
+        public string routeIdVariant
+        {
+            get
+            {
+                return this.routeIdVariantField;
+            }
+            set
+            {
+                this.routeIdVariantField = value;
+            }
+        }
+
+        /// <remarks/>
+        public string trainIdCore
+        {
+            get
+            {
+                return this.trainIdCoreField;
+            }
+            set
+            {
+                this.trainIdCoreField = value;
+            }
+        }
+
+        /// <remarks/>
+        public string trainIdVariant
+        {
+            get
+            {
+                return this.trainIdVariantField;
+            }
+            set
+            {
+                this.trainIdVariantField = value;
+            }
+        }
+
         /// <remarks/>
         public bool waiveAcceptance
         {
@@ -448,7 +571,7 @@ namespace TrainPathImportService110
                 this.waiveAcceptanceField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlIgnoreAttribute()]
         public bool waiveAcceptanceSpecified
@@ -462,146 +585,62 @@ namespace TrainPathImportService110
                 this.waiveAcceptanceFieldSpecified = value;
             }
         }
-        
-        /// <remarks/>
-        public string contactInfoName
-        {
-            get
-            {
-                return this.contactInfoNameField;
-            }
-            set
-            {
-                this.contactInfoNameField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public string contactInfoAddress
-        {
-            get
-            {
-                return this.contactInfoAddressField;
-            }
-            set
-            {
-                this.contactInfoAddressField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public string contactInfoPhoneNumber
-        {
-            get
-            {
-                return this.contactInfoPhoneNumberField;
-            }
-            set
-            {
-                this.contactInfoPhoneNumberField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public string contactInfoFaxNumber
-        {
-            get
-            {
-                return this.contactInfoFaxNumberField;
-            }
-            set
-            {
-                this.contactInfoFaxNumberField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public string contactInfoEmail
-        {
-            get
-            {
-                return this.contactInfoEmailField;
-            }
-            set
-            {
-                this.contactInfoEmailField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public string contactInfoFreeTextField
-        {
-            get
-            {
-                return this.contactInfoFreeTextFieldField;
-            }
-            set
-            {
-                this.contactInfoFreeTextFieldField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public string freeTextField
-        {
-            get
-            {
-                return this.freeTextFieldField;
-            }
-            set
-            {
-                this.freeTextFieldField = value;
-            }
-        }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public enum ProcessType
     {
-        
+
         /// <remarks/>
         NEW_PATH_REQUEST_ANNUAL_TIMETABLE,
-        
+
         /// <remarks/>
         LATE_PATH_REQUEST_ANNUAL_TIMETABLE,
-        
+
         /// <remarks/>
         SHORT_TERM_PATH_REQUEST,
-        
+
         /// <remarks/>
         ROLLING_PLANNING_PATH_REQUEST,
-        
+
         /// <remarks/>
         FEASIBILITY_STUDY,
-        
+
         /// <remarks/>
         PATH_MODIFICATION_BY_RU,
-        
+
         /// <remarks/>
         PATH_ALTERATION_BY_IM,
-        
+
         /// <remarks/>
         PRE_ARRANGED_PATH_PUBLISHED_BY_RFC,
-        
+
         /// <remarks/>
         CATALOGUE_PATH_PUBLISHED_BY_IM,
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class TrainItinerarySegmentAttributes
     {
-        
+        #region Private Fields
+
         private string responsibleApplicantField;
-        
-        private string responsibleRUField;
-        
+
         private string responsibleIMField;
-        
+
+        private string responsibleRUField;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         public string responsibleApplicant
         {
@@ -614,20 +653,7 @@ namespace TrainPathImportService110
                 this.responsibleApplicantField = value;
             }
         }
-        
-        /// <remarks/>
-        public string responsibleRU
-        {
-            get
-            {
-                return this.responsibleRUField;
-            }
-            set
-            {
-                this.responsibleRUField = value;
-            }
-        }
-        
+
         /// <remarks/>
         public string responsibleIM
         {
@@ -640,40 +666,47 @@ namespace TrainPathImportService110
                 this.responsibleIMField = value;
             }
         }
+
+        /// <remarks/>
+        public string responsibleRU
+        {
+            get
+            {
+                return this.responsibleRUField;
+            }
+            set
+            {
+                this.responsibleRUField = value;
+            }
+        }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class TrainStop
     {
-        
-        private TrainStopStopPoint stopPointField;
-        
+        #region Private Fields
+
         private bool handoverField;
-        
+
         private bool handoverFieldSpecified;
-        
+
         private bool interchangeField;
-        
+
         private bool interchangeFieldSpecified;
-        
+
         private TrainItinerarySegmentAttributes itinerarySegmentAttributesField;
-        
-        /// <remarks/>
-        public TrainStopStopPoint stopPoint
-        {
-            get
-            {
-                return this.stopPointField;
-            }
-            set
-            {
-                this.stopPointField = value;
-            }
-        }
-        
+
+        private TrainStopStopPoint stopPointField;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         public bool handover
         {
@@ -686,7 +719,7 @@ namespace TrainPathImportService110
                 this.handoverField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlIgnoreAttribute()]
         public bool handoverSpecified
@@ -700,7 +733,7 @@ namespace TrainPathImportService110
                 this.handoverFieldSpecified = value;
             }
         }
-        
+
         /// <remarks/>
         public bool interchange
         {
@@ -713,7 +746,7 @@ namespace TrainPathImportService110
                 this.interchangeField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlIgnoreAttribute()]
         public bool interchangeSpecified
@@ -727,7 +760,7 @@ namespace TrainPathImportService110
                 this.interchangeFieldSpecified = value;
             }
         }
-        
+
         /// <remarks/>
         public TrainItinerarySegmentAttributes itinerarySegmentAttributes
         {
@@ -740,17 +773,37 @@ namespace TrainPathImportService110
                 this.itinerarySegmentAttributesField = value;
             }
         }
+
+        /// <remarks/>
+        public TrainStopStopPoint stopPoint
+        {
+            get
+            {
+                return this.stopPointField;
+            }
+            set
+            {
+                this.stopPointField = value;
+            }
+        }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType=true, Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class TrainStopStopPoint
     {
-        
+        #region Private Fields
+
         private string refField;
-        
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlAttributeAttribute(DataType="IDREF")]
         public string @ref
@@ -764,59 +817,83 @@ namespace TrainPathImportService110
                 this.refField = value;
             }
         }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class Times
     {
-        
-        private System.DateTime commercialArrivalTimeField;
-        
-        private bool commercialArrivalTimeFieldSpecified;
-        
+        #region Private Fields
+
         private int commercialArrivalDayOffsetField;
-        
+
         private bool commercialArrivalDayOffsetFieldSpecified;
-        
-        private System.DateTime commercialDepartureTimeField;
-        
-        private bool commercialDepartureTimeFieldSpecified;
-        
+
+        private System.DateTime commercialArrivalTimeField;
+
+        private bool commercialArrivalTimeFieldSpecified;
+
         private int commercialDepartureDayOffsetField;
-        
+
         private bool commercialDepartureDayOffsetFieldSpecified;
-        
-        private System.DateTime operationalArrivalTimeField;
-        
-        private bool operationalArrivalTimeFieldSpecified;
-        
+
+        private System.DateTime commercialDepartureTimeField;
+
+        private bool commercialDepartureTimeFieldSpecified;
+
         private int operationalArrivalDayOffsetField;
-        
+
         private bool operationalArrivalDayOffsetFieldSpecified;
-        
-        private System.DateTime operationalDepartureTimeField;
-        
-        private bool operationalDepartureTimeFieldSpecified;
-        
+
+        private System.DateTime operationalArrivalTimeField;
+
+        private bool operationalArrivalTimeFieldSpecified;
+
         private int operationalDepartureDayOffsetField;
-        
+
         private bool operationalDepartureDayOffsetFieldSpecified;
-        
-        private string operationalWaitDurationField;
-        
+
+        private System.DateTime operationalDepartureTimeField;
+
+        private bool operationalDepartureTimeFieldSpecified;
+
         private string operationalStopDurationField;
 
-        [System.Xml.Serialization.XmlElementAttribute("commercialArrivalTime")]
-        public string commercialArrivalTimeText
+        private string operationalWaitDurationField;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
+        /// <remarks/>
+        public int commercialArrivalDayOffset
         {
             get
             {
-                return this.commercialArrivalTimeField.ToString("HH:mm:ss");
+                return this.commercialArrivalDayOffsetField;
             }
-            set { }
+            set
+            {
+                this.commercialArrivalDayOffsetField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool commercialArrivalDayOffsetSpecified
+        {
+            get
+            {
+                return this.commercialArrivalDayOffsetFieldSpecified;
+            }
+            set
+            {
+                this.commercialArrivalDayOffsetFieldSpecified = value;
+            }
         }
 
         /// <remarks/>
@@ -833,7 +910,17 @@ namespace TrainPathImportService110
                 this.commercialArrivalTimeField = value;
             }
         }
-        
+
+        [System.Xml.Serialization.XmlElementAttribute("commercialArrivalTime")]
+        public string commercialArrivalTimeText
+        {
+            get
+            {
+                return this.commercialArrivalTimeField.ToString("HH:mm:ss");
+            }
+            set { }
+        }
+
         /// <remarks/>
         [System.Xml.Serialization.XmlIgnoreAttribute()]
         public bool commercialArrivalTimeTextSpecified
@@ -847,42 +934,32 @@ namespace TrainPathImportService110
                 this.commercialArrivalTimeFieldSpecified = value;
             }
         }
-        
+
         /// <remarks/>
-        public int commercialArrivalDayOffset
+        public int commercialDepartureDayOffset
         {
             get
             {
-                return this.commercialArrivalDayOffsetField;
+                return this.commercialDepartureDayOffsetField;
             }
             set
             {
-                this.commercialArrivalDayOffsetField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool commercialArrivalDayOffsetSpecified
-        {
-            get
-            {
-                return this.commercialArrivalDayOffsetFieldSpecified;
-            }
-            set
-            {
-                this.commercialArrivalDayOffsetFieldSpecified = value;
+                this.commercialDepartureDayOffsetField = value;
             }
         }
 
-        [System.Xml.Serialization.XmlElementAttribute("commercialDepartureTime")]
-        public string commercialDepartureTimeText
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool commercialDepartureDayOffsetSpecified
         {
             get
             {
-                return this.commercialDepartureTimeField.ToString("HH:mm:ss");
+                return this.commercialDepartureDayOffsetFieldSpecified;
             }
-            set { }
+            set
+            {
+                this.commercialDepartureDayOffsetFieldSpecified = value;
+            }
         }
 
         /// <remarks/>
@@ -899,7 +976,17 @@ namespace TrainPathImportService110
                 this.commercialDepartureTimeField = value;
             }
         }
-        
+
+        [System.Xml.Serialization.XmlElementAttribute("commercialDepartureTime")]
+        public string commercialDepartureTimeText
+        {
+            get
+            {
+                return this.commercialDepartureTimeField.ToString("HH:mm:ss");
+            }
+            set { }
+        }
+
         /// <remarks/>
         [System.Xml.Serialization.XmlIgnoreAttribute()]
         public bool commercialDepartureTimeTextSpecified
@@ -913,42 +1000,32 @@ namespace TrainPathImportService110
                 this.commercialDepartureTimeFieldSpecified = value;
             }
         }
-        
+
         /// <remarks/>
-        public int commercialDepartureDayOffset
+        public int operationalArrivalDayOffset
         {
             get
             {
-                return this.commercialDepartureDayOffsetField;
+                return this.operationalArrivalDayOffsetField;
             }
             set
             {
-                this.commercialDepartureDayOffsetField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool commercialDepartureDayOffsetSpecified
-        {
-            get
-            {
-                return this.commercialDepartureDayOffsetFieldSpecified;
-            }
-            set
-            {
-                this.commercialDepartureDayOffsetFieldSpecified = value;
+                this.operationalArrivalDayOffsetField = value;
             }
         }
 
-        [System.Xml.Serialization.XmlElementAttribute("operationalArrivalTime")]
-        public string operationalArrivalTimeText
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool operationalArrivalDayOffsetSpecified
         {
             get
             {
-                return this.operationalArrivalTimeField.ToString("HH:mm:ss");
+                return this.operationalArrivalDayOffsetFieldSpecified;
             }
-            set { }
+            set
+            {
+                this.operationalArrivalDayOffsetFieldSpecified = value;
+            }
         }
 
         /// <remarks/>
@@ -965,7 +1042,17 @@ namespace TrainPathImportService110
                 this.operationalArrivalTimeField = value;
             }
         }
-        
+
+        [System.Xml.Serialization.XmlElementAttribute("operationalArrivalTime")]
+        public string operationalArrivalTimeText
+        {
+            get
+            {
+                return this.operationalArrivalTimeField.ToString("HH:mm:ss");
+            }
+            set { }
+        }
+
         /// <remarks/>
         [System.Xml.Serialization.XmlIgnoreAttribute()]
         public bool operationalArrivalTimeTextSpecified
@@ -979,42 +1066,32 @@ namespace TrainPathImportService110
                 this.operationalArrivalTimeFieldSpecified = value;
             }
         }
-        
+
         /// <remarks/>
-        public int operationalArrivalDayOffset
+        public int operationalDepartureDayOffset
         {
             get
             {
-                return this.operationalArrivalDayOffsetField;
+                return this.operationalDepartureDayOffsetField;
             }
             set
             {
-                this.operationalArrivalDayOffsetField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool operationalArrivalDayOffsetSpecified
-        {
-            get
-            {
-                return this.operationalArrivalDayOffsetFieldSpecified;
-            }
-            set
-            {
-                this.operationalArrivalDayOffsetFieldSpecified = value;
+                this.operationalDepartureDayOffsetField = value;
             }
         }
 
-        [System.Xml.Serialization.XmlElementAttribute("operationalDepartureTime")]
-        public string operationalDepartureTimeText
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool operationalDepartureDayOffsetSpecified
         {
             get
             {
-                return this.operationalDepartureTimeField.ToString("HH:mm:ss");
+                return this.operationalDepartureDayOffsetFieldSpecified;
             }
-            set { }
+            set
+            {
+                this.operationalDepartureDayOffsetFieldSpecified = value;
+            }
         }
 
         /// <remarks/>
@@ -1031,7 +1108,17 @@ namespace TrainPathImportService110
                 this.operationalDepartureTimeField = value;
             }
         }
-        
+
+        [System.Xml.Serialization.XmlElementAttribute("operationalDepartureTime")]
+        public string operationalDepartureTimeText
+        {
+            get
+            {
+                return this.operationalDepartureTimeField.ToString("HH:mm:ss");
+            }
+            set { }
+        }
+
         /// <remarks/>
         [System.Xml.Serialization.XmlIgnoreAttribute()]
         public bool operationalDepartureTimeTextSpecified
@@ -1045,48 +1132,7 @@ namespace TrainPathImportService110
                 this.operationalDepartureTimeFieldSpecified = value;
             }
         }
-        
-        /// <remarks/>
-        public int operationalDepartureDayOffset
-        {
-            get
-            {
-                return this.operationalDepartureDayOffsetField;
-            }
-            set
-            {
-                this.operationalDepartureDayOffsetField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool operationalDepartureDayOffsetSpecified
-        {
-            get
-            {
-                return this.operationalDepartureDayOffsetFieldSpecified;
-            }
-            set
-            {
-                this.operationalDepartureDayOffsetFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(DataType="duration")]
-        public string operationalWaitDuration
-        {
-            get
-            {
-                return this.operationalWaitDurationField;
-            }
-            set
-            {
-                this.operationalWaitDurationField = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(DataType="duration")]
         public string operationalStopDuration
@@ -1100,19 +1146,40 @@ namespace TrainPathImportService110
                 this.operationalStopDurationField = value;
             }
         }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(DataType="duration")]
+        public string operationalWaitDuration
+        {
+            get
+            {
+                return this.operationalWaitDurationField;
+            }
+            set
+            {
+                this.operationalWaitDurationField = value;
+            }
+        }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class SystemAttribute
     {
-        
+        #region Private Fields
+
         private string keyField;
-        
+
         private string[] valuesField;
-        
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         public string key
         {
@@ -1125,7 +1192,7 @@ namespace TrainPathImportService110
                 this.keyField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlArrayItemAttribute("value", IsNullable=false)]
         public string[] values
@@ -1139,17 +1206,24 @@ namespace TrainPathImportService110
                 this.valuesField = value;
             }
         }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class AttributeKey
     {
-        
+        #region Private Fields
+
         private string nameField;
-        
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         public string name
         {
@@ -1162,19 +1236,26 @@ namespace TrainPathImportService110
                 this.nameField = value;
             }
         }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class Attribute
     {
-        
+        #region Private Fields
+
         private AttributeKey attributeKeyField;
-        
+
         private AttributeAttributeValue attributeValueField;
-        
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         public AttributeKey attributeKey
         {
@@ -1187,7 +1268,7 @@ namespace TrainPathImportService110
                 this.attributeKeyField = value;
             }
         }
-        
+
         /// <remarks/>
         public AttributeAttributeValue attributeValue
         {
@@ -1200,17 +1281,24 @@ namespace TrainPathImportService110
                 this.attributeValueField = value;
             }
         }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType=true, Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class AttributeAttributeValue
     {
-        
+        #region Private Fields
+
         private object itemField;
-        
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute("booleanValue", typeof(bool), Order=0)]
         [System.Xml.Serialization.XmlElementAttribute("decimalValue", typeof(double), Order=0)]
@@ -1227,48 +1315,56 @@ namespace TrainPathImportService110
                 this.itemField = value;
             }
         }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class VehicleType
     {
-        
-        private string vehicleTypeField;
-        
-        private int maximumLengthField;
-        
-        private bool maximumLengthFieldSpecified;
-        
-        private int maximumWeightField;
-        
-        private bool maximumWeightFieldSpecified;
-        
-        private string trainModelSeriesField;
-        
-        private TractionRole tractionRoleField;
-        
-        private bool tractionRoleFieldSpecified;
-        
-        private string tractionPositionField;
-        
+        #region Private Fields
+
         private Attribute[] attributesField;
-        
+
+        private int maximumLengthField;
+
+        private bool maximumLengthFieldSpecified;
+
+        private int maximumWeightField;
+
+        private bool maximumWeightFieldSpecified;
+
+        private string tractionPositionField;
+
+        private TractionRole tractionRoleField;
+
+        private bool tractionRoleFieldSpecified;
+
+        private string trainModelSeriesField;
+
+        private string vehicleTypeField;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
-        public string vehicleType
+        [System.Xml.Serialization.XmlArrayItemAttribute("attribute", IsNullable=false)]
+        public Attribute[] attributes
         {
             get
             {
-                return this.vehicleTypeField;
+                return this.attributesField;
             }
             set
             {
-                this.vehicleTypeField = value;
+                this.attributesField = value;
             }
         }
-        
+
         /// <remarks/>
         public int maximumLength
         {
@@ -1281,7 +1377,7 @@ namespace TrainPathImportService110
                 this.maximumLengthField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlIgnoreAttribute()]
         public bool maximumLengthSpecified
@@ -1295,7 +1391,7 @@ namespace TrainPathImportService110
                 this.maximumLengthFieldSpecified = value;
             }
         }
-        
+
         /// <remarks/>
         public int maximumWeight
         {
@@ -1308,7 +1404,7 @@ namespace TrainPathImportService110
                 this.maximumWeightField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlIgnoreAttribute()]
         public bool maximumWeightSpecified
@@ -1322,47 +1418,7 @@ namespace TrainPathImportService110
                 this.maximumWeightFieldSpecified = value;
             }
         }
-        
-        /// <remarks/>
-        public string trainModelSeries
-        {
-            get
-            {
-                return this.trainModelSeriesField;
-            }
-            set
-            {
-                this.trainModelSeriesField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public TractionRole tractionRole
-        {
-            get
-            {
-                return this.tractionRoleField;
-            }
-            set
-            {
-                this.tractionRoleField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool tractionRoleSpecified
-        {
-            get
-            {
-                return this.tractionRoleFieldSpecified;
-            }
-            set
-            {
-                this.tractionRoleFieldSpecified = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(DataType="integer")]
         public string tractionPosition
@@ -1376,7 +1432,169 @@ namespace TrainPathImportService110
                 this.tractionPositionField = value;
             }
         }
-        
+
+        /// <remarks/>
+        public TractionRole tractionRole
+        {
+            get
+            {
+                return this.tractionRoleField;
+            }
+            set
+            {
+                this.tractionRoleField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool tractionRoleSpecified
+        {
+            get
+            {
+                return this.tractionRoleFieldSpecified;
+            }
+            set
+            {
+                this.tractionRoleFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        public string trainModelSeries
+        {
+            get
+            {
+                return this.trainModelSeriesField;
+            }
+            set
+            {
+                this.trainModelSeriesField = value;
+            }
+        }
+
+        /// <remarks/>
+        public string vehicleType
+        {
+            get
+            {
+                return this.vehicleTypeField;
+            }
+            set
+            {
+                this.vehicleTypeField = value;
+            }
+        }
+
+        #endregion Public Properties
+    }
+
+    /// <remarks/>
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
+    public enum TractionRole
+    {
+
+        /// <remarks/>
+        TRAIN_TRACTION,
+
+        /// <remarks/>
+        INTERMEDIATE_TRACTION,
+
+        /// <remarks/>
+        BANKING_LOCOMOTIVE,
+
+        /// <remarks/>
+        BANKING_LOCOMOTIVE_NOT_COUPLED,
+
+        /// <remarks/>
+        NO_LEADING_ENGINE,
+    }
+
+    /// <remarks/>
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
+    public partial class FormationRestriction
+    {
+        #region Private Fields
+
+        private Attribute[] attributesField;
+
+        private string brakingPercentField;
+
+        private BrakingSystem brakingSystemField;
+
+        private bool brakingSystemFieldSpecified;
+
+        private bool emergencyBrakeOverrideField;
+
+        private bool emergencyBrakeOverrideFieldSpecified;
+
+        private string etcsLevelField;
+
+        private bool isDefaultField;
+
+        private bool isDefaultFieldSpecified;
+
+        private int lengthOfSetOfCarriagesField;
+
+        private bool lengthOfSetOfCarriagesFieldSpecified;
+
+        private string lineCategoryField;
+
+        private bool lzbField;
+
+        private bool lzbFieldSpecified;
+
+        private double maxAxleWeightField;
+
+        private bool maxAxleWeightFieldSpecified;
+
+        private int maximumLengthField;
+
+        private bool maximumLengthFieldSpecified;
+
+        private int maximumSpeedField;
+
+        private bool maximumSpeedFieldSpecified;
+
+        private int maximumWeightField;
+
+        private bool maximumWeightFieldSpecified;
+
+        private string minBrakingPercentField;
+
+        private int minimumMaxSpeedField;
+
+        private bool minimumMaxSpeedFieldSpecified;
+
+        private int numberOfWaggonsField;
+
+        private bool numberOfWaggonsFieldSpecified;
+
+        private SystemAttribute[] systemAttributesField;
+
+        private string tafTapBrakeTypeField;
+
+        private string[] tafTapTrainCCSystemsField;
+
+        private string tafTapTrainRadioSystemField;
+
+        private TiltingTrainConf tiltingTrainConfField;
+
+        private bool tiltingTrainConfFieldSpecified;
+
+        private VehicleType[] vehicleTypesField;
+
+        private int weightOfSetOfCarriagesField;
+
+        private bool weightOfSetOfCarriagesFieldSpecified;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlArrayItemAttribute("attribute", IsNullable=false)]
         public Attribute[] attributes
@@ -1390,514 +1608,7 @@ namespace TrainPathImportService110
                 this.attributesField = value;
             }
         }
-    }
-    
-    /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
-    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
-    public enum TractionRole
-    {
-        
-        /// <remarks/>
-        TRAIN_TRACTION,
-        
-        /// <remarks/>
-        INTERMEDIATE_TRACTION,
-        
-        /// <remarks/>
-        BANKING_LOCOMOTIVE,
-        
-        /// <remarks/>
-        BANKING_LOCOMOTIVE_NOT_COUPLED,
-        
-        /// <remarks/>
-        NO_LEADING_ENGINE,
-    }
-    
-    /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
-    public partial class FormationRestriction
-    {
-        
-        private VehicleType[] vehicleTypesField;
-        
-        private int maximumLengthField;
-        
-        private bool maximumLengthFieldSpecified;
-        
-        private int maximumWeightField;
-        
-        private bool maximumWeightFieldSpecified;
-        
-        private int minimumMaxSpeedField;
-        
-        private bool minimumMaxSpeedFieldSpecified;
-        
-        private int numberOfWaggonsField;
-        
-        private bool numberOfWaggonsFieldSpecified;
-        
-        private bool isDefaultField;
-        
-        private bool isDefaultFieldSpecified;
-        
-        private bool emergencyBrakeOverrideField;
-        
-        private bool emergencyBrakeOverrideFieldSpecified;
-        
-        private string etcsLevelField;
-        
-        private bool lzbField;
-        
-        private bool lzbFieldSpecified;
-        
-        private BrakingSystem brakingSystemField;
-        
-        private bool brakingSystemFieldSpecified;
-        
-        private TiltingTrainConf tiltingTrainConfField;
-        
-        private bool tiltingTrainConfFieldSpecified;
-        
-        private string minBrakingPercentField;
-        
-        private string lineCategoryField;
-        
-        private int lengthOfSetOfCarriagesField;
-        
-        private bool lengthOfSetOfCarriagesFieldSpecified;
-        
-        private int weightOfSetOfCarriagesField;
-        
-        private bool weightOfSetOfCarriagesFieldSpecified;
-        
-        private int maximumSpeedField;
-        
-        private bool maximumSpeedFieldSpecified;
-        
-        private double maxAxleWeightField;
-        
-        private bool maxAxleWeightFieldSpecified;
-        
-        private string brakingPercentField;
-        
-        private string tafTapBrakeTypeField;
-        
-        private string[] tafTapTrainCCSystemsField;
-        
-        private string tafTapTrainRadioSystemField;
-        
-        private SystemAttribute[] systemAttributesField;
-        
-        private Attribute[] attributesField;
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlArrayItemAttribute("vehicleType", IsNullable=false)]
-        public VehicleType[] vehicleTypes
-        {
-            get
-            {
-                return this.vehicleTypesField;
-            }
-            set
-            {
-                this.vehicleTypesField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public int maximumLength
-        {
-            get
-            {
-                return this.maximumLengthField;
-            }
-            set
-            {
-                this.maximumLengthField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool maximumLengthSpecified
-        {
-            get
-            {
-                return this.maximumLengthFieldSpecified;
-            }
-            set
-            {
-                this.maximumLengthFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        public int maximumWeight
-        {
-            get
-            {
-                return this.maximumWeightField;
-            }
-            set
-            {
-                this.maximumWeightField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool maximumWeightSpecified
-        {
-            get
-            {
-                return this.maximumWeightFieldSpecified;
-            }
-            set
-            {
-                this.maximumWeightFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        public int minimumMaxSpeed
-        {
-            get
-            {
-                return this.minimumMaxSpeedField;
-            }
-            set
-            {
-                this.minimumMaxSpeedField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool minimumMaxSpeedSpecified
-        {
-            get
-            {
-                return this.minimumMaxSpeedFieldSpecified;
-            }
-            set
-            {
-                this.minimumMaxSpeedFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        public int numberOfWaggons
-        {
-            get
-            {
-                return this.numberOfWaggonsField;
-            }
-            set
-            {
-                this.numberOfWaggonsField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool numberOfWaggonsSpecified
-        {
-            get
-            {
-                return this.numberOfWaggonsFieldSpecified;
-            }
-            set
-            {
-                this.numberOfWaggonsFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        public bool isDefault
-        {
-            get
-            {
-                return this.isDefaultField;
-            }
-            set
-            {
-                this.isDefaultField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool isDefaultSpecified
-        {
-            get
-            {
-                return this.isDefaultFieldSpecified;
-            }
-            set
-            {
-                this.isDefaultFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        public bool emergencyBrakeOverride
-        {
-            get
-            {
-                return this.emergencyBrakeOverrideField;
-            }
-            set
-            {
-                this.emergencyBrakeOverrideField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool emergencyBrakeOverrideSpecified
-        {
-            get
-            {
-                return this.emergencyBrakeOverrideFieldSpecified;
-            }
-            set
-            {
-                this.emergencyBrakeOverrideFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        public string etcsLevel
-        {
-            get
-            {
-                return this.etcsLevelField;
-            }
-            set
-            {
-                this.etcsLevelField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public bool lzb
-        {
-            get
-            {
-                return this.lzbField;
-            }
-            set
-            {
-                this.lzbField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool lzbSpecified
-        {
-            get
-            {
-                return this.lzbFieldSpecified;
-            }
-            set
-            {
-                this.lzbFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        public BrakingSystem brakingSystem
-        {
-            get
-            {
-                return this.brakingSystemField;
-            }
-            set
-            {
-                this.brakingSystemField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool brakingSystemSpecified
-        {
-            get
-            {
-                return this.brakingSystemFieldSpecified;
-            }
-            set
-            {
-                this.brakingSystemFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        public TiltingTrainConf tiltingTrainConf
-        {
-            get
-            {
-                return this.tiltingTrainConfField;
-            }
-            set
-            {
-                this.tiltingTrainConfField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool tiltingTrainConfSpecified
-        {
-            get
-            {
-                return this.tiltingTrainConfFieldSpecified;
-            }
-            set
-            {
-                this.tiltingTrainConfFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(DataType="integer")]
-        public string minBrakingPercent
-        {
-            get
-            {
-                return this.minBrakingPercentField;
-            }
-            set
-            {
-                this.minBrakingPercentField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public string lineCategory
-        {
-            get
-            {
-                return this.lineCategoryField;
-            }
-            set
-            {
-                this.lineCategoryField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public int lengthOfSetOfCarriages
-        {
-            get
-            {
-                return this.lengthOfSetOfCarriagesField;
-            }
-            set
-            {
-                this.lengthOfSetOfCarriagesField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool lengthOfSetOfCarriagesSpecified
-        {
-            get
-            {
-                return this.lengthOfSetOfCarriagesFieldSpecified;
-            }
-            set
-            {
-                this.lengthOfSetOfCarriagesFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        public int weightOfSetOfCarriages
-        {
-            get
-            {
-                return this.weightOfSetOfCarriagesField;
-            }
-            set
-            {
-                this.weightOfSetOfCarriagesField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool weightOfSetOfCarriagesSpecified
-        {
-            get
-            {
-                return this.weightOfSetOfCarriagesFieldSpecified;
-            }
-            set
-            {
-                this.weightOfSetOfCarriagesFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        public int maximumSpeed
-        {
-            get
-            {
-                return this.maximumSpeedField;
-            }
-            set
-            {
-                this.maximumSpeedField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool maximumSpeedSpecified
-        {
-            get
-            {
-                return this.maximumSpeedFieldSpecified;
-            }
-            set
-            {
-                this.maximumSpeedFieldSpecified = value;
-            }
-        }
-        
-        /// <remarks/>
-        public double maxAxleWeight
-        {
-            get
-            {
-                return this.maxAxleWeightField;
-            }
-            set
-            {
-                this.maxAxleWeightField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool maxAxleWeightSpecified
-        {
-            get
-            {
-                return this.maxAxleWeightFieldSpecified;
-            }
-            set
-            {
-                this.maxAxleWeightFieldSpecified = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(DataType="integer")]
         public string brakingPercent
@@ -1911,7 +1622,358 @@ namespace TrainPathImportService110
                 this.brakingPercentField = value;
             }
         }
-        
+
+        /// <remarks/>
+        public BrakingSystem brakingSystem
+        {
+            get
+            {
+                return this.brakingSystemField;
+            }
+            set
+            {
+                this.brakingSystemField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool brakingSystemSpecified
+        {
+            get
+            {
+                return this.brakingSystemFieldSpecified;
+            }
+            set
+            {
+                this.brakingSystemFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        public bool emergencyBrakeOverride
+        {
+            get
+            {
+                return this.emergencyBrakeOverrideField;
+            }
+            set
+            {
+                this.emergencyBrakeOverrideField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool emergencyBrakeOverrideSpecified
+        {
+            get
+            {
+                return this.emergencyBrakeOverrideFieldSpecified;
+            }
+            set
+            {
+                this.emergencyBrakeOverrideFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        public string etcsLevel
+        {
+            get
+            {
+                return this.etcsLevelField;
+            }
+            set
+            {
+                this.etcsLevelField = value;
+            }
+        }
+
+        /// <remarks/>
+        public bool isDefault
+        {
+            get
+            {
+                return this.isDefaultField;
+            }
+            set
+            {
+                this.isDefaultField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool isDefaultSpecified
+        {
+            get
+            {
+                return this.isDefaultFieldSpecified;
+            }
+            set
+            {
+                this.isDefaultFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        public int lengthOfSetOfCarriages
+        {
+            get
+            {
+                return this.lengthOfSetOfCarriagesField;
+            }
+            set
+            {
+                this.lengthOfSetOfCarriagesField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool lengthOfSetOfCarriagesSpecified
+        {
+            get
+            {
+                return this.lengthOfSetOfCarriagesFieldSpecified;
+            }
+            set
+            {
+                this.lengthOfSetOfCarriagesFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        public string lineCategory
+        {
+            get
+            {
+                return this.lineCategoryField;
+            }
+            set
+            {
+                this.lineCategoryField = value;
+            }
+        }
+
+        /// <remarks/>
+        public bool lzb
+        {
+            get
+            {
+                return this.lzbField;
+            }
+            set
+            {
+                this.lzbField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool lzbSpecified
+        {
+            get
+            {
+                return this.lzbFieldSpecified;
+            }
+            set
+            {
+                this.lzbFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        public double maxAxleWeight
+        {
+            get
+            {
+                return this.maxAxleWeightField;
+            }
+            set
+            {
+                this.maxAxleWeightField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool maxAxleWeightSpecified
+        {
+            get
+            {
+                return this.maxAxleWeightFieldSpecified;
+            }
+            set
+            {
+                this.maxAxleWeightFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        public int maximumLength
+        {
+            get
+            {
+                return this.maximumLengthField;
+            }
+            set
+            {
+                this.maximumLengthField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool maximumLengthSpecified
+        {
+            get
+            {
+                return this.maximumLengthFieldSpecified;
+            }
+            set
+            {
+                this.maximumLengthFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        public int maximumSpeed
+        {
+            get
+            {
+                return this.maximumSpeedField;
+            }
+            set
+            {
+                this.maximumSpeedField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool maximumSpeedSpecified
+        {
+            get
+            {
+                return this.maximumSpeedFieldSpecified;
+            }
+            set
+            {
+                this.maximumSpeedFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        public int maximumWeight
+        {
+            get
+            {
+                return this.maximumWeightField;
+            }
+            set
+            {
+                this.maximumWeightField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool maximumWeightSpecified
+        {
+            get
+            {
+                return this.maximumWeightFieldSpecified;
+            }
+            set
+            {
+                this.maximumWeightFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(DataType="integer")]
+        public string minBrakingPercent
+        {
+            get
+            {
+                return this.minBrakingPercentField;
+            }
+            set
+            {
+                this.minBrakingPercentField = value;
+            }
+        }
+
+        /// <remarks/>
+        public int minimumMaxSpeed
+        {
+            get
+            {
+                return this.minimumMaxSpeedField;
+            }
+            set
+            {
+                this.minimumMaxSpeedField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool minimumMaxSpeedSpecified
+        {
+            get
+            {
+                return this.minimumMaxSpeedFieldSpecified;
+            }
+            set
+            {
+                this.minimumMaxSpeedFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        public int numberOfWaggons
+        {
+            get
+            {
+                return this.numberOfWaggonsField;
+            }
+            set
+            {
+                this.numberOfWaggonsField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool numberOfWaggonsSpecified
+        {
+            get
+            {
+                return this.numberOfWaggonsFieldSpecified;
+            }
+            set
+            {
+                this.numberOfWaggonsFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlArrayItemAttribute("systemAttribute", IsNullable=false)]
+        public SystemAttribute[] systemAttributes
+        {
+            get
+            {
+                return this.systemAttributesField;
+            }
+            set
+            {
+                this.systemAttributesField = value;
+            }
+        }
+
         /// <remarks/>
         public string tafTapBrakeType
         {
@@ -1924,7 +1986,7 @@ namespace TrainPathImportService110
                 this.tafTapBrakeTypeField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlArrayItemAttribute("tafTapTrainCCSystem", IsNullable=false)]
         public string[] tafTapTrainCCSystems
@@ -1938,7 +2000,7 @@ namespace TrainPathImportService110
                 this.tafTapTrainCCSystemsField = value;
             }
         }
-        
+
         /// <remarks/>
         public string tafTapTrainRadioSystem
         {
@@ -1951,21 +2013,161 @@ namespace TrainPathImportService110
                 this.tafTapTrainRadioSystemField = value;
             }
         }
-        
+
         /// <remarks/>
-        [System.Xml.Serialization.XmlArrayItemAttribute("systemAttribute", IsNullable=false)]
-        public SystemAttribute[] systemAttributes
+        public TiltingTrainConf tiltingTrainConf
         {
             get
             {
-                return this.systemAttributesField;
+                return this.tiltingTrainConfField;
             }
             set
             {
-                this.systemAttributesField = value;
+                this.tiltingTrainConfField = value;
             }
         }
-        
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool tiltingTrainConfSpecified
+        {
+            get
+            {
+                return this.tiltingTrainConfFieldSpecified;
+            }
+            set
+            {
+                this.tiltingTrainConfFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlArrayItemAttribute("vehicleType", IsNullable=false)]
+        public VehicleType[] vehicleTypes
+        {
+            get
+            {
+                return this.vehicleTypesField;
+            }
+            set
+            {
+                this.vehicleTypesField = value;
+            }
+        }
+
+        /// <remarks/>
+        public int weightOfSetOfCarriages
+        {
+            get
+            {
+                return this.weightOfSetOfCarriagesField;
+            }
+            set
+            {
+                this.weightOfSetOfCarriagesField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool weightOfSetOfCarriagesSpecified
+        {
+            get
+            {
+                return this.weightOfSetOfCarriagesFieldSpecified;
+            }
+            set
+            {
+                this.weightOfSetOfCarriagesFieldSpecified = value;
+            }
+        }
+
+        #endregion Public Properties
+    }
+
+    /// <remarks/>
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
+    public enum BrakingSystem
+    {
+
+        /// <remarks/>
+        G,
+
+        /// <remarks/>
+        P,
+
+        /// <remarks/>
+        P2,
+
+        /// <remarks/>
+        R,
+
+        /// <remarks/>
+        RMg,
+
+        /// <remarks/>
+        RWb,
+
+        /// <remarks/>
+        PMg,
+    }
+
+    /// <remarks/>
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
+    public enum TiltingTrainConf
+    {
+
+        /// <remarks/>
+        none,
+
+        /// <remarks/>
+        active,
+
+        /// <remarks/>
+        passive,
+
+        /// <remarks/>
+        lateral,
+    }
+
+    /// <remarks/>
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
+    public partial class ItinerarySegmentAttributes
+    {
+        #region Private Fields
+
+        private Attribute[] attributesField;
+
+        private string[] commercialTrainNamesField;
+
+        private string costCenterField;
+
+        private string executingCostCenterField;
+
+        private FormationRestriction[] formationRestrictionsField;
+
+        private string replacementTrainNumberField;
+
+        private string responsibleRUField;
+
+        private SystemAttribute[] systemAttributesField;
+
+        private string tafTapTrafficTypeField;
+
+        private string tafTapTrainTypeField;
+
+        private string trainNumberField;
+
+        private string trainProductField;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlArrayItemAttribute("attribute", IsNullable=false)]
         public Attribute[] attributes
@@ -1979,112 +2181,7 @@ namespace TrainPathImportService110
                 this.attributesField = value;
             }
         }
-    }
-    
-    /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
-    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
-    public enum BrakingSystem
-    {
-        
-        /// <remarks/>
-        G,
-        
-        /// <remarks/>
-        P,
-        
-        /// <remarks/>
-        P2,
-        
-        /// <remarks/>
-        R,
-        
-        /// <remarks/>
-        RMg,
-        
-        /// <remarks/>
-        RWb,
-        
-        /// <remarks/>
-        PMg,
-    }
-    
-    /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
-    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
-    public enum TiltingTrainConf
-    {
-        
-        /// <remarks/>
-        none,
-        
-        /// <remarks/>
-        active,
-        
-        /// <remarks/>
-        passive,
-        
-        /// <remarks/>
-        lateral,
-    }
-    
-    /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
-    public partial class ItinerarySegmentAttributes
-    {
-        
-        private string trainNumberField;
-        
-        private string replacementTrainNumberField;
-        
-        private string[] commercialTrainNamesField;
-        
-        private string trainProductField;
-        
-        private FormationRestriction[] formationRestrictionsField;
-        
-        private string costCenterField;
-        
-        private string executingCostCenterField;
-        
-        private string responsibleRUField;
-        
-        private string tafTapTrainTypeField;
-        
-        private string tafTapTrafficTypeField;
-        
-        private SystemAttribute[] systemAttributesField;
-        
-        private Attribute[] attributesField;
-        
-        /// <remarks/>
-        public string trainNumber
-        {
-            get
-            {
-                return this.trainNumberField;
-            }
-            set
-            {
-                this.trainNumberField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public string replacementTrainNumber
-        {
-            get
-            {
-                return this.replacementTrainNumberField;
-            }
-            set
-            {
-                this.replacementTrainNumberField = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlArrayItemAttribute("commercialTrainName", IsNullable=false)]
         public string[] commercialTrainNames
@@ -2098,20 +2195,33 @@ namespace TrainPathImportService110
                 this.commercialTrainNamesField = value;
             }
         }
-        
+
         /// <remarks/>
-        public string trainProduct
+        public string costCenter
         {
             get
             {
-                return this.trainProductField;
+                return this.costCenterField;
             }
             set
             {
-                this.trainProductField = value;
+                this.costCenterField = value;
             }
         }
-        
+
+        /// <remarks/>
+        public string executingCostCenter
+        {
+            get
+            {
+                return this.executingCostCenterField;
+            }
+            set
+            {
+                this.executingCostCenterField = value;
+            }
+        }
+
         /// <remarks/>
         [System.Xml.Serialization.XmlArrayItemAttribute("formationRestriction", IsNullable=false)]
         public FormationRestriction[] formationRestrictions
@@ -2125,33 +2235,20 @@ namespace TrainPathImportService110
                 this.formationRestrictionsField = value;
             }
         }
-        
+
         /// <remarks/>
-        public string costCenter
+        public string replacementTrainNumber
         {
             get
             {
-                return this.costCenterField;
+                return this.replacementTrainNumberField;
             }
             set
             {
-                this.costCenterField = value;
+                this.replacementTrainNumberField = value;
             }
         }
-        
-        /// <remarks/>
-        public string executingCostCenter
-        {
-            get
-            {
-                return this.executingCostCenterField;
-            }
-            set
-            {
-                this.executingCostCenterField = value;
-            }
-        }
-        
+
         /// <remarks/>
         public string responsibleRU
         {
@@ -2164,33 +2261,7 @@ namespace TrainPathImportService110
                 this.responsibleRUField = value;
             }
         }
-        
-        /// <remarks/>
-        public string tafTapTrainType
-        {
-            get
-            {
-                return this.tafTapTrainTypeField;
-            }
-            set
-            {
-                this.tafTapTrainTypeField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public string tafTapTrafficType
-        {
-            get
-            {
-                return this.tafTapTrafficTypeField;
-            }
-            set
-            {
-                this.tafTapTrafficTypeField = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlArrayItemAttribute("systemAttribute", IsNullable=false)]
         public SystemAttribute[] systemAttributes
@@ -2204,7 +2275,111 @@ namespace TrainPathImportService110
                 this.systemAttributesField = value;
             }
         }
-        
+
+        /// <remarks/>
+        public string tafTapTrafficType
+        {
+            get
+            {
+                return this.tafTapTrafficTypeField;
+            }
+            set
+            {
+                this.tafTapTrafficTypeField = value;
+            }
+        }
+
+        /// <remarks/>
+        public string tafTapTrainType
+        {
+            get
+            {
+                return this.tafTapTrainTypeField;
+            }
+            set
+            {
+                this.tafTapTrainTypeField = value;
+            }
+        }
+
+        /// <remarks/>
+        public string trainNumber
+        {
+            get
+            {
+                return this.trainNumberField;
+            }
+            set
+            {
+                this.trainNumberField = value;
+            }
+        }
+
+        /// <remarks/>
+        public string trainProduct
+        {
+            get
+            {
+                return this.trainProductField;
+            }
+            set
+            {
+                this.trainProductField = value;
+            }
+        }
+
+        #endregion Public Properties
+    }
+
+    /// <remarks/>
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
+    public partial class TrainPathStop
+    {
+        #region Private Fields
+
+        private string arrivalTrackField;
+
+        private Attribute[] attributesField;
+
+        private string departureTrackField;
+
+        private ItinerarySegmentAttributes itinerarySegmentAttributesField;
+
+        private string linkToNextStopDescriptionField;
+
+        private bool runningField;
+
+        private bool runningFieldSpecified;
+
+        private string[] stoppingReasonsField;
+
+        private TrainPathStopStopPoint stopPointField;
+
+        private SystemAttribute[] systemAttributesField;
+
+        private Times timesField;
+
+        private string varyingLinkLengthField;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
+        /// <remarks/>
+        public string arrivalTrack
+        {
+            get
+            {
+                return this.arrivalTrackField;
+            }
+            set
+            {
+                this.arrivalTrackField = value;
+            }
+        }
+
         /// <remarks/>
         [System.Xml.Serialization.XmlArrayItemAttribute("attribute", IsNullable=false)]
         public Attribute[] attributes
@@ -2218,92 +2393,7 @@ namespace TrainPathImportService110
                 this.attributesField = value;
             }
         }
-    }
-    
-    /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
-    public partial class TrainPathStop
-    {
-        
-        private ItinerarySegmentAttributes itinerarySegmentAttributesField;
-        
-        private string[] stoppingReasonsField;
-        
-        private Times timesField;
-        
-        private string arrivalTrackField;
-        
-        private string departureTrackField;
-        
-        private string linkToNextStopDescriptionField;
-        
-        private string varyingLinkLengthField;
-        
-        private TrainPathStopStopPoint stopPointField;
-        
-        private bool runningField;
-        
-        private bool runningFieldSpecified;
-        
-        private SystemAttribute[] systemAttributesField;
-        
-        private Attribute[] attributesField;
-        
-        /// <remarks/>
-        public ItinerarySegmentAttributes itinerarySegmentAttributes
-        {
-            get
-            {
-                return this.itinerarySegmentAttributesField;
-            }
-            set
-            {
-                this.itinerarySegmentAttributesField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlArrayItemAttribute("stoppingReason", IsNullable=false)]
-        public string[] stoppingReasons
-        {
-            get
-            {
-                return this.stoppingReasonsField;
-            }
-            set
-            {
-                this.stoppingReasonsField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public Times times
-        {
-            get
-            {
-                return this.timesField;
-            }
-            set
-            {
-                this.timesField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public string arrivalTrack
-        {
-            get
-            {
-                return this.arrivalTrackField;
-            }
-            set
-            {
-                this.arrivalTrackField = value;
-            }
-        }
-        
+
         /// <remarks/>
         public string departureTrack
         {
@@ -2316,7 +2406,20 @@ namespace TrainPathImportService110
                 this.departureTrackField = value;
             }
         }
-        
+
+        /// <remarks/>
+        public ItinerarySegmentAttributes itinerarySegmentAttributes
+        {
+            get
+            {
+                return this.itinerarySegmentAttributesField;
+            }
+            set
+            {
+                this.itinerarySegmentAttributesField = value;
+            }
+        }
+
         /// <remarks/>
         public string linkToNextStopDescription
         {
@@ -2329,34 +2432,7 @@ namespace TrainPathImportService110
                 this.linkToNextStopDescriptionField = value;
             }
         }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(DataType="integer")]
-        public string varyingLinkLength
-        {
-            get
-            {
-                return this.varyingLinkLengthField;
-            }
-            set
-            {
-                this.varyingLinkLengthField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public TrainPathStopStopPoint stopPoint
-        {
-            get
-            {
-                return this.stopPointField;
-            }
-            set
-            {
-                this.stopPointField = value;
-            }
-        }
-        
+
         /// <remarks/>
         public bool running
         {
@@ -2369,7 +2445,7 @@ namespace TrainPathImportService110
                 this.runningField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlIgnoreAttribute()]
         public bool runningSpecified
@@ -2383,7 +2459,34 @@ namespace TrainPathImportService110
                 this.runningFieldSpecified = value;
             }
         }
-        
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlArrayItemAttribute("stoppingReason", IsNullable=false)]
+        public string[] stoppingReasons
+        {
+            get
+            {
+                return this.stoppingReasonsField;
+            }
+            set
+            {
+                this.stoppingReasonsField = value;
+            }
+        }
+
+        /// <remarks/>
+        public TrainPathStopStopPoint stopPoint
+        {
+            get
+            {
+                return this.stopPointField;
+            }
+            set
+            {
+                this.stopPointField = value;
+            }
+        }
+
         /// <remarks/>
         [System.Xml.Serialization.XmlArrayItemAttribute("systemAttribute", IsNullable=false)]
         public SystemAttribute[] systemAttributes
@@ -2397,31 +2500,51 @@ namespace TrainPathImportService110
                 this.systemAttributesField = value;
             }
         }
-        
+
         /// <remarks/>
-        [System.Xml.Serialization.XmlArrayItemAttribute("attribute", IsNullable=false)]
-        public Attribute[] attributes
+        public Times times
         {
             get
             {
-                return this.attributesField;
+                return this.timesField;
             }
             set
             {
-                this.attributesField = value;
+                this.timesField = value;
             }
         }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(DataType="integer")]
+        public string varyingLinkLength
+        {
+            get
+            {
+                return this.varyingLinkLengthField;
+            }
+            set
+            {
+                this.varyingLinkLengthField = value;
+            }
+        }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType=true, Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class TrainPathStopStopPoint
     {
-        
+        #region Private Fields
+
         private string refField;
-        
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlAttributeAttribute(DataType="IDREF")]
         public string @ref
@@ -2435,102 +2558,70 @@ namespace TrainPathImportService110
                 this.refField = value;
             }
         }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class TrainPathVariant
     {
-        
-        private DateInterval[] validityField;
-        
-        private string trainDescriptionField;
-        
-        private string routeNumberField;
-        
-        private State stateField;
-        
-        private string createdUserIdField;
-        
-        private string orderingTransportationCompanyField;
-        
-        private TrainPathStop[] trainPathItineraryField;
-        
-        private TrainStop[] trainItineraryField;
-        
-        private int trainToPathDayShiftField;
-        
-        private bool trainToPathDayShiftFieldSpecified;
-        
-        private bool stopsMissingField;
-        
-        private bool stopsMissingFieldSpecified;
-        
-        private string leadRUField;
-        
-        private TafTapTsiAttributes tafTapTsiAttributesField;
-        
+        #region Private Fields
+
         private Attribute[] attributesField;
-        
-        private SystemAttribute[] systemAttributesField;
-        
+
+        private string createdUserIdField;
+
         private string eventKeyField;
-        
+
+        private string leadRUField;
+
+        private string orderingTransportationCompanyField;
+
+        private string routeNumberField;
+
+        private State stateField;
+
+        private bool stopsMissingField;
+
+        private bool stopsMissingFieldSpecified;
+
+        private SystemAttribute[] systemAttributesField;
+
+        private TafTapTsiAttributes tafTapTsiAttributesField;
+
+        private string trainDescriptionField;
+
+        private TrainStop[] trainItineraryField;
+
+        private TrainPathStop[] trainPathItineraryField;
+
+        private int trainToPathDayShiftField;
+
+        private bool trainToPathDayShiftFieldSpecified;
+
+        private DateInterval[] validityField;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
-        [System.Xml.Serialization.XmlArrayItemAttribute("validitySegment", IsNullable=false)]
-        public DateInterval[] validity
+        [System.Xml.Serialization.XmlArrayItemAttribute("attribute", IsNullable=false)]
+        public Attribute[] attributes
         {
             get
             {
-                return this.validityField;
+                return this.attributesField;
             }
             set
             {
-                this.validityField = value;
+                this.attributesField = value;
             }
         }
-        
-        /// <remarks/>
-        public string trainDescription
-        {
-            get
-            {
-                return this.trainDescriptionField;
-            }
-            set
-            {
-                this.trainDescriptionField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public string routeNumber
-        {
-            get
-            {
-                return this.routeNumberField;
-            }
-            set
-            {
-                this.routeNumberField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public State state
-        {
-            get
-            {
-                return this.stateField;
-            }
-            set
-            {
-                this.stateField = value;
-            }
-        }
-        
+
         /// <remarks/>
         public string createdUserId
         {
@@ -2543,7 +2634,33 @@ namespace TrainPathImportService110
                 this.createdUserIdField = value;
             }
         }
-        
+
+        /// <remarks/>
+        public string eventKey
+        {
+            get
+            {
+                return this.eventKeyField;
+            }
+            set
+            {
+                this.eventKeyField = value;
+            }
+        }
+
+        /// <remarks/>
+        public string leadRU
+        {
+            get
+            {
+                return this.leadRUField;
+            }
+            set
+            {
+                this.leadRUField = value;
+            }
+        }
+
         /// <remarks/>
         public string orderingTransportationCompany
         {
@@ -2556,62 +2673,33 @@ namespace TrainPathImportService110
                 this.orderingTransportationCompanyField = value;
             }
         }
-        
+
         /// <remarks/>
-        [System.Xml.Serialization.XmlArrayItemAttribute("trainPathStop", IsNullable=false)]
-        public TrainPathStop[] trainPathItinerary
+        public string routeNumber
         {
             get
             {
-                return this.trainPathItineraryField;
+                return this.routeNumberField;
             }
             set
             {
-                this.trainPathItineraryField = value;
+                this.routeNumberField = value;
             }
         }
-        
+
         /// <remarks/>
-        [System.Xml.Serialization.XmlArrayItemAttribute("trainStop", IsNullable=false)]
-        public TrainStop[] trainItinerary
+        public State state
         {
             get
             {
-                return this.trainItineraryField;
+                return this.stateField;
             }
             set
             {
-                this.trainItineraryField = value;
+                this.stateField = value;
             }
         }
-        
-        /// <remarks/>
-        public int trainToPathDayShift
-        {
-            get
-            {
-                return this.trainToPathDayShiftField;
-            }
-            set
-            {
-                this.trainToPathDayShiftField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlIgnoreAttribute()]
-        public bool trainToPathDayShiftSpecified
-        {
-            get
-            {
-                return this.trainToPathDayShiftFieldSpecified;
-            }
-            set
-            {
-                this.trainToPathDayShiftFieldSpecified = value;
-            }
-        }
-        
+
         /// <remarks/>
         public bool stopsMissing
         {
@@ -2624,7 +2712,7 @@ namespace TrainPathImportService110
                 this.stopsMissingField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlIgnoreAttribute()]
         public bool stopsMissingSpecified
@@ -2638,47 +2726,7 @@ namespace TrainPathImportService110
                 this.stopsMissingFieldSpecified = value;
             }
         }
-        
-        /// <remarks/>
-        public string leadRU
-        {
-            get
-            {
-                return this.leadRUField;
-            }
-            set
-            {
-                this.leadRUField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public TafTapTsiAttributes tafTapTsiAttributes
-        {
-            get
-            {
-                return this.tafTapTsiAttributesField;
-            }
-            set
-            {
-                this.tafTapTsiAttributesField = value;
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlArrayItemAttribute("attribute", IsNullable=false)]
-        public Attribute[] attributes
-        {
-            get
-            {
-                return this.attributesField;
-            }
-            set
-            {
-                this.attributesField = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlArrayItemAttribute("systemAttribute", IsNullable=false)]
         public SystemAttribute[] systemAttributes
@@ -2692,113 +2740,202 @@ namespace TrainPathImportService110
                 this.systemAttributesField = value;
             }
         }
-        
+
         /// <remarks/>
-        public string eventKey
+        public TafTapTsiAttributes tafTapTsiAttributes
         {
             get
             {
-                return this.eventKeyField;
+                return this.tafTapTsiAttributesField;
             }
             set
             {
-                this.eventKeyField = value;
+                this.tafTapTsiAttributesField = value;
             }
         }
+
+        /// <remarks/>
+        public string trainDescription
+        {
+            get
+            {
+                return this.trainDescriptionField;
+            }
+            set
+            {
+                this.trainDescriptionField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlArrayItemAttribute("trainStop", IsNullable=false)]
+        public TrainStop[] trainItinerary
+        {
+            get
+            {
+                return this.trainItineraryField;
+            }
+            set
+            {
+                this.trainItineraryField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlArrayItemAttribute("trainPathStop", IsNullable=false)]
+        public TrainPathStop[] trainPathItinerary
+        {
+            get
+            {
+                return this.trainPathItineraryField;
+            }
+            set
+            {
+                this.trainPathItineraryField = value;
+            }
+        }
+
+        /// <remarks/>
+        public int trainToPathDayShift
+        {
+            get
+            {
+                return this.trainToPathDayShiftField;
+            }
+            set
+            {
+                this.trainToPathDayShiftField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool trainToPathDayShiftSpecified
+        {
+            get
+            {
+                return this.trainToPathDayShiftFieldSpecified;
+            }
+            set
+            {
+                this.trainToPathDayShiftFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlArrayItemAttribute("validitySegment", IsNullable=false)]
+        public DateInterval[] validity
+        {
+            get
+            {
+                return this.validityField;
+            }
+            set
+            {
+                this.validityField = value;
+            }
+        }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public enum State
     {
-        
+
         /// <remarks/>
         CREATED,
-        
+
         /// <remarks/>
         REQUESTED,
-        
+
         /// <remarks/>
         PROPOSED,
-        
+
         /// <remarks/>
         CONFIRMED,
-        
+
         /// <remarks/>
         CANCELLED,
-        
+
         /// <remarks/>
         REJECTED,
-        
+
         /// <remarks/>
         ALTERED,
-        
+
         /// <remarks/>
         CHANGED,
-        
+
         /// <remarks/>
         MODIFIED,
-        
+
         /// <remarks/>
         PROPOSEDMOD,
-        
+
         /// <remarks/>
         ACCEPTED,
-        
+
         /// <remarks/>
         ACCEPTEDALTERATION,
-        
+
         /// <remarks/>
         DISCARDED,
-        
+
         /// <remarks/>
         REQUESTWITHDRAWN,
-        
+
         /// <remarks/>
         CREATEDEXTERNALLY,
-        
+
         /// <remarks/>
         EDITEDORDER,
-        
+
         /// <remarks/>
         OBJECTED,
-        
+
         /// <remarks/>
         EDITEDMODIFICATION,
-        
+
         /// <remarks/>
         OBJECTEDTOPROPOSEDMOD,
-        
+
         /// <remarks/>
         PROPOSEDPROVISIONALTIMETABLE,
-        
+
         /// <remarks/>
         PROPOSEDFINALTIMETABLE,
-        
+
         /// <remarks/>
         ACCEPTEDPROPOSEDMOD,
-        
+
         /// <remarks/>
         CANCELLATIONSENT,
-        
+
         /// <remarks/>
         REJECTEDALTERATION,
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class TrainPathKey
     {
-        
+        #region Private Fields
+
         private string infrastructureManagerField;
-        
-        private string trainPathIdField;
-        
+
         private TrainPathKeyTimetableVersion timetableVersionField;
-        
+
+        private string trainPathIdField;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         public string infrastructureManager
         {
@@ -2811,20 +2948,7 @@ namespace TrainPathImportService110
                 this.infrastructureManagerField = value;
             }
         }
-        
-        /// <remarks/>
-        public string trainPathId
-        {
-            get
-            {
-                return this.trainPathIdField;
-            }
-            set
-            {
-                this.trainPathIdField = value;
-            }
-        }
-        
+
         /// <remarks/>
         public TrainPathKeyTimetableVersion timetableVersion
         {
@@ -2837,17 +2961,37 @@ namespace TrainPathImportService110
                 this.timetableVersionField = value;
             }
         }
+
+        /// <remarks/>
+        public string trainPathId
+        {
+            get
+            {
+                return this.trainPathIdField;
+            }
+            set
+            {
+                this.trainPathIdField = value;
+            }
+        }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType=true, Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class TrainPathKeyTimetableVersion
     {
-        
+        #region Private Fields
+
         private string refField;
-        
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         [System.Xml.Serialization.XmlAttributeAttribute(DataType="IDREF")]
         public string @ref
@@ -2861,51 +3005,32 @@ namespace TrainPathImportService110
                 this.refField = value;
             }
         }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class TrainPath
     {
-        
-        private TrainPathKey trainPathKeyField;
-        
-        private string infrastructureManagerTrainPathIdField;
-        
+        #region Private Fields
+
         private string coordinatingIMField;
-        
+
         private DateInterval[] importValidityFrameField;
-        
+
+        private string infrastructureManagerTrainPathIdField;
+
+        private TrainPathKey trainPathKeyField;
+
         private TrainPathVariant[] trainPathVariantsField;
-        
-        /// <remarks/>
-        public TrainPathKey trainPathKey
-        {
-            get
-            {
-                return this.trainPathKeyField;
-            }
-            set
-            {
-                this.trainPathKeyField = value;
-            }
-        }
-        
-        /// <remarks/>
-        public string infrastructureManagerTrainPathId
-        {
-            get
-            {
-                return this.infrastructureManagerTrainPathIdField;
-            }
-            set
-            {
-                this.infrastructureManagerTrainPathIdField = value;
-            }
-        }
-        
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         public string coordinatingIM
         {
@@ -2918,7 +3043,7 @@ namespace TrainPathImportService110
                 this.coordinatingIMField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlArrayItemAttribute("validitySegment", IsNullable=false)]
         public DateInterval[] importValidityFrame
@@ -2932,7 +3057,33 @@ namespace TrainPathImportService110
                 this.importValidityFrameField = value;
             }
         }
-        
+
+        /// <remarks/>
+        public string infrastructureManagerTrainPathId
+        {
+            get
+            {
+                return this.infrastructureManagerTrainPathIdField;
+            }
+            set
+            {
+                this.infrastructureManagerTrainPathIdField = value;
+            }
+        }
+
+        /// <remarks/>
+        public TrainPathKey trainPathKey
+        {
+            get
+            {
+                return this.trainPathKeyField;
+            }
+            set
+            {
+                this.trainPathKeyField = value;
+            }
+        }
+
         /// <remarks/>
         [System.Xml.Serialization.XmlArrayItemAttribute("trainPathVariant", IsNullable=false)]
         public TrainPathVariant[] trainPathVariants
@@ -2946,23 +3097,30 @@ namespace TrainPathImportService110
                 this.trainPathVariantsField = value;
             }
         }
+
+        #endregion Public Properties
     }
-    
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote")]
     public partial class TrainPathImportRequest
     {
-        
+        #region Private Fields
+
         private string importProfileField;
-        
-        private TrainPath[] trainPathsField;
-        
+
         private NetworkPointKey[] stopPointsField;
-        
+
         private TimetableVersion[] timetableVersionsField;
-        
+
+        private TrainPath[] trainPathsField;
+
+        #endregion Private Fields
+
+        #region Public Properties
+
         /// <remarks/>
         public string importProfile
         {
@@ -2975,21 +3133,7 @@ namespace TrainPathImportService110
                 this.importProfileField = value;
             }
         }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlArrayItemAttribute("trainPath", IsNullable=false)]
-        public TrainPath[] trainPaths
-        {
-            get
-            {
-                return this.trainPathsField;
-            }
-            set
-            {
-                this.trainPathsField = value;
-            }
-        }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlArrayItemAttribute("stopPoint", IsNullable=false)]
         public NetworkPointKey[] stopPoints
@@ -3003,7 +3147,7 @@ namespace TrainPathImportService110
                 this.stopPointsField = value;
             }
         }
-        
+
         /// <remarks/>
         [System.Xml.Serialization.XmlArrayItemAttribute("timetableVersion", IsNullable=false)]
         public TimetableVersion[] timetableVersions
@@ -3017,127 +3161,176 @@ namespace TrainPathImportService110
                 this.timetableVersionsField = value;
             }
         }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlArrayItemAttribute("trainPath", IsNullable=false)]
+        public TrainPath[] trainPaths
+        {
+            get
+            {
+                return this.trainPathsField;
+            }
+            set
+            {
+                this.trainPathsField = value;
+            }
+        }
+
+        #endregion Public Properties
     }
-    
+
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.ServiceModel.ServiceContractAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote", ConfigurationName="ServiceReference1.TrainPathImportWebFacade")]
     public interface TrainPathImportWebFacade
     {
-        
+
         [System.ServiceModel.OperationContractAttribute(Action="http://www.ivu.de/mb/intf/trainpath/standard/remote", ReplyAction="*")]
         [System.ServiceModel.FaultContractAttribute(typeof(TrainPathImportService110.TechnicalFaultResponse), Action="http://www.ivu.de/mb/intf/trainpath/standard/remote", Name="technicalFaultResponse")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         System.Threading.Tasks.Task<TrainPathImportService110.importTrainPathsResponse> importTrainPathsAsync(TrainPathImportService110.importTrainPathsRequest request);
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
     public partial class importTrainPathsRequest
     {
-        
+        #region Public Fields
+
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote", Order=0)]
         public TrainPathImportService110.TrainPathImportRequest trainPathImportRequest;
-        
+
+        #endregion Public Fields
+
+        #region Public Constructors
+
         public importTrainPathsRequest()
         {
         }
-        
+
         public importTrainPathsRequest(TrainPathImportService110.TrainPathImportRequest trainPathImportRequest)
         {
             this.trainPathImportRequest = trainPathImportRequest;
         }
+
+        #endregion Public Constructors
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
     public partial class importTrainPathsResponse
     {
-        
+        #region Public Fields
+
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://www.ivu.de/mb/intf/trainpath/standard/remote", Order=0)]
         public TrainPathImportService110.TrainPathImportResponse trainPathImportResponse;
-        
+
+        #endregion Public Fields
+
+        #region Public Constructors
+
         public importTrainPathsResponse()
         {
         }
-        
+
         public importTrainPathsResponse(TrainPathImportService110.TrainPathImportResponse trainPathImportResponse)
         {
             this.trainPathImportResponse = trainPathImportResponse;
         }
+
+        #endregion Public Constructors
     }
-    
+
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     public interface TrainPathImportWebFacadeChannel : TrainPathImportService110.TrainPathImportWebFacade, System.ServiceModel.IClientChannel
     {
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     public partial class TrainPathImportWebFacadeClient : System.ServiceModel.ClientBase<TrainPathImportService110.TrainPathImportWebFacade>, TrainPathImportService110.TrainPathImportWebFacade
     {
-        
-        /// <summary>
-        /// Implementieren Sie diese partielle Methode, um den Dienstendpunkt zu konfigurieren.
-        /// </summary>
-        /// <param name="serviceEndpoint">Der zu konfigurierende Endpunkt</param>
-        /// <param name="clientCredentials">Die Clientanmeldeinformationen</param>
-        static partial void ConfigureEndpoint(System.ServiceModel.Description.ServiceEndpoint serviceEndpoint, System.ServiceModel.Description.ClientCredentials clientCredentials);
-        
-        public TrainPathImportWebFacadeClient() : 
+        #region Public Constructors
+
+        public TrainPathImportWebFacadeClient() :
                 base(TrainPathImportWebFacadeClient.GetDefaultBinding(), TrainPathImportWebFacadeClient.GetDefaultEndpointAddress())
         {
             this.Endpoint.Name = EndpointConfiguration.TrainPathImportWebFacadePort.ToString();
             ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
         }
-        
-        public TrainPathImportWebFacadeClient(EndpointConfiguration endpointConfiguration) : 
+
+        public TrainPathImportWebFacadeClient(EndpointConfiguration endpointConfiguration) :
                 base(TrainPathImportWebFacadeClient.GetBindingForEndpoint(endpointConfiguration), TrainPathImportWebFacadeClient.GetEndpointAddress(endpointConfiguration))
         {
             this.Endpoint.Name = endpointConfiguration.ToString();
             ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
         }
-        
-        public TrainPathImportWebFacadeClient(EndpointConfiguration endpointConfiguration, string remoteAddress) : 
+
+        public TrainPathImportWebFacadeClient(EndpointConfiguration endpointConfiguration, string remoteAddress) :
                 base(TrainPathImportWebFacadeClient.GetBindingForEndpoint(endpointConfiguration), new System.ServiceModel.EndpointAddress(remoteAddress))
         {
             this.Endpoint.Name = endpointConfiguration.ToString();
             ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
         }
-        
-        public TrainPathImportWebFacadeClient(EndpointConfiguration endpointConfiguration, System.ServiceModel.EndpointAddress remoteAddress) : 
+
+        public TrainPathImportWebFacadeClient(EndpointConfiguration endpointConfiguration, System.ServiceModel.EndpointAddress remoteAddress) :
                 base(TrainPathImportWebFacadeClient.GetBindingForEndpoint(endpointConfiguration), remoteAddress)
         {
             this.Endpoint.Name = endpointConfiguration.ToString();
             ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
         }
-        
-        public TrainPathImportWebFacadeClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+
+        public TrainPathImportWebFacadeClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
                 base(binding, remoteAddress)
         {
         }
-        
+
+        #endregion Public Constructors
+
+        #region Public Enums
+
+        public enum EndpointConfiguration
+        {
+
+            TrainPathImportWebFacadePort,
+        }
+
+        #endregion Public Enums
+
+        #region Public Methods
+
         [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
         System.Threading.Tasks.Task<TrainPathImportService110.importTrainPathsResponse> TrainPathImportService110.TrainPathImportWebFacade.importTrainPathsAsync(TrainPathImportService110.importTrainPathsRequest request)
         {
             return base.Channel.importTrainPathsAsync(request);
         }
-        
+
         public System.Threading.Tasks.Task<TrainPathImportService110.importTrainPathsResponse> importTrainPathsAsync(TrainPathImportService110.TrainPathImportRequest trainPathImportRequest)
         {
             TrainPathImportService110.importTrainPathsRequest inValue = new TrainPathImportService110.importTrainPathsRequest();
             inValue.trainPathImportRequest = trainPathImportRequest;
             return ((TrainPathImportService110.TrainPathImportWebFacade)(this)).importTrainPathsAsync(inValue);
         }
-        
+
         public virtual System.Threading.Tasks.Task OpenAsync()
         {
             return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginOpen(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndOpen));
         }
-        
+
+        #endregion Public Methods
+
+        #region Private Methods
+
+        /// <summary>
+        /// Implementieren Sie diese partielle Methode, um den Dienstendpunkt zu konfigurieren.
+        /// </summary>
+        /// <param name="serviceEndpoint">Der zu konfigurierende Endpunkt</param>
+        /// <param name="clientCredentials">Die Clientanmeldeinformationen</param>
+        static partial void ConfigureEndpoint(System.ServiceModel.Description.ServiceEndpoint serviceEndpoint, System.ServiceModel.Description.ClientCredentials clientCredentials);
+
         private static System.ServiceModel.Channels.Binding GetBindingForEndpoint(EndpointConfiguration endpointConfiguration)
         {
             if ((endpointConfiguration == EndpointConfiguration.TrainPathImportWebFacadePort))
@@ -3151,7 +3344,17 @@ namespace TrainPathImportService110
             }
             throw new System.InvalidOperationException(string.Format("Es wurde kein Endpunkt mit dem Namen \"{0}\" gefunden.", endpointConfiguration));
         }
-        
+
+        private static System.ServiceModel.Channels.Binding GetDefaultBinding()
+        {
+            return TrainPathImportWebFacadeClient.GetBindingForEndpoint(EndpointConfiguration.TrainPathImportWebFacadePort);
+        }
+
+        private static System.ServiceModel.EndpointAddress GetDefaultEndpointAddress()
+        {
+            return TrainPathImportWebFacadeClient.GetEndpointAddress(EndpointConfiguration.TrainPathImportWebFacadePort);
+        }
+
         private static System.ServiceModel.EndpointAddress GetEndpointAddress(EndpointConfiguration endpointConfiguration)
         {
             if ((endpointConfiguration == EndpointConfiguration.TrainPathImportWebFacadePort))
@@ -3160,21 +3363,7 @@ namespace TrainPathImportService110
             }
             throw new System.InvalidOperationException(string.Format("Es wurde kein Endpunkt mit dem Namen \"{0}\" gefunden.", endpointConfiguration));
         }
-        
-        private static System.ServiceModel.Channels.Binding GetDefaultBinding()
-        {
-            return TrainPathImportWebFacadeClient.GetBindingForEndpoint(EndpointConfiguration.TrainPathImportWebFacadePort);
-        }
-        
-        private static System.ServiceModel.EndpointAddress GetDefaultEndpointAddress()
-        {
-            return TrainPathImportWebFacadeClient.GetEndpointAddress(EndpointConfiguration.TrainPathImportWebFacadePort);
-        }
-        
-        public enum EndpointConfiguration
-        {
-            
-            TrainPathImportWebFacadePort,
-        }
+
+        #endregion Private Methods
     }
 }

@@ -1,9 +1,9 @@
-﻿using EBuEf2IVU.Shareds.Commons.Enums;
-using EBuEf2IVU.Shareds.Commons.Models;
-using RealtimeSender;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using EBuEf2IVU.Shareds.Commons.Enums;
+using EBuEf2IVU.Shareds.Commons.Models;
+using RealtimeSender;
 
 namespace EBuEf2IVU.Services.RealtimeSender.Extensions
 {

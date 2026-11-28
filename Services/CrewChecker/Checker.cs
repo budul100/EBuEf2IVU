@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
 using CredentialChannelFactory;
 using CredentialChannelFactory.Configuration;
 using CredentialChannelFactory.Endpoint;
@@ -13,6 +12,7 @@ using EBuEf2IVU.Services.CrewChecker.Extensions;
 using EBuEf2IVU.Shareds.Commons.Interfaces;
 using EBuEf2IVU.Shareds.Commons.Models;
 using EnumerableExtensions;
+using Microsoft.Extensions.Logging;
 using Polly;
 using Polly.Retry;
 

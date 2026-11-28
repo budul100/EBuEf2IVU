@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
 using ConverterExtensions;
 using EBuEf2IVU.Services.Message2LegConverter.Extensions;
 using EBuEf2IVU.Services.Message2LegConverter.Settings;
@@ -10,6 +8,8 @@ using EBuEf2IVU.Shareds.Commons.Enums;
 using EBuEf2IVU.Shareds.Commons.Interfaces;
 using EBuEf2IVU.Shareds.Commons.Models;
 using EnumerableExtensions;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using RegexExtensions;
 
 namespace EBuEf2IVU.Services.Message2LegConverter
