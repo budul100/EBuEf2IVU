@@ -65,7 +65,8 @@ COPY --from=build /src/Shareds/Host/Certificates/ebuef-ca.crt /usr/local/share/c
 RUN update-ca-certificates
 
 # Erstelle non-root User für Sicherheit
-RUN adduser --disabled-password --gecos "" appuser && chown -R appuser /app
+# Debian 13 based images no longer ship adduser, useradd is part of the base image
+RUN useradd --system --no-create-home --shell /usr/sbin/nologin appuser && chown -R appuser /app
 USER appuser
 
 ENTRYPOINT ["dotnet", "ebuef2ivu.dll"]
