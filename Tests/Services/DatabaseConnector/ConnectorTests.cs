@@ -14,101 +14,100 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Moq;
 
-namespace EBuEf2IVU.DatabaseConnectorTests
+namespace EBuEf2IVU.DatabaseConnectorTests;
+
+public class ConnectorTests
+    : Base, IDisposable
 {
-    public class ConnectorTests
-        : Base, IDisposable
+    #region Private Fields
+
+    private const string SettingsPath = "../../../Tests.xml";
+
+    private readonly CancellationTokenSource cancellationTokenSource;
+    private readonly IConfigurationRoot config;
+
+    #endregion Private Fields
+
+    #region Public Constructors
+
+    public ConnectorTests()
     {
-        #region Private Fields
+        var path = Path.GetFullPath(SettingsPath);
 
-        private const string SettingsPath = "../../../Tests.xml";
+        var configBuilder = new ConfigurationBuilder();
+        configBuilder.AddXmlFile(
+            path: path,
+            optional: false,
+            reloadOnChange: false);
 
-        private readonly CancellationTokenSource cancellationTokenSource;
-        private readonly IConfigurationRoot config;
-
-        #endregion Private Fields
-
-        #region Public Constructors
-
-        public ConnectorTests()
-        {
-            var path = Path.GetFullPath(SettingsPath);
-
-            var configBuilder = new ConfigurationBuilder();
-            configBuilder.AddXmlFile(
-                path: path,
-                optional: false,
-                reloadOnChange: false);
-
-            config = configBuilder.Build();
-            cancellationTokenSource = new CancellationTokenSource();
-        }
-
-        #endregion Public Constructors
-
-        #region Public Methods
-
-        public void Dispose()
-        {
-            cancellationTokenSource?.Dispose();
-            GC.SuppressFinalize(this);
-        }
-
-        [Fact]
-        public async Task SetCrewingsAsync_CrewingElement_LogsNoException()
-        {
-            var hasException = false;
-
-            var loggerMock = GetLoggerMock<Connector>(() => hasException = true);
-
-            var settingsPath = Path.GetFullPath(SettingsPath);
-
-            var host = Host
-                .CreateDefaultBuilder()
-                .GetHostBuilder()
-                .ConfigureAppConfiguration((_, config) => config.ConfigureAppConfiguration(settingsPath))
-                .ConfigureServices(services => ConfigureServices(services, loggerMock))
-                .Build();
-
-            var connector = host.Services.GetService<IDatabaseConnector>();
-
-            var connectorSettings = config
-                .GetSection(EBuEfDBConnectorSettings.SectionName)
-                .Get<EBuEfDBConnectorSettings>();
-
-            var connectionString = connectorSettings.GetDBConnectionString();
-
-            connector.Initialize(
-                connectionString: connectionString,
-                retryTime: connectorSettings.RetryTime,
-                cancellationToken: new CancellationToken());
-
-            var crewingElement = new CrewingElement
-            {
-                BetriebsstelleVon = "XBG",
-                BetriebsstelleNach = "XWF",
-                DienstKurzname = "Test",
-                PersonalNachname = "Test",
-                PersonalNummer = "XYZ1000",
-                Zugnummer = "103",
-                ZugnummerVorgaenger = "101"
-            };
-
-            await connector.SetCrewingsAsync([crewingElement]);
-
-            Assert.False(hasException);
-        }
-
-        #endregion Public Methods
-
-        #region Private Methods
-
-        private static void ConfigureServices(IServiceCollection services, Mock<ILogger<Connector>> loggerMock)
-        {
-            services.AddSingleton(loggerMock.Object);
-            services.AddSingleton<IDatabaseConnector, Connector>();
-        }
-
-        #endregion Private Methods
+        config = configBuilder.Build();
+        cancellationTokenSource = new CancellationTokenSource();
     }
+
+    #endregion Public Constructors
+
+    #region Public Methods
+
+    public void Dispose()
+    {
+        cancellationTokenSource?.Dispose();
+        GC.SuppressFinalize(this);
+    }
+
+    [Fact]
+    public async Task SetCrewingsAsync_CrewingElement_LogsNoException()
+    {
+        var hasException = false;
+
+        var loggerMock = GetLoggerMock<Connector>(() => hasException = true);
+
+        var settingsPath = Path.GetFullPath(SettingsPath);
+
+        var host = Host
+            .CreateDefaultBuilder()
+            .GetHostBuilder()
+            .ConfigureAppConfiguration((_, config) => config.ConfigureAppConfiguration(settingsPath))
+            .ConfigureServices(services => ConfigureServices(services, loggerMock))
+            .Build();
+
+        var connector = host.Services.GetService<IDatabaseConnector>();
+
+        var connectorSettings = config
+            .GetSection(EBuEfDBConnectorSettings.SectionName)
+            .Get<EBuEfDBConnectorSettings>();
+
+        var connectionString = connectorSettings.GetDBConnectionString();
+
+        connector.Initialize(
+            connectionString: connectionString,
+            retryTime: connectorSettings.RetryTime,
+            cancellationToken: new CancellationToken());
+
+        var crewingElement = new CrewingElement
+        {
+            BetriebsstelleVon = "XBG",
+            BetriebsstelleNach = "XWF",
+            DienstKurzname = "Test",
+            PersonalNachname = "Test",
+            PersonalNummer = "XYZ1000",
+            Zugnummer = "103",
+            ZugnummerVorgaenger = "101"
+        };
+
+        await connector.SetCrewingsAsync([crewingElement]);
+
+        Assert.False(hasException);
+    }
+
+    #endregion Public Methods
+
+    #region Private Methods
+
+    private static void ConfigureServices(IServiceCollection services, Mock<ILogger<Connector>> loggerMock)
+    {
+        services.AddSingleton(loggerMock.Object);
+        services.AddSingleton<IDatabaseConnector, Connector>();
+    }
+
+    #endregion Private Methods
 }

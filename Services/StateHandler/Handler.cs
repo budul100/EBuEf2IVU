@@ -9,178 +9,177 @@ using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Interfaces;
 using Microsoft.Extensions.Logging;
 
-namespace EBuEf2IVU.Services.StateHandler
+namespace EBuEf2IVU.Services.StateHandler;
+
+public class Handler
+    : IStateHandler
 {
-    public class Handler
-        : IStateHandler
+    #region Private Fields
+
+    private const string MessageTypeState = "Sessionstatus";
+
+    private readonly IDatabaseConnector databaseConnector;
+    private readonly ILogger logger;
+    private readonly IMQTTReceiver mqttReceiver;
+    private readonly IMulticastReceiver multicastReceiver;
+
+    private IMessageReceiver messageReceiver;
+    private Regex sessionStartRegex;
+    private Regex sessionStatusRegex;
+
+    #endregion Private Fields
+
+    #region Public Constructors
+
+    public Handler(ILogger<Handler> logger, IDatabaseConnector databaseConnector,
+        IMulticastReceiver multicastReceiver, IMQTTReceiver mqttReceiver)
     {
-        #region Private Fields
+        this.logger = logger;
+        this.databaseConnector = databaseConnector;
 
-        private const string MessageTypeState = "Sessionstatus";
+        this.multicastReceiver = multicastReceiver;
+        this.multicastReceiver.MessageReceivedEvent += OnStatusReceived;
 
-        private readonly IDatabaseConnector databaseConnector;
-        private readonly ILogger logger;
-        private readonly IMQTTReceiver mqttReceiver;
-        private readonly IMulticastReceiver multicastReceiver;
+        this.mqttReceiver = mqttReceiver;
+        this.mqttReceiver.MessageReceivedEvent += OnStatusReceived;
+    }
 
-        private IMessageReceiver messageReceiver;
-        private Regex sessionStartRegex;
-        private Regex sessionStatusRegex;
+    #endregion Public Constructors
 
-        #endregion Private Fields
+    #region Public Events
 
-        #region Public Constructors
+    public event EventHandler<StateChangedArgs> SessionChangedEvent;
 
-        public Handler(ILogger<Handler> logger, IDatabaseConnector databaseConnector,
-            IMulticastReceiver multicastReceiver, IMQTTReceiver mqttReceiver)
+    #endregion Public Events
+
+    #region Public Properties
+
+    public StateType StateType { get; private set; }
+
+    #endregion Public Properties
+
+    #region Public Methods
+
+    public async Task ExecuteAsync(CancellationToken cancellationToken)
+    {
+        await SetSessionStatusInitally();
+
+        if (messageReceiver != default)
         {
-            this.logger = logger;
-            this.databaseConnector = databaseConnector;
-
-            this.multicastReceiver = multicastReceiver;
-            this.multicastReceiver.MessageReceivedEvent += OnStatusReceived;
-
-            this.mqttReceiver = mqttReceiver;
-            this.mqttReceiver.MessageReceivedEvent += OnStatusReceived;
+            await messageReceiver.ExecuteAsync(cancellationToken);
         }
+    }
 
-        #endregion Public Constructors
+    public void Initialize(string server, int? port, string topic, int? retryTime, string sessionStartPattern,
+        string sessionStatusPattern)
+    {
+        mqttReceiver.Initialize(
+            server: server,
+            port: port,
+            topic: topic,
+            retryTime: retryTime,
+            messageType: MessageTypeState);
 
-        #region Public Events
+        messageReceiver = mqttReceiver;
 
-        public event EventHandler<StateChangedArgs> SessionChangedEvent;
+        sessionStartRegex = sessionStartPattern.GetSessionStartRegex();
+        sessionStatusRegex = sessionStatusPattern.GetSessionStatusRegex();
+    }
 
-        #endregion Public Events
+    public void Initialize(string host, int port, int? retryTime, string sessionStartPattern,
+        string sessionStatusPattern)
+    {
+        multicastReceiver.Initialize(
+            host: host,
+            port: port,
+            retryTime: retryTime,
+            messageType: MessageTypeState);
 
-        #region Public Properties
+        messageReceiver = multicastReceiver;
 
-        public StateType StateType { get; private set; }
+        sessionStartRegex = sessionStartPattern.GetSessionStartRegex();
+        sessionStatusRegex = sessionStatusPattern.GetSessionStatusRegex();
+    }
 
-        #endregion Public Properties
+    #endregion Public Methods
 
-        #region Public Methods
+    #region Private Methods
 
-        public async Task ExecuteAsync(CancellationToken cancellationToken)
+    private StateType? GetSessionStatus(string message)
+    {
+        var sessionStatusText = sessionStatusRegex.IsMatch(message)
+            ? sessionStatusRegex.Match(message).Groups[PatternExtensions.StatusRegexGroupName].Value
+            : default;
+
+        var sessionStatus = sessionStatusText.GetSessionStatusType();
+
+        return sessionStatus;
+    }
+
+    private void OnStatusReceived(object sender, MessageReceivedArgs e)
+    {
+        logger.LogDebug(
+            "Status-Nachricht empfangen: {content}",
+            e.Content);
+
+        if (sessionStartRegex.IsMatch(e.Content))
         {
-            await SetSessionStatusInitally();
+            SetSessionStatus(StateType.IsRunning);
+        }
+        else
+        {
+            var sessionStatus = GetSessionStatus(e.Content);
 
-            if (messageReceiver != default)
+            if (sessionStatus == default)
             {
-                await messageReceiver.ExecuteAsync(cancellationToken);
-            }
-        }
-
-        public void Initialize(string server, int? port, string topic, int? retryTime, string sessionStartPattern,
-            string sessionStatusPattern)
-        {
-            mqttReceiver.Initialize(
-                server: server,
-                port: port,
-                topic: topic,
-                retryTime: retryTime,
-                messageType: MessageTypeState);
-
-            messageReceiver = mqttReceiver;
-
-            sessionStartRegex = sessionStartPattern.GetSessionStartRegex();
-            sessionStatusRegex = sessionStatusPattern.GetSessionStatusRegex();
-        }
-
-        public void Initialize(string host, int port, int? retryTime, string sessionStartPattern,
-            string sessionStatusPattern)
-        {
-            multicastReceiver.Initialize(
-                host: host,
-                port: port,
-                retryTime: retryTime,
-                messageType: MessageTypeState);
-
-            messageReceiver = multicastReceiver;
-
-            sessionStartRegex = sessionStartPattern.GetSessionStartRegex();
-            sessionStatusRegex = sessionStatusPattern.GetSessionStatusRegex();
-        }
-
-        #endregion Public Methods
-
-        #region Private Methods
-
-        private StateType? GetSessionStatus(string message)
-        {
-            var sessionStatusText = sessionStatusRegex.IsMatch(message)
-                ? sessionStatusRegex.Match(message).Groups[PatternExtensions.StatusRegexGroupName].Value
-                : default;
-
-            var sessionStatus = sessionStatusText.GetSessionStatusType();
-
-            return sessionStatus;
-        }
-
-        private void OnStatusReceived(object sender, MessageReceivedArgs e)
-        {
-            logger.LogDebug(
-                "Status-Nachricht empfangen: {content}",
-                e.Content);
-
-            if (sessionStartRegex.IsMatch(e.Content))
-            {
-                SetSessionStatus(StateType.IsRunning);
+                logger.LogInformation(
+                    "Unbekannte Status-Nachricht empfangen: {content}",
+                    e.Content);
             }
             else
             {
-                var sessionStatus = GetSessionStatus(e.Content);
-
-                if (sessionStatus == default)
-                {
-                    logger.LogInformation(
-                        "Unbekannte Status-Nachricht empfangen: {content}",
-                        e.Content);
-                }
-                else
-                {
-                    SetSessionStatus(sessionStatus.Value);
-                }
+                SetSessionStatus(sessionStatus.Value);
             }
         }
-
-        private void SetSessionStatus(StateType stateType)
-        {
-            StateType = stateType;
-
-            switch (StateType)
-            {
-                case StateType.InPreparation:
-                    logger?.LogInformation("Die Session wird vorbereitet.");
-                    break;
-
-                case StateType.IsRunning:
-                    logger?.LogInformation("Die Session wurde gestartet.");
-                    break;
-
-                case StateType.IsEnded:
-                    logger?.LogInformation("Die Session wurde beendet.");
-                    break;
-
-                case StateType.IsPaused:
-                    logger?.LogInformation("Die Session wird pausiert.");
-                    break;
-            }
-
-            SessionChangedEvent?.Invoke(
-                sender: this,
-                e: new StateChangedArgs(StateType));
-        }
-
-        private async Task SetSessionStatusInitally()
-        {
-            var currentSession = await databaseConnector.GetEBuEfSessionAsync();
-
-            if (currentSession != default)
-            {
-                SetSessionStatus(currentSession.Status);
-            }
-        }
-
-        #endregion Private Methods
     }
+
+    private void SetSessionStatus(StateType stateType)
+    {
+        StateType = stateType;
+
+        switch (StateType)
+        {
+            case StateType.InPreparation:
+                logger?.LogInformation("Die Session wird vorbereitet.");
+                break;
+
+            case StateType.IsRunning:
+                logger?.LogInformation("Die Session wurde gestartet.");
+                break;
+
+            case StateType.IsEnded:
+                logger?.LogInformation("Die Session wurde beendet.");
+                break;
+
+            case StateType.IsPaused:
+                logger?.LogInformation("Die Session wird pausiert.");
+                break;
+        }
+
+        SessionChangedEvent?.Invoke(
+            sender: this,
+            e: new StateChangedArgs(StateType));
+    }
+
+    private async Task SetSessionStatusInitally()
+    {
+        var currentSession = await databaseConnector.GetEBuEfSessionAsync();
+
+        if (currentSession != default)
+        {
+            SetSessionStatus(currentSession.Status);
+        }
+    }
+
+    #endregion Private Methods
 }

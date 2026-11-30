@@ -1,11 +1,10 @@
-﻿namespace EBuEf2IVU.Shareds.Commons.Enums
+﻿namespace EBuEf2IVU.Shareds.Commons.Enums;
+
+public enum LegType
 {
-    public enum LegType
-    {
-        Abfahrt,
+    Abfahrt,
 
-        Ankunft,
+    Ankunft,
 
-        Durchfahrt
-    }
+    Durchfahrt
 }

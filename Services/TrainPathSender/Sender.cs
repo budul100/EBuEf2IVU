@@ -18,211 +18,210 @@ using Polly;
 using Polly.Retry;
 using TrainPathImportService110;
 
-namespace EBuEf2IVU.Services.TrainPathSender
+namespace EBuEf2IVU.Services.TrainPathSender;
+
+public class Sender(ILogger<Sender> logger)
+    : ITrainPathSender
 {
-    public class Sender(ILogger<Sender> logger)
-        : ITrainPathSender
+    #region Private Fields
+
+    private static readonly TimeSpan idleDelay = TimeSpan.FromMilliseconds(10);
+
+    private readonly ConcurrentQueue<IEnumerable<TrainRun>> importsQueue = new();
+
+    private Factory<TrainPathImportWebFacadeChannel> channelFactory;
+    private TrainRun2ImportPaths converter;
+    private IEnumerable<string> ignoreTrainTypes;
+    private bool logRequests;
+    private AsyncRetryPolicy retryPolicy;
+    private Task senderTask;
+    private int? timeoutInSecs;
+
+    #endregion Private Fields
+
+    #region Public Methods
+
+    public void Add(IEnumerable<TrainRun> trainRuns)
     {
-        #region Private Fields
+        var filtereds = trainRuns
+            .Where(r => r != default
+                && (!ignoreTrainTypes.AnyItem() || !ignoreTrainTypes.Contains(r.Zuggattung))).ToArray();
 
-        private static readonly TimeSpan idleDelay = TimeSpan.FromMilliseconds(10);
-
-        private readonly ConcurrentQueue<IEnumerable<TrainRun>> importsQueue = new();
-
-        private Factory<TrainPathImportWebFacadeChannel> channelFactory;
-        private TrainRun2ImportPaths converter;
-        private IEnumerable<string> ignoreTrainTypes;
-        private bool logRequests;
-        private AsyncRetryPolicy retryPolicy;
-        private Task senderTask;
-        private int? timeoutInSecs;
-
-        #endregion Private Fields
-
-        #region Public Methods
-
-        public void Add(IEnumerable<TrainRun> trainRuns)
+        if (filtereds.AnyItem())
         {
-            var filtereds = trainRuns
-                .Where(r => r != default
-                    && (!ignoreTrainTypes.AnyItem() || !ignoreTrainTypes.Contains(r.Zuggattung))).ToArray();
+            importsQueue.Enqueue(filtereds);
+        }
+    }
 
-            if (filtereds.AnyItem())
-            {
-                importsQueue.Enqueue(filtereds);
-            }
+    public Task ExecuteAsync(DateTime ivuDatum, string sessionKey, CancellationToken cancellationToken)
+    {
+        if (senderTask == default)
+        {
+            converter.Initialize(
+                ivuDatum: ivuDatum,
+                sessionKey: sessionKey);
+
+            cancellationToken.Register(StopTask);
+
+            senderTask = retryPolicy?.ExecuteAsync(
+                action: RunSenderAsync,
+                cancellationToken: cancellationToken);
         }
 
-        public Task ExecuteAsync(DateTime ivuDatum, string sessionKey, CancellationToken cancellationToken)
+        return senderTask;
+    }
+
+    public void Initialize(string host, int port, bool isHttps, string username, string password, string path,
+        int? retryTime, int? timeoutInSecs, string infrastructureManager, string orderingTransportationCompany,
+        string stoppingReasonStop, string stoppingReasonPass, string trainPathStateRun, string trainPathStateAltered,
+        string trainPathStateCancelled, string importProfile, IEnumerable<string> ignoreTrainTypes,
+        IEnumerable<string> locationShortnames, bool logRequests)
+    {
+        this.ignoreTrainTypes = ignoreTrainTypes;
+        this.logRequests = logRequests;
+        this.timeoutInSecs = timeoutInSecs;
+
+        converter = new TrainRun2ImportPaths(
+            infrastructureManager: infrastructureManager,
+            orderingTransportationCompany: orderingTransportationCompany,
+            stoppingReasonStop: stoppingReasonStop,
+            stoppingReasonPass: stoppingReasonPass,
+            trainPathStateRun: trainPathStateRun.GetTrainPathState(),
+            trainPathStateAltered: trainPathStateAltered.GetTrainPathState(),
+            trainPathStateCancelled: trainPathStateCancelled.GetTrainPathState(),
+            importProfile: importProfile,
+            locationShortnames: locationShortnames);
+
+        var endpoint = new WcfEndpoint(
+            host: host,
+            port: port,
+            path: path,
+            isHttps: isHttps);
+
+        var configuration = new WcfConfiguration
         {
-            if (senderTask == default)
-            {
-                converter.Initialize(
-                    ivuDatum: ivuDatum,
-                    sessionKey: sessionKey);
+            IgnoreCertificateErrors = true
+        };
 
-                cancellationToken.Register(StopTask);
+        channelFactory = new Factory<TrainPathImportWebFacadeChannel>(
+            endpoint: endpoint,
+            userName: username,
+            password: password,
+            configuration: configuration);
 
-                senderTask = retryPolicy?.ExecuteAsync(
-                    action: RunSenderAsync,
-                    cancellationToken: cancellationToken);
-            }
+        logger.LogDebug(
+            "Zugtrassen werden gesendet an {host}:{port}/{path}.",
+            host,
+            port,
+            path);
 
-            return senderTask;
+        if (retryTime.HasValue)
+        {
+            retryPolicy = Policy
+                .Handle<Exception>()
+                .WaitAndRetryForeverAsync(
+                    sleepDurationProvider: _ => TimeSpan.FromSeconds(retryTime.Value),
+                    onRetry: OnRetry);
         }
-
-        public void Initialize(string host, int port, bool isHttps, string username, string password, string path,
-            int? retryTime, int? timeoutInSecs, string infrastructureManager, string orderingTransportationCompany,
-            string stoppingReasonStop, string stoppingReasonPass, string trainPathStateRun, string trainPathStateAltered,
-            string trainPathStateCancelled, string importProfile, IEnumerable<string> ignoreTrainTypes,
-            IEnumerable<string> locationShortnames, bool logRequests)
+        else
         {
-            this.ignoreTrainTypes = ignoreTrainTypes;
-            this.logRequests = logRequests;
-            this.timeoutInSecs = timeoutInSecs;
+            retryPolicy = Policy
+                .Handle<Exception>()
+                .RetryAsync(0);
+        }
+    }
 
-            converter = new TrainRun2ImportPaths(
-                infrastructureManager: infrastructureManager,
-                orderingTransportationCompany: orderingTransportationCompany,
-                stoppingReasonStop: stoppingReasonStop,
-                stoppingReasonPass: stoppingReasonPass,
-                trainPathStateRun: trainPathStateRun.GetTrainPathState(),
-                trainPathStateAltered: trainPathStateAltered.GetTrainPathState(),
-                trainPathStateCancelled: trainPathStateCancelled.GetTrainPathState(),
-                importProfile: importProfile,
-                locationShortnames: locationShortnames);
+    #endregion Public Methods
 
-            var endpoint = new WcfEndpoint(
-                host: host,
-                port: port,
-                path: path,
-                isHttps: isHttps);
+    #region Private Methods
 
-            var configuration = new WcfConfiguration
+    private void OnRetry(Exception exception, TimeSpan reconnection)
+    {
+        while (exception.InnerException != default) exception = exception.InnerException;
+
+        logger.LogError(
+            exception,
+            "Fehler beim Senden der Trassendaten an IVU.rail: {message}\r\n" +
+            "Die Verbindung wird in {reconection} Sekunden wieder versucht.",
+            exception.Message,
+            reconnection.TotalSeconds);
+
+        if (Debugger.IsAttached)
+        {
+            Debugger.Break();
+        }
+    }
+
+    private async Task RunSenderAsync(CancellationToken cancellationToken)
+    {
+        while (!cancellationToken.IsCancellationRequested)
+        {
+            if (!importsQueue.IsEmpty)
             {
-                IgnoreCertificateErrors = true
-            };
+                importsQueue.TryPeek(out var currentImport);
 
-            channelFactory = new Factory<TrainPathImportWebFacadeChannel>(
-                endpoint: endpoint,
-                userName: username,
-                password: password,
-                configuration: configuration);
+                var currentPaths = converter.Convert(currentImport);
 
-            logger.LogDebug(
-                "Zugtrassen werden gesendet an {host}:{port}/{path}.",
-                host,
-                port,
-                path);
+                if (currentPaths != default)
+                {
+                    if (logRequests)
+                    {
+                        var trainPaths = currentPaths.trainPathImportRequest.trainPaths.Serialize();
 
-            if (retryTime.HasValue)
-            {
-                retryPolicy = Policy
-                    .Handle<Exception>()
-                    .WaitAndRetryForeverAsync(
-                        sleepDurationProvider: _ => TimeSpan.FromSeconds(retryTime.Value),
-                        onRetry: OnRetry);
+                        logger.LogDebug(
+                            "Es werden die folgenden Trassen an IVU.rail gesendet: {trainPaths}",
+                            trainPaths);
+                    }
+                    else
+                    {
+                        logger.LogDebug(
+                            "Es werden {Trassenzahl} Trassen an IVU.rail gesendet.",
+                            currentPaths.trainPathImportRequest.trainPaths.Length);
+                    }
+
+                    using var channel = channelFactory.Get();
+
+                    if (timeoutInSecs.HasValue)
+                    {
+                        channel.OperationTimeout = new TimeSpan(
+                            hours: 0,
+                            minutes: 0,
+                            seconds: timeoutInSecs.Value);
+                    }
+
+                    var response = await channel.importTrainPathsAsync(currentPaths);
+
+                    if (response.trainPathImportResponse != default)
+                    {
+                        logger.LogDebug(
+                            "Trassen wurden mit folgender ID an IVU.rail gesendet: {id}.",
+                            response.trainPathImportResponse.protocolTransactionId);
+                    }
+                }
+
+                importsQueue.TryDequeue(out _);
             }
             else
             {
-                retryPolicy = Policy
-                    .Handle<Exception>()
-                    .RetryAsync(0);
-            }
-        }
-
-        #endregion Public Methods
-
-        #region Private Methods
-
-        private void OnRetry(Exception exception, TimeSpan reconnection)
-        {
-            while (exception.InnerException != default) exception = exception.InnerException;
-
-            logger.LogError(
-                exception,
-                "Fehler beim Senden der Trassendaten an IVU.rail: {message}\r\n" +
-                "Die Verbindung wird in {reconection} Sekunden wieder versucht.",
-                exception.Message,
-                reconnection.TotalSeconds);
-
-            if (Debugger.IsAttached)
-            {
-                Debugger.Break();
-            }
-        }
-
-        private async Task RunSenderAsync(CancellationToken cancellationToken)
-        {
-            while (!cancellationToken.IsCancellationRequested)
-            {
-                if (!importsQueue.IsEmpty)
+                // Wait for new messages instead of spinning on the queue
+                try
                 {
-                    importsQueue.TryPeek(out var currentImport);
-
-                    var currentPaths = converter.Convert(currentImport);
-
-                    if (currentPaths != default)
-                    {
-                        if (logRequests)
-                        {
-                            var trainPaths = currentPaths.trainPathImportRequest.trainPaths.Serialize();
-
-                            logger.LogDebug(
-                                "Es werden die folgenden Trassen an IVU.rail gesendet: {trainPaths}",
-                                trainPaths);
-                        }
-                        else
-                        {
-                            logger.LogDebug(
-                                "Es werden {Trassenzahl} Trassen an IVU.rail gesendet.",
-                                currentPaths.trainPathImportRequest.trainPaths.Length);
-                        }
-
-                        using var channel = channelFactory.Get();
-
-                        if (timeoutInSecs.HasValue)
-                        {
-                            channel.OperationTimeout = new TimeSpan(
-                                hours: 0,
-                                minutes: 0,
-                                seconds: timeoutInSecs.Value);
-                        }
-
-                        var response = await channel.importTrainPathsAsync(currentPaths);
-
-                        if (response.trainPathImportResponse != default)
-                        {
-                            logger.LogDebug(
-                                "Trassen wurden mit folgender ID an IVU.rail gesendet: {id}.",
-                                response.trainPathImportResponse.protocolTransactionId);
-                        }
-                    }
-
-                    importsQueue.TryDequeue(out _);
+                    await Task.Delay(
+                        delay: idleDelay,
+                        cancellationToken: cancellationToken);
                 }
-                else
-                {
-                    // Wait for new messages instead of spinning on the queue
-                    try
-                    {
-                        await Task.Delay(
-                            delay: idleDelay,
-                            cancellationToken: cancellationToken);
-                    }
-                    catch (OperationCanceledException)
-                    { }
-                }
+                catch (OperationCanceledException)
+                { }
             }
         }
-
-        private void StopTask()
-        {
-            senderTask = default;
-
-            importsQueue.Clear();
-        }
-
-        #endregion Private Methods
     }
+
+    private void StopTask()
+    {
+        senderTask = default;
+
+        importsQueue.Clear();
+    }
+
+    #endregion Private Methods
 }

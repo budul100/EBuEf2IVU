@@ -1,15 +1,14 @@
 ﻿using System;
 using EBuEf2IVU.Shareds.Commons.Enums;
 
-namespace EBuEf2IVU.Shareds.Commons.EventsArgs
+namespace EBuEf2IVU.Shareds.Commons.EventsArgs;
+
+public class StateChangedArgs(StateType stateType)
+    : EventArgs
 {
-    public class StateChangedArgs(StateType stateType)
-        : EventArgs
-    {
-        #region Public Properties
+    #region Public Properties
 
-        public StateType StateType { get; } = stateType;
+    public StateType StateType { get; } = stateType;
 
-        #endregion Public Properties
-    }
+    #endregion Public Properties
 }

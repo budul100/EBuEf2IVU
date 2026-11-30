@@ -1,13 +1,12 @@
-﻿namespace EBuEf2IVU.Shareds.Commons.Enums
+﻿namespace EBuEf2IVU.Shareds.Commons.Enums;
+
+public enum StateType
 {
-    public enum StateType
-    {
-        InPreparation = 1,
+    InPreparation = 1,
 
-        IsRunning = 2,
+    IsRunning = 2,
 
-        IsEnded = 3,
+    IsEnded = 3,
 
-        IsPaused = 5,
-    }
+    IsPaused = 5,
 }

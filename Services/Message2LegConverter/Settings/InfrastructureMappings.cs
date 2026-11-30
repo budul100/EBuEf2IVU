@@ -1,11 +1,10 @@
-namespace EBuEf2IVU.Services.Message2LegConverter.Settings
+namespace EBuEf2IVU.Services.Message2LegConverter.Settings;
+
+internal sealed class InfrastructureMappings
 {
-    internal class InfrastructureMappings
-    {
-        #region Public Properties
+    #region Public Properties
 
-        public InfrastructureMapping[] InfrastructureMapping { get; set; }
+    public InfrastructureMapping[] InfrastructureMapping { get; set; }
 
-        #endregion Public Properties
-    }
+    #endregion Public Properties
 }

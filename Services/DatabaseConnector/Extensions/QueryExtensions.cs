@@ -1,44 +1,43 @@
 ﻿using System;
 
-namespace EBuEf2IVU.Services.DatabaseConnector.Extensions
+namespace EBuEf2IVU.Services.DatabaseConnector.Extensions;
+
+internal static class QueryExtensions
 {
-    internal static class QueryExtensions
+    #region Public Fields
+
+    public const char PositiveBit = '1';
+
+    #endregion Public Fields
+
+    #region Public Methods
+
+    public static string GetName(this bool istVon)
     {
-        #region Public Fields
+        var result = istVon ? "Von" : "Nach";
 
-        public const char PositiveBit = '1';
+        return result;
+    }
 
-        #endregion Public Fields
+    public static DayOfWeek GetWochentag(this string bitmask)
+    {
+        var bits = bitmask.ToCharArray();
 
-        #region Public Methods
-
-        public static string GetName(this bool istVon)
+        var index = 0;
+        foreach (var bit in bits)
         {
-            var result = istVon ? "Von" : "Nach";
-
-            return result;
-        }
-
-        public static DayOfWeek GetWochentag(this string bitmask)
-        {
-            var bits = bitmask.ToCharArray();
-
-            var index = 0;
-            foreach (var bit in bits)
+            if (bit == PositiveBit)
             {
-                if (bit == PositiveBit)
-                {
-                    break;
-                }
-
-                index++;
+                break;
             }
 
-            return index < 6
-                ? (DayOfWeek)(index + 1)
-                : DayOfWeek.Sunday;
+            index++;
         }
 
-        #endregion Public Methods
+        return index < 6
+            ? (DayOfWeek)(index + 1)
+            : DayOfWeek.Sunday;
     }
+
+    #endregion Public Methods
 }

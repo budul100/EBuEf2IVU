@@ -4,37 +4,36 @@ using Microsoft.Extensions.Hosting;
 using Serilog;
 using Serilog.Sinks.SystemConsole.Themes;
 
-namespace EBuEf2IVU.Shareds.Commons.Extensions
+namespace EBuEf2IVU.Shareds.Commons.Extensions;
+
+public static class ProgramExtensions
 {
-    public static class ProgramExtensions
+    #region Public Methods
+
+    public static void ConfigureAppConfiguration(this IConfigurationBuilder configBuilder, string path)
     {
-        #region Public Methods
-
-        public static void ConfigureAppConfiguration(this IConfigurationBuilder configBuilder, string path)
-        {
-            configBuilder.AddXmlFile(
-                path: path,
-                optional: false,
-                reloadOnChange: true);
-        }
-
-        public static IHostBuilder GetHostBuilder(this IHostBuilder defaultBuilder)
-        {
-            return RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
-                ? defaultBuilder.UseWindowsService()
-                : defaultBuilder.UseSystemd();
-        }
-
-        public static LoggerConfiguration GetSerilogConfiguration(this HostBuilderContext hostingContext,
-            LoggerConfiguration loggerConfiguration)
-        {
-            var result = loggerConfiguration
-                .ReadFrom.Configuration(hostingContext.Configuration)
-                .WriteTo.Console(theme: SystemConsoleTheme.Literate);
-
-            return result;
-        }
-
-        #endregion Public Methods
+        configBuilder.AddXmlFile(
+            path: path,
+            optional: false,
+            reloadOnChange: true);
     }
+
+    public static IHostBuilder GetHostBuilder(this IHostBuilder defaultBuilder)
+    {
+        return RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+            ? defaultBuilder.UseWindowsService()
+            : defaultBuilder.UseSystemd();
+    }
+
+    public static LoggerConfiguration GetSerilogConfiguration(this HostBuilderContext hostingContext,
+        LoggerConfiguration loggerConfiguration)
+    {
+        var result = loggerConfiguration
+            .ReadFrom.Configuration(hostingContext.Configuration)
+            .WriteTo.Console(theme: SystemConsoleTheme.Literate);
+
+        return result;
+    }
+
+    #endregion Public Methods
 }

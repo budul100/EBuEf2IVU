@@ -1,11 +1,10 @@
-﻿namespace EBuEf2IVU.Shareds.Commons.Enums
+﻿namespace EBuEf2IVU.Shareds.Commons.Enums;
+
+public enum ServiceType
 {
-    public enum ServiceType
-    {
-        Crew,
+    Crew,
 
-        Path,
+    Path,
 
-        Vehicle,
-    }
+    Vehicle,
 }

@@ -1,15 +1,14 @@
 ﻿using EBuEf2IVU.Services.DatabaseConnector.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace EBuEf2IVU.Services.DatabaseConnector.Contexts
+namespace EBuEf2IVU.Services.DatabaseConnector.Contexts;
+
+internal sealed class SitzungContext(string connectionString)
+    : BaseContext(connectionString)
 {
-    internal class SitzungContext(string connectionString)
-        : BaseContext(connectionString)
-    {
-        #region Public Properties
+    #region Public Properties
 
-        public DbSet<Sitzung> Sitzungen { get; set; }
+    public DbSet<Sitzung> Sitzungen { get; set; }
 
-        #endregion Public Properties
-    }
+    #endregion Public Properties
 }

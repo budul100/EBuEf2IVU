@@ -4,31 +4,30 @@ using System.Threading.Tasks;
 using EBuEf2IVU.Shareds.Commons.Enums;
 using EBuEf2IVU.Shareds.Commons.EventsArgs;
 
-namespace EBuEf2IVU.Shareds.Commons.Interfaces
+namespace EBuEf2IVU.Shareds.Commons.Interfaces;
+
+public interface IStateHandler
 {
-    public interface IStateHandler
-    {
-        #region Public Events
+    #region Public Events
 
-        event EventHandler<StateChangedArgs> SessionChangedEvent;
+    event EventHandler<StateChangedArgs> SessionChangedEvent;
 
-        #endregion Public Events
+    #endregion Public Events
 
-        #region Public Properties
+    #region Public Properties
 
-        StateType StateType { get; }
+    StateType StateType { get; }
 
-        #endregion Public Properties
+    #endregion Public Properties
 
-        #region Public Methods
+    #region Public Methods
 
-        Task ExecuteAsync(CancellationToken cancellationToken);
+    Task ExecuteAsync(CancellationToken cancellationToken);
 
-        void Initialize(string host, int port, int? retryTime, string startPattern, string statusPattern);
+    void Initialize(string host, int port, int? retryTime, string startPattern, string statusPattern);
 
-        void Initialize(string server, int? port, string topic, int? retryTime, string startPattern,
-            string statusPattern);
+    void Initialize(string server, int? port, string topic, int? retryTime, string startPattern,
+        string statusPattern);
 
-        #endregion Public Methods
-    }
+    #endregion Public Methods
 }

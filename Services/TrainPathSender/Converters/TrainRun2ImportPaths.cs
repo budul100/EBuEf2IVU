@@ -6,218 +6,217 @@ using EBuEf2IVU.Shareds.Commons.Models;
 using EnumerableExtensions;
 using TrainPathImportService110;
 
-namespace EBuEf2IVU.Services.TrainPathSender.Converters
+namespace EBuEf2IVU.Services.TrainPathSender.Converters;
+
+internal sealed class TrainRun2ImportPaths(string infrastructureManager, string orderingTransportationCompany,
+    string stoppingReasonStop, string stoppingReasonPass, State trainPathStateRun, State trainPathStateAltered,
+    State trainPathStateCancelled, string importProfile, IEnumerable<string> locationShortnames)
 {
-    internal class TrainRun2ImportPaths(string infrastructureManager, string orderingTransportationCompany,
-        string stoppingReasonStop, string stoppingReasonPass, State trainPathStateRun, State trainPathStateAltered,
-        State trainPathStateCancelled, string importProfile, IEnumerable<string> locationShortnames)
+    #region Private Fields
+
+    private readonly HashSet<string> locationShortnameSet = locationShortnames?.ToHashSet() ?? [];
+
+    private string sessionKey;
+    private TimetableVersion timetableVersion;
+
+    #endregion Private Fields
+
+    #region Public Methods
+
+    public importTrainPathsRequest Convert(IEnumerable<TrainRun> trainRuns)
     {
-        #region Private Fields
+        var result = default(importTrainPathsRequest);
 
-        private readonly HashSet<string> locationShortnameSet = locationShortnames?.ToHashSet() ?? [];
-
-        private string sessionKey;
-        private TimetableVersion timetableVersion;
-
-        #endregion Private Fields
-
-        #region Public Methods
-
-        public importTrainPathsRequest Convert(IEnumerable<TrainRun> trainRuns)
+        if (trainRuns.AnyItem())
         {
-            var result = default(importTrainPathsRequest);
+            var stopPoints = GetNetworkPointKeys(
+                trainRuns: trainRuns).ToArray();
 
-            if (trainRuns.AnyItem())
+            var trainPaths = GetTrainPaths(
+                trainRuns: trainRuns).ToArray();
+
+            var request = new TrainPathImportRequest
             {
-                var stopPoints = GetNetworkPointKeys(
-                    trainRuns: trainRuns).ToArray();
+                importProfile = importProfile,
+                stopPoints = stopPoints,
+                timetableVersions = timetableVersion.AsArray(),
+                trainPaths = trainPaths,
+            };
 
-                var trainPaths = GetTrainPaths(
-                    trainRuns: trainRuns).ToArray();
-
-                var request = new TrainPathImportRequest
-                {
-                    importProfile = importProfile,
-                    stopPoints = stopPoints,
-                    timetableVersions = timetableVersion.AsArray(),
-                    trainPaths = trainPaths,
-                };
-
-                result = new importTrainPathsRequest
-                {
-                    trainPathImportRequest = request,
-                };
-            }
-
-            return result;
-        }
-
-        public void Initialize(DateTime ivuDatum, string sessionKey)
-        {
-            this.sessionKey = sessionKey;
-
-            timetableVersion = ivuDatum.GetTimetableVersion();
-        }
-
-        #endregion Public Methods
-
-        #region Private Methods
-
-        private IEnumerable<NetworkPointKey> GetNetworkPointKeys(IEnumerable<TrainRun> trainRuns)
-        {
-            var networkPoints = trainRuns
-                .SelectMany(r => r.Positions)
-                .Select(p => p.Betriebsstelle).Distinct()
-                .Where(b => locationShortnameSet.Count == 0 || locationShortnameSet.Contains(b)).ToArray();
-
-            foreach (var networkPoint in networkPoints)
+            result = new importTrainPathsRequest
             {
-                var result = new NetworkPointKey
-                {
-                    abbreviation = networkPoint,
-                    id = networkPoint,
-                    stopType = StopType.STOP_POST,
-                };
-
-                yield return result;
-            }
+                trainPathImportRequest = request,
+            };
         }
 
-        private IEnumerable<string> GetStoppingReasons(TrainPosition trainPosition)
+        return result;
+    }
+
+    public void Initialize(DateTime ivuDatum, string sessionKey)
+    {
+        this.sessionKey = sessionKey;
+
+        timetableVersion = ivuDatum.GetTimetableVersion();
+    }
+
+    #endregion Public Methods
+
+    #region Private Methods
+
+    private IEnumerable<NetworkPointKey> GetNetworkPointKeys(IEnumerable<TrainRun> trainRuns)
+    {
+        var networkPoints = trainRuns
+            .SelectMany(r => r.Positions)
+            .Select(p => p.Betriebsstelle).Distinct()
+            .Where(b => locationShortnameSet.Count == 0 || locationShortnameSet.Contains(b)).ToArray();
+
+        foreach (var networkPoint in networkPoints)
         {
-            var result = trainPosition.IstDurchfahrt
-                ? stoppingReasonPass
-                : stoppingReasonStop;
+            var result = new NetworkPointKey
+            {
+                abbreviation = networkPoint,
+                id = networkPoint,
+                stopType = StopType.STOP_POST,
+            };
 
             yield return result;
         }
-
-        private TrainPathKeyTimetableVersion GetTimetableVersionKey()
-        {
-            var result = new TrainPathKeyTimetableVersion
-            {
-                @ref = timetableVersion?.id,
-            };
-
-            return result;
-        }
-
-        private TrainPathKey GetTrainPathKey(IEnumerable<TrainRun> trainRuns,
-            TrainPathKeyTimetableVersion timetableVersionKey)
-        {
-            var relevant = trainRuns.First();
-            var trainPathId = $"{relevant.ZugId}_{sessionKey}";
-
-            var result = new TrainPathKey
-            {
-                infrastructureManager = infrastructureManager,
-                timetableVersion = timetableVersionKey,
-                trainPathId = trainPathId,
-            };
-
-            return result;
-        }
-
-        private IEnumerable<TrainPath> GetTrainPaths(IEnumerable<TrainRun> trainRuns)
-        {
-            var timetableVersionKey = GetTimetableVersionKey();
-
-            var trainGroups = trainRuns
-                .GroupBy(m => m.Zugnummer).ToArray();
-
-            foreach (var trainGroup in trainGroups)
-            {
-                var trainPathKey = GetTrainPathKey(
-                    trainRuns: trainGroup,
-                    timetableVersionKey: timetableVersionKey);
-
-                var trainPathVariants = GetTrainPathVariants(
-                    trainRuns: trainGroup).ToArray();
-
-                var result = new TrainPath
-                {
-                    importValidityFrame = timetableVersion?.validity.AsArray(),
-                    infrastructureManagerTrainPathId = trainGroup.Key.ToString(),
-                    trainPathKey = trainPathKey,
-                    trainPathVariants = trainPathVariants,
-                };
-
-                yield return result;
-            }
-        }
-
-        private IEnumerable<TrainPathStop> GetTrainPathStops(TrainRun trainRun)
-        {
-            var relevants = trainRun.Positions
-                .Where(p => locationShortnameSet.Count == 0 || locationShortnameSet.Contains(p.Betriebsstelle)).ToArray();
-
-            var itinerarySegmentAttributes = trainRun.GetItinerarySegmentAttributes();
-
-            foreach (var relevant in relevants)
-            {
-                var arrivalSpecified = relevant.Ankunft.HasValue
-                    && relevant != relevants[0];
-
-                var departureSpecified = relevant.Abfahrt.HasValue
-                    && relevant != relevants[^1];
-
-                var times = new Times
-                {
-                    operationalArrivalTime = relevant.Ankunft ?? default,
-                    operationalArrivalTimeTextSpecified = arrivalSpecified,
-                    operationalDepartureTime = relevant.Abfahrt ?? default,
-                    operationalDepartureTimeTextSpecified = departureSpecified,
-                };
-
-                var stoppingReasons = GetStoppingReasons(relevant).ToArray();
-
-                var arrivalTrack = arrivalSpecified
-                    ? relevant.Gleis?.ToString()
-                    : default;
-
-                var departureTrack = departureSpecified
-                    ? relevant.Gleis?.ToString()
-                    : default;
-
-                var result = new TrainPathStop
-                {
-                    arrivalTrack = arrivalTrack,
-                    departureTrack = departureTrack,
-                    running = !relevant.VerkehrNicht,
-                    runningSpecified = true,
-                    stoppingReasons = stoppingReasons,
-                    stopPoint = relevant.GetStopPoint(),
-                    times = times,
-                    itinerarySegmentAttributes = itinerarySegmentAttributes,
-                };
-
-                yield return result;
-            }
-        }
-
-        private IEnumerable<TrainPathVariant> GetTrainPathVariants(IEnumerable<TrainRun> trainRuns)
-        {
-            foreach (var trainRun in trainRuns)
-            {
-                var trainPathItinerary = GetTrainPathStops(trainRun).ToArray();
-
-                var state = trainPathItinerary.Any(i => i.running)
-                    ? trainRun.IstGeaendert ? trainPathStateAltered : trainPathStateRun
-                    : trainPathStateCancelled;
-
-                var result = new TrainPathVariant
-                {
-                    orderingTransportationCompany = orderingTransportationCompany,
-                    state = state,
-                    trainDescription = trainRun.Bemerkungen,
-                    trainPathItinerary = trainPathItinerary,
-                    validity = timetableVersion?.validity.AsArray(),
-                };
-
-                yield return result;
-            }
-        }
-
-        #endregion Private Methods
     }
+
+    private IEnumerable<string> GetStoppingReasons(TrainPosition trainPosition)
+    {
+        var result = trainPosition.IstDurchfahrt
+            ? stoppingReasonPass
+            : stoppingReasonStop;
+
+        yield return result;
+    }
+
+    private TrainPathKeyTimetableVersion GetTimetableVersionKey()
+    {
+        var result = new TrainPathKeyTimetableVersion
+        {
+            @ref = timetableVersion?.id,
+        };
+
+        return result;
+    }
+
+    private TrainPathKey GetTrainPathKey(IEnumerable<TrainRun> trainRuns,
+        TrainPathKeyTimetableVersion timetableVersionKey)
+    {
+        var relevant = trainRuns.First();
+        var trainPathId = $"{relevant.ZugId}_{sessionKey}";
+
+        var result = new TrainPathKey
+        {
+            infrastructureManager = infrastructureManager,
+            timetableVersion = timetableVersionKey,
+            trainPathId = trainPathId,
+        };
+
+        return result;
+    }
+
+    private IEnumerable<TrainPath> GetTrainPaths(IEnumerable<TrainRun> trainRuns)
+    {
+        var timetableVersionKey = GetTimetableVersionKey();
+
+        var trainGroups = trainRuns
+            .GroupBy(m => m.Zugnummer).ToArray();
+
+        foreach (var trainGroup in trainGroups)
+        {
+            var trainPathKey = GetTrainPathKey(
+                trainRuns: trainGroup,
+                timetableVersionKey: timetableVersionKey);
+
+            var trainPathVariants = GetTrainPathVariants(
+                trainRuns: trainGroup).ToArray();
+
+            var result = new TrainPath
+            {
+                importValidityFrame = timetableVersion?.validity.AsArray(),
+                infrastructureManagerTrainPathId = trainGroup.Key.ToString(),
+                trainPathKey = trainPathKey,
+                trainPathVariants = trainPathVariants,
+            };
+
+            yield return result;
+        }
+    }
+
+    private IEnumerable<TrainPathStop> GetTrainPathStops(TrainRun trainRun)
+    {
+        var relevants = trainRun.Positions
+            .Where(p => locationShortnameSet.Count == 0 || locationShortnameSet.Contains(p.Betriebsstelle)).ToArray();
+
+        var itinerarySegmentAttributes = trainRun.GetItinerarySegmentAttributes();
+
+        foreach (var relevant in relevants)
+        {
+            var arrivalSpecified = relevant.Ankunft.HasValue
+                && relevant != relevants[0];
+
+            var departureSpecified = relevant.Abfahrt.HasValue
+                && relevant != relevants[^1];
+
+            var times = new Times
+            {
+                operationalArrivalTime = relevant.Ankunft ?? default,
+                operationalArrivalTimeTextSpecified = arrivalSpecified,
+                operationalDepartureTime = relevant.Abfahrt ?? default,
+                operationalDepartureTimeTextSpecified = departureSpecified,
+            };
+
+            var stoppingReasons = GetStoppingReasons(relevant).ToArray();
+
+            var arrivalTrack = arrivalSpecified
+                ? relevant.Gleis?.ToString()
+                : default;
+
+            var departureTrack = departureSpecified
+                ? relevant.Gleis?.ToString()
+                : default;
+
+            var result = new TrainPathStop
+            {
+                arrivalTrack = arrivalTrack,
+                departureTrack = departureTrack,
+                running = !relevant.VerkehrNicht,
+                runningSpecified = true,
+                stoppingReasons = stoppingReasons,
+                stopPoint = relevant.GetStopPoint(),
+                times = times,
+                itinerarySegmentAttributes = itinerarySegmentAttributes,
+            };
+
+            yield return result;
+        }
+    }
+
+    private IEnumerable<TrainPathVariant> GetTrainPathVariants(IEnumerable<TrainRun> trainRuns)
+    {
+        foreach (var trainRun in trainRuns)
+        {
+            var trainPathItinerary = GetTrainPathStops(trainRun).ToArray();
+
+            var state = trainPathItinerary.Any(i => i.running)
+                ? trainRun.IstGeaendert ? trainPathStateAltered : trainPathStateRun
+                : trainPathStateCancelled;
+
+            var result = new TrainPathVariant
+            {
+                orderingTransportationCompany = orderingTransportationCompany,
+                state = state,
+                trainDescription = trainRun.Bemerkungen,
+                trainPathItinerary = trainPathItinerary,
+                validity = timetableVersion?.validity.AsArray(),
+            };
+
+            yield return result;
+        }
+    }
+
+    #endregion Private Methods
 }

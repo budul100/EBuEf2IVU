@@ -10,150 +10,149 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Moq;
 
-namespace EBuEf2IVU.PathWorkerTests
+namespace EBuEf2IVU.PathWorkerTests;
+
+public class WorkerTests
+    : Base
 {
-    public class WorkerTests
-        : Base
+    #region Private Fields
+
+    private const string SettingsPath = "../../../Tests.xml";
+
+    #endregion Private Fields
+
+    #region Public Methods
+
+    [Fact]
+    public void SessionChanged_RepeatedPreparation_ImportsOncePerSession()
     {
-        #region Private Fields
+        var stateHandlerMock = GetStateHandlerMock();
+        var multicastReceiver = new Mock<IMulticastReceiver>();
+        var mqttReceiver = new Mock<IMQTTReceiver>();
 
-        private const string SettingsPath = "../../../Tests.xml";
+        var eventCount = 0;
 
-        #endregion Private Fields
+        var databaseConnectorMock = GetDatabaseConnectorMock(
+            sendTrainRuns: true,
+            trainRunsPlanCallback: () => eventCount++);
 
-        #region Public Methods
+        var settingsPath = Path.GetFullPath(SettingsPath);
 
-        [Fact]
-        public void SessionChanged_RepeatedPreparation_ImportsOncePerSession()
-        {
-            var stateHandlerMock = GetStateHandlerMock();
-            var multicastReceiver = new Mock<IMulticastReceiver>();
-            var mqttReceiver = new Mock<IMQTTReceiver>();
+        var host = Host
+            .CreateDefaultBuilder()
+            .GetHostBuilder()
+            .ConfigureAppConfiguration((_, config) => config.ConfigureAppConfiguration(settingsPath))
+            .ConfigureServices(services => ConfigureServices(services, databaseConnectorMock, stateHandlerMock, multicastReceiver.Object, mqttReceiver.Object))
+            .Build();
 
-            var eventCount = 0;
+        var cancellationTokenSource = new CancellationTokenSource();
 
-            var databaseConnectorMock = GetDatabaseConnectorMock(
-                sendTrainRuns: true,
-                trainRunsPlanCallback: () => eventCount++);
+        host.StartAsync(cancellationTokenSource.Token);
+        Assert.Equal(0, eventCount);
 
-            var settingsPath = Path.GetFullPath(SettingsPath);
+        Thread.Sleep(500);
 
-            var host = Host
-                .CreateDefaultBuilder()
-                .GetHostBuilder()
-                .ConfigureAppConfiguration((_, config) => config.ConfigureAppConfiguration(settingsPath))
-                .ConfigureServices(services => ConfigureServices(services, databaseConnectorMock, stateHandlerMock, multicastReceiver.Object, mqttReceiver.Object))
-                .Build();
+        stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.InPreparation));
+        Assert.Equal(1, eventCount);
 
-            var cancellationTokenSource = new CancellationTokenSource();
+        Thread.Sleep(500);
 
-            host.StartAsync(cancellationTokenSource.Token);
-            Assert.Equal(0, eventCount);
+        stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.InPreparation));
+        Assert.Equal(1, eventCount);
 
-            Thread.Sleep(500);
+        Thread.Sleep(500);
 
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.InPreparation));
-            Assert.Equal(1, eventCount);
+        stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsEnded));
+        Assert.Equal(1, eventCount);
 
-            Thread.Sleep(500);
+        Thread.Sleep(500);
 
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.InPreparation));
-            Assert.Equal(1, eventCount);
+        stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.InPreparation));
+        Assert.Equal(2, eventCount);
 
-            Thread.Sleep(500);
+        Thread.Sleep(500);
 
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsEnded));
-            Assert.Equal(1, eventCount);
+        stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
+        Assert.Equal(2, eventCount);
 
-            Thread.Sleep(500);
+        Thread.Sleep(500);
 
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.InPreparation));
-            Assert.Equal(2, eventCount);
+        stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsPaused));
+        Assert.Equal(2, eventCount);
 
-            Thread.Sleep(500);
+        Thread.Sleep(500);
 
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
-            Assert.Equal(2, eventCount);
+        stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
+        Assert.Equal(2, eventCount);
 
-            Thread.Sleep(500);
+        Thread.Sleep(500);
 
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsPaused));
-            Assert.Equal(2, eventCount);
+        stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsEnded));
+        Assert.Equal(2, eventCount);
 
-            Thread.Sleep(500);
+        Thread.Sleep(500);
 
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
-            Assert.Equal(2, eventCount);
-
-            Thread.Sleep(500);
-
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsEnded));
-            Assert.Equal(2, eventCount);
-
-            Thread.Sleep(500);
-
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
-            Assert.Equal(3, eventCount);
-        }
-
-        [Fact]
-        public void SessionChanged_RunningAfterPause_InitializesAgain()
-        {
-            var wasCalled = false;
-
-            var stateHandlerMock = GetStateHandlerMock();
-            var multicastReceiver = new Mock<IMulticastReceiver>();
-            var mqttReceiver = new Mock<IMQTTReceiver>();
-
-            var databaseConnectorMock = GetDatabaseConnectorMock(
-                sessionCallback: () => wasCalled = true);
-
-            var settingsPath = Path.GetFullPath(SettingsPath);
-
-            var host = Host
-                .CreateDefaultBuilder()
-                .GetHostBuilder()
-                .ConfigureAppConfiguration((_, config) => config.ConfigureAppConfiguration(settingsPath))
-                .ConfigureServices(services => ConfigureServices(services, databaseConnectorMock, stateHandlerMock, multicastReceiver.Object, mqttReceiver.Object))
-                .Build();
-
-            var cancellationTokenSource = new CancellationTokenSource();
-
-            host.StartAsync(cancellationTokenSource.Token);
-            Assert.False(wasCalled);
-
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
-            Assert.True(wasCalled);
-
-            wasCalled = false;
-
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsPaused));
-            Assert.False(wasCalled);
-
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
-            Assert.True(wasCalled);
-        }
-
-        #endregion Public Methods
-
-        #region Private Methods
-
-        private static void ConfigureServices(IServiceCollection services, Mock<IDatabaseConnector> databaseConnectorMock,
-            Mock<IStateHandler> stateHandlerMock, IMulticastReceiver multicastReceiver, IMQTTReceiver mQTTReceiver)
-        {
-            services.AddHostedService<Workers.Path.Worker>();
-
-            services.AddTransient<Mock<ILogger>>();
-            services.AddSingleton(databaseConnectorMock.Object);
-            services.AddSingleton(stateHandlerMock.Object);
-
-            services.AddSingleton(multicastReceiver);
-            services.AddSingleton(mQTTReceiver);
-            services.AddSingleton<IMessage2TrainRunConverter, Services.Message2TrainRunConverter.Converter>();
-
-            services.AddSingleton<ITrainPathSender, Services.TrainPathSender.Sender>();
-        }
-
-        #endregion Private Methods
+        stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
+        Assert.Equal(3, eventCount);
     }
+
+    [Fact]
+    public void SessionChanged_RunningAfterPause_InitializesAgain()
+    {
+        var wasCalled = false;
+
+        var stateHandlerMock = GetStateHandlerMock();
+        var multicastReceiver = new Mock<IMulticastReceiver>();
+        var mqttReceiver = new Mock<IMQTTReceiver>();
+
+        var databaseConnectorMock = GetDatabaseConnectorMock(
+            sessionCallback: () => wasCalled = true);
+
+        var settingsPath = Path.GetFullPath(SettingsPath);
+
+        var host = Host
+            .CreateDefaultBuilder()
+            .GetHostBuilder()
+            .ConfigureAppConfiguration((_, config) => config.ConfigureAppConfiguration(settingsPath))
+            .ConfigureServices(services => ConfigureServices(services, databaseConnectorMock, stateHandlerMock, multicastReceiver.Object, mqttReceiver.Object))
+            .Build();
+
+        var cancellationTokenSource = new CancellationTokenSource();
+
+        host.StartAsync(cancellationTokenSource.Token);
+        Assert.False(wasCalled);
+
+        stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
+        Assert.True(wasCalled);
+
+        wasCalled = false;
+
+        stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsPaused));
+        Assert.False(wasCalled);
+
+        stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
+        Assert.True(wasCalled);
+    }
+
+    #endregion Public Methods
+
+    #region Private Methods
+
+    private static void ConfigureServices(IServiceCollection services, Mock<IDatabaseConnector> databaseConnectorMock,
+        Mock<IStateHandler> stateHandlerMock, IMulticastReceiver multicastReceiver, IMQTTReceiver mQTTReceiver)
+    {
+        services.AddHostedService<Workers.Path.Worker>();
+
+        services.AddTransient<Mock<ILogger>>();
+        services.AddSingleton(databaseConnectorMock.Object);
+        services.AddSingleton(stateHandlerMock.Object);
+
+        services.AddSingleton(multicastReceiver);
+        services.AddSingleton(mQTTReceiver);
+        services.AddSingleton<IMessage2TrainRunConverter, Services.Message2TrainRunConverter.Converter>();
+
+        services.AddSingleton<ITrainPathSender, Services.TrainPathSender.Sender>();
+    }
+
+    #endregion Private Methods
 }
