@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -104,9 +104,12 @@ public class Checker(ILogger<Checker> logger)
             password: password,
             configuration: configuration);
 
-        logger.LogDebug(
-            "Die Crew-on-trip-Anfragen werden gesendet an: {uri}",
-            channelFactory.Uri.AbsoluteUri);
+        if (logger.IsEnabled(LogLevel.Debug))
+        {
+            logger.LogDebug(
+                "Die Crew-on-trip-Anfragen werden gesendet an: {uri}",
+                channelFactory.Uri.AbsoluteUri);
+        }
 
         if (retryTime.HasValue)
         {
@@ -183,12 +186,15 @@ public class Checker(ILogger<Checker> logger)
     {
         while (exception.InnerException != default) exception = exception.InnerException;
 
-        logger.LogError(
-            exception,
-            "Fehler beim Abrufen der Crew-Informationen von IVU.rail: {exceptionMessage}\r\n" +
-            "Die Verbindung wird in {reconnectionPeriod} Sekunden wieder versucht.",
-            exception.Message,
-            reconnection.TotalSeconds);
+        if (logger.IsEnabled(LogLevel.Error))
+        {
+            logger.LogError(
+                exception,
+                "Fehler beim Abrufen der Crew-Informationen von IVU.rail: {exceptionMessage}\r\n" +
+                "Die Verbindung wird in {reconnectionPeriod} Sekunden wieder versucht.",
+                exception.Message,
+                reconnection.TotalSeconds);
+        }
 
         if (Debugger.IsAttached)
         {

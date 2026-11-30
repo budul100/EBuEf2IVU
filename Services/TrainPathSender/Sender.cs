@@ -109,11 +109,14 @@ public class Sender(ILogger<Sender> logger)
             password: password,
             configuration: configuration);
 
-        logger.LogDebug(
-            "Zugtrassen werden gesendet an {host}:{port}/{path}.",
-            host,
-            port,
-            path);
+        if (logger.IsEnabled(LogLevel.Debug))
+        {
+            logger.LogDebug(
+                "Zugtrassen werden gesendet an {host}:{port}/{path}.",
+                host,
+                port,
+                path);
+        }
 
         if (retryTime.HasValue)
         {
@@ -139,12 +142,15 @@ public class Sender(ILogger<Sender> logger)
     {
         while (exception.InnerException != default) exception = exception.InnerException;
 
-        logger.LogError(
-            exception,
-            "Fehler beim Senden der Trassendaten an IVU.rail: {message}\r\n" +
-            "Die Verbindung wird in {reconection} Sekunden wieder versucht.",
-            exception.Message,
-            reconnection.TotalSeconds);
+        if (logger.IsEnabled(LogLevel.Error))
+        {
+            logger.LogError(
+                exception,
+                "Fehler beim Senden der Trassendaten an IVU.rail: {message}\r\n" +
+                "Die Verbindung wird in {reconection} Sekunden wieder versucht.",
+                exception.Message,
+                reconnection.TotalSeconds);
+        }
 
         if (Debugger.IsAttached)
         {
@@ -164,19 +170,22 @@ public class Sender(ILogger<Sender> logger)
 
                 if (currentPaths != default)
                 {
-                    if (logRequests)
+                    if (logger.IsEnabled(LogLevel.Debug))
                     {
-                        var trainPaths = currentPaths.trainPathImportRequest.trainPaths.Serialize();
+                        if (logRequests)
+                        {
+                            var trainPaths = currentPaths.trainPathImportRequest.trainPaths.Serialize();
 
-                        logger.LogDebug(
-                            "Es werden die folgenden Trassen an IVU.rail gesendet: {trainPaths}",
-                            trainPaths);
-                    }
-                    else
-                    {
-                        logger.LogDebug(
-                            "Es werden {Trassenzahl} Trassen an IVU.rail gesendet.",
-                            currentPaths.trainPathImportRequest.trainPaths.Length);
+                            logger.LogDebug(
+                                "Es werden die folgenden Trassen an IVU.rail gesendet: {trainPaths}",
+                                trainPaths);
+                        }
+                        else
+                        {
+                            logger.LogDebug(
+                                "Es werden {Trassenzahl} Trassen an IVU.rail gesendet.",
+                                currentPaths.trainPathImportRequest.trainPaths.Length);
+                        }
                     }
 
                     using var channel = channelFactory.Get();
@@ -191,7 +200,7 @@ public class Sender(ILogger<Sender> logger)
 
                     var response = await channel.importTrainPathsAsync(currentPaths);
 
-                    if (response.trainPathImportResponse != default)
+                    if (response.trainPathImportResponse != default && logger.IsEnabled(LogLevel.Debug))
                     {
                         logger.LogDebug(
                             "Trassen wurden mit folgender ID an IVU.rail gesendet: {id}.",

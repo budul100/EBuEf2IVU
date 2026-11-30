@@ -31,17 +31,17 @@ public class Connector(ILogger<Connector> logger)
     private const int IdSunday = 6;
     private const int SessionIdDefault = 0;
 
-private static readonly byte isPaused = Convert.ToByte(
-    value: StateType.IsPaused,
-    provider: CultureInfo.InvariantCulture);
+    private static readonly byte isPaused = Convert.ToByte(
+        value: StateType.IsPaused,
+        provider: CultureInfo.InvariantCulture);
 
-private static readonly byte isPreparation = Convert.ToByte(
-    value: StateType.InPreparation,
-    provider: CultureInfo.InvariantCulture);
+    private static readonly byte isPreparation = Convert.ToByte(
+        value: StateType.InPreparation,
+        provider: CultureInfo.InvariantCulture);
 
-private static readonly byte isRunning = Convert.ToByte(
-    value: StateType.IsRunning,
-    provider: CultureInfo.InvariantCulture);
+    private static readonly byte isRunning = Convert.ToByte(
+        value: StateType.IsRunning,
+        provider: CultureInfo.InvariantCulture);
 
     private static readonly Regex passwordRegex = new(
         pattern: @"(?<key>\b(?:password|pwd)\s*=)[^;]*",
@@ -238,8 +238,8 @@ private static readonly byte isRunning = Convert.ToByte(
                         trainIds: trainIds,
                         zugnummer: crewingElement.ZugnummerVorgaenger);
 
-                var personalNumber = crewingElement.PersonalNummer.ToNullableInt(
-                    provider: CultureInfo.InvariantCulture);
+                    var personalNumber = crewingElement.PersonalNummer.ToNullableInt(
+                        provider: CultureInfo.InvariantCulture);
 
                     var besatzung = new Besatzung
                     {
@@ -247,7 +247,7 @@ private static readonly byte isRunning = Convert.ToByte(
                         BetriebsstelleVon = crewingElement.BetriebsstelleVon,
                         Dienst = crewingElement.DienstKurzname,
                         PersonalNachname = crewingElement.PersonalNachname,
-                    PersonalNummer = personalNumber,
+                        PersonalNummer = personalNumber,
                         VorgaengerZugId = predecessorTrainId,
                         ZugId = trainId.Value,
                     };
@@ -267,26 +267,32 @@ private static readonly byte isRunning = Convert.ToByte(
             var aufstellungenGroups = aufstellungen
                 .GroupBy(a => (a.Feld.Betriebsstelle, a.Feld.Gleis, a.Decoder, a.Zugnummer)).ToArray();
 
-            logger.LogDebug(
-                "Es wurden {numberTrains} Züge in der Grundaufstellungen gefunden.",
-                aufstellungenGroups.Length);
+            if (logger.IsEnabled(LogLevel.Debug))
+            {
+                logger.LogDebug(
+                    "Es wurden {numberTrains} Züge in der Grundaufstellungen gefunden.",
+                    aufstellungenGroups.Length);
+            }
 
             foreach (var aufstellungenGroup in aufstellungenGroups)
             {
                 var relevant = aufstellungenGroup.First();
-            var fahrzeuge = new[] { relevant.Decoder.ToString(CultureInfo.InvariantCulture) };
+                var fahrzeuge = new[] { relevant.Decoder.ToString(CultureInfo.InvariantCulture) };
 
                 var result = new VehicleAllocation
                 {
                     Betriebsstelle = relevant.Feld?.Betriebsstelle,
                     Fahrzeuge = fahrzeuge,
-                Gleis = relevant.Feld?.Gleis?.ToString(CultureInfo.InvariantCulture),
-                Zugnummer = relevant.Zugnummer?.ToString(CultureInfo.InvariantCulture),
+                    Gleis = relevant.Feld?.Gleis?.ToString(CultureInfo.InvariantCulture),
+                    Zugnummer = relevant.Zugnummer?.ToString(CultureInfo.InvariantCulture),
                 };
 
-                logger.LogDebug(
-                    "Zug in Grundaufstellung: {train}",
-                    relevant);
+                if (logger.IsEnabled(LogLevel.Debug))
+                {
+                    logger.LogDebug(
+                        "Zug in Grundaufstellung: {train}",
+                        relevant);
+                }
 
                 yield return result;
             }
@@ -297,12 +303,15 @@ private static readonly byte isRunning = Convert.ToByte(
     {
         while (exception.InnerException != default) exception = exception.InnerException;
 
-        logger.LogError(
-            exception,
-            "Fehler beim Verbinden mit der EBuEf-Datenbank: {message}\r\n" +
-            "Die Verbindung wird in {reconnection} Sekunden wieder versucht.",
-            exception.Message,
-            reconnection.TotalSeconds);
+        if (logger.IsEnabled(LogLevel.Error))
+        {
+            logger.LogError(
+                exception,
+                "Fehler beim Verbinden mit der EBuEf-Datenbank: {message}\r\n" +
+                "Die Verbindung wird in {reconnection} Sekunden wieder versucht.",
+                exception.Message,
+                reconnection.TotalSeconds);
+        }
 
         if (Debugger.IsAttached)
         {
@@ -376,9 +385,12 @@ private static readonly byte isRunning = Convert.ToByte(
                     Wochentag = sitzung.SimWochentag.GetWochentag(),
                 };
 
-                logger.LogDebug(
-                    "Aktuelle Fahrplan-Session gefunden: {session}",
-                    result);
+                if (logger.IsEnabled(LogLevel.Debug))
+                {
+                    logger.LogDebug(
+                        "Aktuelle Fahrplan-Session gefunden: {session}",
+                        result);
+                }
             }
             else
             {
@@ -488,9 +500,12 @@ private static readonly byte isRunning = Convert.ToByte(
 
         if (!queryCancellationToken.IsCancellationRequested)
         {
-            logger.LogDebug(
+            if (logger.IsEnabled(LogLevel.Debug))
+            {
+                logger.LogDebug(
                 "Suche nach Zug-ID {trainId}.",
                 trainId);
+            }
 
             await using var context = new HaltDispoContext(connectionString);
 
@@ -627,10 +642,13 @@ private static readonly byte isRunning = Convert.ToByte(
 
             if (!string.IsNullOrWhiteSpace(betriebsstelle))
             {
-                logger.LogDebug(
-                    "Suche in der EBuEf-DB nach dem letzten Halt von Zug {train} in {location}.",
-                    leg.Zugnummer,
-                    betriebsstelle);
+                if (logger.IsEnabled(LogLevel.Debug))
+                {
+                    logger.LogDebug(
+                        "Suche in der EBuEf-DB nach dem letzten Halt von Zug {train} in {location}.",
+                        leg.Zugnummer,
+                        betriebsstelle);
+                }
 
                 await using var context = new HaltDispoContext(connectionString);
 
@@ -688,9 +706,12 @@ private static readonly byte isRunning = Convert.ToByte(
     {
         if (leg != null && !queryCancellationToken.IsCancellationRequested)
         {
-            logger.LogDebug(
-                "Suche in Session-Fahrplan nach: {leg}",
-                leg);
+            if (logger.IsEnabled(LogLevel.Debug))
+            {
+                logger.LogDebug(
+                    "Suche in Session-Fahrplan nach: {leg}",
+                    leg);
+            }
 
             await SaveTrainPositionAsync(
                 leg: leg,

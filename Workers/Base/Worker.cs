@@ -47,10 +47,13 @@ public abstract class Worker
 
         var version = $"{assemblyInfo.Version.Major}.{assemblyInfo.Version.Minor}.{assemblyInfo.Version.Build}";
 
-        logger.LogInformation(
-            "{name} (Version {version}) wird gestartet.",
-            assemblyInfo.Name,
-            version);
+        if (logger.IsEnabled(LogLevel.Information))
+        {
+            logger.LogInformation(
+                "{name} (Version {version}) wird gestartet.",
+                assemblyInfo.Name,
+                version);
+        }
 
         this.config = config;
         this.logger = logger;
@@ -142,7 +145,8 @@ public abstract class Worker
 
         ebuefSession = await databaseConnector.GetEBuEfSessionAsync();
 
-        if (ebuefSession != default)
+        if (ebuefSession != default
+            && logger.IsEnabled(LogLevel.Debug))
         {
             ivuDatum = ebuefSession.IVUDatum;
             sessionStart = ivuDatum.Add(ebuefSession.SessionStart);
@@ -165,10 +169,13 @@ public abstract class Worker
         { }
         catch (Exception exception)
         {
-            logger.LogCritical(
-                exception,
-                "Die Datenbank-Verbindungen und der Session-State-Empfänger konnten nicht gestartet werden: {message}",
-                exception.Message);
+            if (logger.IsEnabled(LogLevel.Critical))
+            {
+                logger.LogCritical(
+                    exception,
+                    "Die Datenbank-Verbindungen und der Session-State-Empfänger konnten nicht gestartet werden: {message}",
+                    exception.Message);
+            }
         }
     }
 
@@ -206,11 +213,14 @@ public abstract class Worker
         { }
         catch (Exception exception)
         {
-            logger.LogError(
-                exception,
-                "Fehler beim Verarbeiten der Session-Änderung ({stateType}): {message}",
-                e.StateType,
-                exception.Message);
+            if (logger.IsEnabled(LogLevel.Error))
+            {
+                logger.LogError(
+                    exception,
+                    "Fehler beim Verarbeiten der Session-Änderung ({stateType}): {message}",
+                    e.StateType,
+                    exception.Message);
+            }
         }
     }
 

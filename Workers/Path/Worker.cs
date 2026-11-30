@@ -242,9 +242,12 @@ public class Worker
 
     private void OnMessageReceived(object sender, MessageReceivedArgs e)
     {
-        logger.LogDebug(
-            "Zugtrassen-Nachricht empfangen: {content}",
-            e.Content);
+        if (logger.IsEnabled(LogLevel.Debug))
+        {
+            logger.LogDebug(
+                "Zugtrassen-Nachricht empfangen: {content}",
+                e.Content);
+        }
 
         try
         {
@@ -265,17 +268,23 @@ public class Worker
         }
         catch (JsonReaderException readerException)
         {
-            logger.LogError(
-                readerException,
-                "Die Nachricht kann nicht gelesen werden: {message}",
-                readerException.Message);
+            if (logger.IsEnabled(LogLevel.Error))
+            {
+                logger.LogError(
+                    readerException,
+                    "Die Nachricht kann nicht gelesen werden: {message}",
+                    readerException.Message);
+            }
         }
         catch (JsonSerializationException serializationException)
         {
-            logger.LogError(
-                serializationException,
-                "Die Nachricht kann nicht in eine Zugtrasse umgeformt werden: {message}",
-                serializationException.Message);
+            if (logger.IsEnabled(LogLevel.Error))
+            {
+                logger.LogError(
+                    serializationException,
+                    "Die Nachricht kann nicht in eine Zugtrasse umgeformt werden: {message}",
+                    serializationException.Message);
+            }
         }
     }
 

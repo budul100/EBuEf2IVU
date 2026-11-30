@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -118,9 +118,12 @@ public class Handler
 
     private void OnStatusReceived(object sender, MessageReceivedArgs e)
     {
-        logger.LogDebug(
-            "Status-Nachricht empfangen: {content}",
-            e.Content);
+        if (logger.IsEnabled(LogLevel.Debug))
+        {
+            logger.LogDebug(
+                "Status-Nachricht empfangen: {content}",
+                e.Content);
+        }
 
         if (sessionStartRegex.IsMatch(e.Content))
         {
@@ -132,9 +135,12 @@ public class Handler
 
             if (sessionStatus == default)
             {
-                logger.LogInformation(
-                    "Unbekannte Status-Nachricht empfangen: {content}",
-                    e.Content);
+                if (logger.IsEnabled(LogLevel.Information))
+                {
+                    logger.LogInformation(
+                        "Unbekannte Status-Nachricht empfangen: {content}",
+                        e.Content);
+                }
             }
             else
             {

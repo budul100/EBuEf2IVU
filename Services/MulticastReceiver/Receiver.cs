@@ -23,6 +23,7 @@ public class Receiver(ILogger<Receiver> logger)
 
     private readonly ILogger logger = logger;
 
+    private string address;
     private string host;
     private string messageType;
     private int port;
@@ -57,6 +58,8 @@ public class Receiver(ILogger<Receiver> logger)
     {
         this.host = host;
         this.port = port;
+
+        address = $"{host}:{port}";
         this.messageType = messageType;
 
         if (retryTime.HasValue)
@@ -85,14 +88,17 @@ public class Receiver(ILogger<Receiver> logger)
         {
             var socketException = exception as SocketException;
 
-            logger.LogError(
-                socketException,
-                "Fehler beim Nachrichtenempfänger an {address}: {message} (Code: {code})\r\n" +
-                "Die Verbindung wird in {reconnection} Sekunden wieder versucht.",
-                $"{host}:{port}",
-                socketException.SocketErrorCode,
-                exception.Message,
-                reconnection.TotalSeconds);
+            if (logger.IsEnabled(LogLevel.Error))
+            {
+                logger.LogError(
+                    socketException,
+                    "Fehler beim Nachrichtenempfänger an {address}: {message} (Code: {code})\r\n" +
+                    "Die Verbindung wird in {reconnection} Sekunden wieder versucht.",
+                    address,
+                    socketException.SocketErrorCode,
+                    exception.Message,
+                    reconnection.TotalSeconds);
+            }
         }
         else
         {
@@ -100,13 +106,16 @@ public class Receiver(ILogger<Receiver> logger)
 
             if (exception.GetType() != typeof(OperationCanceledException))
             {
-                logger.LogError(
-                    exception,
-                    "Fehler beim Nachrichtenempfänger an {address}: {message}\r\n" +
-                    "Die Verbindung wird in {reconnection} Sekunden wieder versucht.",
-                    $"{host}:{port}",
-                    exception.Message,
-                    reconnection.TotalSeconds);
+                if (logger.IsEnabled(LogLevel.Error))
+                {
+                    logger.LogError(
+                        exception,
+                        "Fehler beim Nachrichtenempfänger an {address}: {message}\r\n" +
+                        "Die Verbindung wird in {reconnection} Sekunden wieder versucht.",
+                        address,
+                        exception.Message,
+                        reconnection.TotalSeconds);
+                }
             }
         }
 
@@ -135,10 +144,13 @@ public class Receiver(ILogger<Receiver> logger)
         udpClient.Client.Bind(localEp);
         udpClient.JoinMulticastGroup(multicastAddress);
 
-        logger.LogDebug(
-            "Lausche auf {address} nach Nachrichten vom Typ {type}.",
-            $"{host}:{port}",
-            messageType);
+        if (logger.IsEnabled(LogLevel.Debug))
+        {
+            logger.LogDebug(
+                "Lausche auf {address} nach Nachrichten vom Typ {type}.",
+                address,
+                messageType);
+        }
 
         while (!cancellationToken.IsCancellationRequested)
         {

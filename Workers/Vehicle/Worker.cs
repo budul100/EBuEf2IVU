@@ -228,9 +228,12 @@ public class Worker
 
     private async void OnMessageReceivedAsync(object sender, MessageReceivedArgs e)
     {
-        logger.LogDebug(
-            "Positions-Nachricht empfangen: {content}",
-            e.Content);
+        if (logger.IsEnabled(LogLevel.Debug))
+        {
+            logger.LogDebug(
+                "Positions-Nachricht empfangen: {content}",
+                e.Content);
+        }
 
         try
         {

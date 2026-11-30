@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
@@ -135,14 +135,17 @@ public class Receiver
 
         if (exception.GetType() != typeof(OperationCanceledException))
         {
-            logger.LogError(
-                exception,
-                "Fehler beim MQTT-Empfänger {address} (topic {topic}). {message}\r\n" +
-                "Die Verbindung wird in {reconnection} Sekunden wieder versucht.",
-                address,
-                topic,
-                exception.Message,
-                reconnection.TotalSeconds);
+            if (logger.IsEnabled(LogLevel.Error))
+            {
+                logger.LogError(
+                    exception,
+                    "Fehler beim MQTT-Empfänger {address} (topic {topic}). {message}\r\n" +
+                    "Die Verbindung wird in {reconnection} Sekunden wieder versucht.",
+                    address,
+                    topic,
+                    exception.Message,
+                    reconnection.TotalSeconds);
+            }
         }
 
         if (Debugger.IsAttached)
@@ -165,11 +168,14 @@ public class Receiver
             options: mqttSubscribeOptions,
             cancellationToken: cancellationToken);
 
-        logger.LogDebug(
-            "MQTT receiver is subscribed on {address} (topic {topic}) for messages of type {type}.",
-            address,
-            topic,
-            messageType);
+        if (logger.IsEnabled(LogLevel.Debug))
+        {
+            logger.LogDebug(
+                "MQTT receiver is subscribed on {address} (topic {topic}) for messages of type {type}.",
+                address,
+                topic,
+                messageType);
+        }
     }
 
     private void SendMessageReceived(MqttApplicationMessage message)
