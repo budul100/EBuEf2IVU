@@ -25,7 +25,7 @@ public class Checker(ILogger<Checker> logger)
 
     private readonly ILogger logger = logger;
 
-    private Factory<CrewOnTripPortTypeChannel> channelFactory;
+    private Func<CrewOnTripPortTypeChannel> channelProvider;
     private string division;
     private string planningLevel;
     private AsyncRetryPolicy retryPolicy;
@@ -98,11 +98,13 @@ public class Checker(ILogger<Checker> logger)
             IgnoreCertificateErrors = true
         };
 
-        channelFactory = new Factory<CrewOnTripPortTypeChannel>(
+        var channelFactory = new Factory<CrewOnTripPortTypeChannel>(
             endpoint: endpoint,
             userName: username,
             password: password,
             configuration: configuration);
+
+        channelProvider = channelFactory.Get;
 
         if (logger.IsEnabled(LogLevel.Debug))
         {
@@ -129,6 +131,16 @@ public class Checker(ILogger<Checker> logger)
 
     #endregion Public Methods
 
+    #region Internal Methods
+
+    // Allows tests to replace the WCF channel by a mock, the production code uses the channel factory.
+    internal void SetChannelProvider(Func<CrewOnTripPortTypeChannel> provider)
+    {
+        channelProvider = provider;
+    }
+
+    #endregion Internal Methods
+
     #region Private Methods
 
     private async Task<IEnumerable<CrewingElement>> GetCrewsForTrips(IEnumerable<string> tripNumbers, DateTime date)
@@ -144,7 +156,7 @@ public class Checker(ILogger<Checker> logger)
                 tripNumbers: relevants,
                 date: date);
 
-            using var channel = channelFactory.Get();
+            using var channel = channelProvider();
 
             var response = await channel.exportCrewAssignmentsForTripsAsync(request);
 

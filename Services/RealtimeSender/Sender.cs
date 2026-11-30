@@ -29,7 +29,7 @@ public class Sender(ILogger<Sender> logger)
     private readonly ILogger logger = logger;
     private readonly ConcurrentQueue<RealTimeInfoTO> messagesQueue = new();
 
-    private Factory<RealTimeInformationImportFacadeChannel> channelFactory;
+    private Func<RealTimeInformationImportFacadeChannel> channelProvider;
     private Message2RealtimeInfo converter;
     private AsyncRetryPolicy retryPolicy;
     private Task senderTask;
@@ -137,11 +137,13 @@ public class Sender(ILogger<Sender> logger)
             IgnoreCertificateErrors = true
         };
 
-        channelFactory = new Factory<RealTimeInformationImportFacadeChannel>(
+        var channelFactory = new Factory<RealTimeInformationImportFacadeChannel>(
             endpoint: endpoint,
             userName: username,
             password: password,
             configuration: configuration);
+
+        channelProvider = channelFactory.Get;
 
         if (retryTime.HasValue)
         {
@@ -160,6 +162,16 @@ public class Sender(ILogger<Sender> logger)
     }
 
     #endregion Public Methods
+
+    #region Internal Methods
+
+    // Allows tests to replace the WCF channel by a mock, the production code uses the channel factory.
+    internal void SetChannelProvider(Func<RealTimeInformationImportFacadeChannel> provider)
+    {
+        channelProvider = provider;
+    }
+
+    #endregion Internal Methods
 
     #region Private Methods
 
@@ -191,7 +203,7 @@ public class Sender(ILogger<Sender> logger)
                 if (currentMessage != default)
                 {
                     var importInfo = new importRealTimeInfo([currentMessage]);
-                    var sender = channelFactory.Get();
+                    using var sender = channelProvider();
 
                     var response = await sender.importRealTimeInfoAsync(importInfo);
                     var result = response.importRealTimeInfoResponse1?

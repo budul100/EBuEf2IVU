@@ -20,6 +20,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<InternalsVisibleTo Include="$(MSBuildProjectName)Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<WCFMetadata Include="Connected Services" />
 	</ItemGroup>
 

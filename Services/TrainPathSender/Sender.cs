@@ -29,7 +29,7 @@ public class Sender(ILogger<Sender> logger)
 
     private readonly ConcurrentQueue<IEnumerable<TrainRun>> importsQueue = new();
 
-    private Factory<TrainPathImportWebFacadeChannel> channelFactory;
+    private Func<TrainPathImportWebFacadeChannel> channelProvider;
     private TrainRun2ImportPaths converter;
     private IEnumerable<string> ignoreTrainTypes;
     private bool logRequests;
@@ -103,11 +103,13 @@ public class Sender(ILogger<Sender> logger)
             IgnoreCertificateErrors = true
         };
 
-        channelFactory = new Factory<TrainPathImportWebFacadeChannel>(
+        var channelFactory = new Factory<TrainPathImportWebFacadeChannel>(
             endpoint: endpoint,
             userName: username,
             password: password,
             configuration: configuration);
+
+        channelProvider = channelFactory.Get;
 
         if (logger.IsEnabled(LogLevel.Debug))
         {
@@ -135,6 +137,16 @@ public class Sender(ILogger<Sender> logger)
     }
 
     #endregion Public Methods
+
+    #region Internal Methods
+
+    // Allows tests to replace the WCF channel by a mock, the production code uses the channel factory.
+    internal void SetChannelProvider(Func<TrainPathImportWebFacadeChannel> provider)
+    {
+        channelProvider = provider;
+    }
+
+    #endregion Internal Methods
 
     #region Private Methods
 
@@ -188,7 +200,7 @@ public class Sender(ILogger<Sender> logger)
                         }
                     }
 
-                    using var channel = channelFactory.Get();
+                    using var channel = channelProvider();
 
                     if (timeoutInSecs.HasValue)
                     {

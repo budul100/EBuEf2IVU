@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<OutputType>Library</OutputType>
@@ -15,6 +15,10 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\Shareds\Commons\Commons.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="$(MSBuildProjectName)Tests" />
 	</ItemGroup>
 
 	<ItemGroup>

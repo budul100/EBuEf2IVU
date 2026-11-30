@@ -25,7 +25,9 @@ internal static class HaltExtensions
 
         if (halt is HaltDispo dispoHalt)
         {
-            result = dispoHalt.AbfahrtIst ?? dispoHalt.AbfahrtSoll ?? dispoHalt.AbfahrtPlan;
+            result = dispoHalt.AbfahrtIst
+                ?? dispoHalt.AbfahrtSoll
+                ?? dispoHalt.AbfahrtPlan;
         }
 
         return result;
@@ -39,7 +41,7 @@ internal static class HaltExtensions
         if (halt is HaltDispo dispoHalt)
         {
             result = preferPrognosis
-                ? dispoHalt.AbfahrtPrognose ?? dispoHalt.AbfahrtSoll
+                ? (dispoHalt.AbfahrtPrognose ?? dispoHalt.AbfahrtSoll)
                 : dispoHalt.AbfahrtSoll;
         }
 
@@ -54,7 +56,7 @@ internal static class HaltExtensions
         if (halt is HaltDispo dispoHalt)
         {
             result = preferPrognosis
-                ? dispoHalt.AnkunftPrognose ?? dispoHalt.AnkunftSoll
+                ? (dispoHalt.AnkunftPrognose ?? dispoHalt.AnkunftSoll)
                 : dispoHalt.AnkunftSoll;
         }
 
