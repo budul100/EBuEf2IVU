@@ -25,8 +25,11 @@
 .PARAMETER UpdateCompose
     Aktualisiert docker-compose.yml mit neuer Image-Version
 .EXAMPLE
-    .\Build-DockerImages.ps1
+    .\Build.ps1
     Standard-Build mit automatischem Build-Version-Increment NACH erfolgreichem Build
+.EXAMPLE
+    .\Build.bat -VersionBump minor -Push -UpdateCompose
+    Aufruf über den Wrapper, alle Parameter werden durchgereicht
 #>
 
 [CmdletBinding()]
@@ -145,10 +148,8 @@ function Update-ProjectVersion {
             $newVersion = "$major.$minor.$build"
         }
         
-        # Update Version, FileVersion und AssemblyVersion
+        # Update Version
         $csproj.Project.PropertyGroup.Version = $newVersion
-        # $csproj.Project.PropertyGroup.FileVersion = $newVersion
-        # $csproj.Project.PropertyGroup.AssemblyVersion = $newVersion
         
         $csproj.Save($ProjectPath)
         
@@ -182,11 +183,6 @@ function Update-DockerCompose {
         
         # Aktualisiere alle image-Zeilen
         $updatedContent = $content -replace $pattern, $replacement
-        
-        # Speichere Backup
-        $backupPath = "$ComposePath.backup"
-        Copy-Item $ComposePath $backupPath -Force
-        Write-Info "Backup erstellt: $backupPath"
         
         # Schreibe aktualisierte Datei
         $updatedContent | Set-Content $ComposePath -NoNewline
@@ -275,7 +271,7 @@ if ([string]::IsNullOrWhiteSpace($scriptRoot)) {
     $scriptRoot = Get-Location
 }
 
-$solutionRoot = Split-Path (Split-Path $scriptRoot -Parent) -Parent
+$solutionRoot = $scriptRoot
 $hostProjectPath = Join-Path $solutionRoot "Shareds\Host\Host.csproj"
 $dockerfilePath = Join-Path $solutionRoot "Shareds\Host\Dockerfile"
 $dockerComposePath = Join-Path $solutionRoot "docker-compose.yml"
@@ -312,9 +308,9 @@ else {
 # 4. .NET 10 SDK installiert?
 if (Test-CommandExists "dotnet") {
     $dotnetOutput = dotnet --version
-    $currentVersion = [System.Version]$dotnetOutput
+    $dotnetMajor = [int]($dotnetOutput -split '\.')[0]
 
-    if ($currentVersion.Major -ge 10) {
+    if ($dotnetMajor -ge 10) {
         Write-Success "dotnet SDK ist ausreichend aktuell: $dotnetOutput"
     }
     else {
@@ -485,6 +481,9 @@ if (-not $MultiPlatform -or -not $Push) {
         Write-Host "`n> Teste Service: $service" -ForegroundColor Yellow
         
         try {
+            # Remove a leftover container of a previous aborted run
+            docker rm -f "test_$service" 2>&1 | Out-Null
+
             # Starte Container mit explizitem Array um Backtick-Probleme zu vermeiden
             $runArgs = @(
                 "run", "-d",
@@ -673,7 +672,7 @@ if ($VersionBump -ne "none") {
     $newVersion = Update-ProjectVersion -ProjectPath $hostProjectPath -BumpType $VersionBump
     
     Write-Success "Version aktualisiert auf: $newVersion"
-    Write-Info "Aktualisiert: Version, FileVersion, AssemblyVersion"
+    Write-Info "Aktualisiert: Version in $hostProjectPath"
     Write-Info "Diese Version wird beim NÄCHSTEN Build verwendet"
 }
 

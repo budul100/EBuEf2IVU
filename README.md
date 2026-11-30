@@ -64,22 +64,23 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 
 ### Build-Skript
 
-`Additionals\Scripts\BuildSolution.ps1` baut die Solution, erzeugt die Docker-Images und erhöht die Version in `Shareds\Host\Host.csproj`.
+`Build.ps1` im Repo-Root (Aufruf auch über `Build.bat`, Parameter werden durchgereicht) baut die Solution, erzeugt die Docker-Images und erhöht die Version in `Shareds\Host\Host.csproj`.
 
 ```powershell
-cd Additionals\Scripts
-
 # Standard-Build mit Build-Increment
-.\BuildSolution.ps1
+.\Build.ps1
 
 # Release mit Minor-Update, Push und Compose-Update
-.\BuildSolution.ps1 -VersionBump minor -Push -UpdateCompose
+.\Build.ps1 -VersionBump minor -Push -UpdateCompose
 
 # Entwicklungs-Build ohne Versionsänderung
-.\BuildSolution.ps1 -VersionBump none -Tag dev
+.\Build.ps1 -VersionBump none -Tag dev
 
 # Offline-Export als TAR
-.\BuildSolution.ps1 -CreateTar
+.\Build.ps1 -CreateTar
+
+# Aufruf über den Wrapper
+Build.bat -VersionBump none
 ```
 
 | Parameter | Standard | Beschreibung |
