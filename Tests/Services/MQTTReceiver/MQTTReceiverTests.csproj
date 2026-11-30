@@ -2,7 +2,7 @@
 
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
-		<RootNamespace>EBuEf2IVU.Shareds.$(MSBuildProjectName.Replace(" ", ""))</RootNamespace>
+		<RootNamespace>EBuEf2IVU.$(MSBuildProjectName.Replace(" ", ""))</RootNamespace>
 		<IsPackable>false</IsPackable>
 		<IsTestProject>true</IsTestProject>
 		<TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>

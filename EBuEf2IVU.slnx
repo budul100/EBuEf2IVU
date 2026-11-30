@@ -36,7 +36,7 @@
     <Project Path="Tests/Services/CrewChecker/CrewCheckerTests.csproj" />
     <Project Path="Tests/Services/DatabaseConnector/DatabaseConnectorTests.csproj" />
     <Project Path="Tests/Services/MQTTReceiver/MQTTReceiverTests.csproj" />
-    <Project Path="Tests/Services/RealTimeSender/RealTimeSenderTests.csproj" />
+    <Project Path="Tests/Services/RealtimeSender/RealtimeSenderTests.csproj" />
     <Project Path="Tests/Services/TrainPathSender/TrainPathSenderTests.csproj" />
   </Folder>
   <Folder Name="/Tests/Shareds/">

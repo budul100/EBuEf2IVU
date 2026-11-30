@@ -10,21 +10,21 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Moq;
 
-namespace EBuEf2IVU.Shareds.PathWorkerTests
+namespace EBuEf2IVU.PathWorkerTests
 {
-    public class Tests
+    public class WorkerTests
         : Base
     {
         #region Private Fields
 
-        private const string SettingsPath = @"..\..\..\Tests.xml";
+        private const string SettingsPath = "../../../Tests.xml";
 
         #endregion Private Fields
 
         #region Public Methods
 
         [Fact]
-        public void InitializeSessionAfterRestart()
+        public void SessionChanged_RunningAfterPause_InitializesAgain()
         {
             var wasCalled = false;
 
@@ -62,7 +62,7 @@ namespace EBuEf2IVU.Shareds.PathWorkerTests
         }
 
         [Fact]
-        public void InitializeSessionTwice()
+        public void SessionChanged_RepeatedPreparation_ImportsOncePerSession()
         {
             var stateHandlerMock = GetStateHandlerMock();
             var multicastReceiver = new Mock<IMulticastReceiver>();

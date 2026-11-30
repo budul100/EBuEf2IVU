@@ -1,10 +1,11 @@
-﻿namespace EBuEf2IVU.Shareds.Commons.Settings
+namespace EBuEf2IVU.Shareds.Commons.Settings
 {
-    public class StatusReceiver
+    public class StatusReceiverSettings
         : ConnectorEBuEfBase
     {
         #region Public Fields
 
+        public const string SectionName = "StatusReceiver";
         public const string EnvironmentFormat = "MESSAGE_FORMAT_STATUS";
 
         public const string EnvironmentMCHost = "MC_HOST_STATUS";

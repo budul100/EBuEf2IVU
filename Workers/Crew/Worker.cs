@@ -140,8 +140,8 @@ namespace EBuEf2IVU.Workers.Crew
                 "IVU-Connector für EBuEf2IVUCrew wird gestartet.");
 
             var settings = config
-                .GetSection(nameof(CrewChecker))
-                .Get<CrewChecker>();
+                .GetSection(CrewCheckerSettings.SectionName)
+                .Get<CrewCheckerSettings>();
 
             serviceInterval = new TimeSpan(
                 hours: 0,

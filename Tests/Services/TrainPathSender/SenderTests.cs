@@ -13,16 +13,16 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Newtonsoft.Json;
 
-namespace EBuEf2IVU.Shareds.TrainPathSenderTests
+namespace EBuEf2IVU.TrainPathSenderTests
 {
     // Database must be activated for tests!
-    public class Tests
+    public class SenderTests
         : Base, IDisposable
     {
         #region Private Fields
 
-        private const string MessagesPath = @"..\..\..\Messages.json";
-        private const string SettingsPath = @"..\..\..\Tests.xml";
+        private const string MessagesPath = "../../../Messages.json";
+        private const string SettingsPath = "../../../Tests.xml";
 
         private readonly IConfigurationRoot config;
         private readonly NullLoggerFactory loggerFactory;
@@ -32,7 +32,7 @@ namespace EBuEf2IVU.Shareds.TrainPathSenderTests
 
         #region Public Constructors
 
-        public Tests()
+        public SenderTests()
         {
             var configBuilder = new ConfigurationBuilder();
             configBuilder.AddXmlFile(
@@ -46,11 +46,11 @@ namespace EBuEf2IVU.Shareds.TrainPathSenderTests
             var logger = loggerFactory.CreateLogger<Sender>();
 
             var senderSettings = config
-                .GetSection(nameof(TrainPathSender))
-                .Get<TrainPathSender>();
+                .GetSection(TrainPathSenderSettings.SectionName)
+                .Get<TrainPathSenderSettings>();
 
             var ignoreTrainTypes = senderSettings.IgnoreTrainTypes?.Split(
-                separator: TrainPathSender.SettingsSeparator,
+                separator: TrainPathSenderSettings.SettingsSeparator,
                 options: StringSplitOptions.RemoveEmptyEntries);
 
             sender = new Sender(logger);
@@ -82,7 +82,7 @@ namespace EBuEf2IVU.Shareds.TrainPathSenderTests
         #region Public Methods
 
         [Fact]
-        public void ConvertTrainPathMessages()
+        public void Deserialize_MessagesFile_ReturnsMessages()
         {
             var content = File.ReadAllText(MessagesPath);
             var messages = JsonConvert.DeserializeObject<TrainPathMessage[]>(content);
@@ -97,11 +97,11 @@ namespace EBuEf2IVU.Shareds.TrainPathSenderTests
         }
 
         [Fact]
-        public async Task InitialImport()
+        public async Task ExecuteAsync_InitialImport_ThrowsCommunicationExceptionOrLogsError()
         {
             var connectorSettings = config
-                .GetSection(nameof(EBuEfDBConnector))
-                .Get<EBuEfDBConnector>();
+                .GetSection(EBuEfDBConnectorSettings.SectionName)
+                .Get<EBuEfDBConnectorSettings>();
 
             var databaseConnector = new Services.DatabaseConnector.Connector(loggerFactory.CreateLogger<Services.DatabaseConnector.Connector>());
             var connectionString = connectorSettings.GetDBConnectionString();
@@ -112,6 +112,9 @@ namespace EBuEf2IVU.Shareds.TrainPathSenderTests
                 cancellationToken: new CancellationToken());
 
             var query = await databaseConnector.GetEBuEfSessionAsync();
+
+            Assert.SkipWhen(query is null, "No session in the state InPreparation, IsRunning or IsPaused found in the test database.");
+            Assert.NotNull(query);
 
             var trainRuns = await databaseConnector.GetTrainRunsPlanAsync(
                 timetableId: query.FahrplanId,

@@ -134,10 +134,10 @@ namespace EBuEf2IVU.Workers.Path
 
         #region Private Methods
 
-        private async Task<IEnumerable<string>> GetLocationShortnamesAsync(TrainPathSender senderSettings)
+        private async Task<IEnumerable<string>> GetLocationShortnamesAsync(TrainPathSenderSettings senderSettings)
         {
             var locationTypes = senderSettings.LocationTypes?.Split(
-                separator: TrainPathSender.SettingsSeparator,
+                separator: TrainPathSenderSettings.SettingsSeparator,
                 options: StringSplitOptions.RemoveEmptyEntries);
 
             var result = await databaseConnector.GetLocationShortnamesAsync(
@@ -159,17 +159,17 @@ namespace EBuEf2IVU.Workers.Path
                 "Der Nachrichten-Empfänger von EBuEf2IVUPath wird gestartet.");
 
             var receiverSettings = config
-                .GetSection(nameof(TrainPathReceiver))
-                .Get<TrainPathReceiver>();
+                .GetSection(TrainPathReceiverSettings.SectionName)
+                .Get<TrainPathReceiverSettings>();
 
-            var useMulticast = receiverSettings.UseMulticast(TrainPathReceiver.EnvironmentFormat);
+            var useMulticast = receiverSettings.UseMulticast(TrainPathReceiverSettings.EnvironmentFormat);
 
             if (useMulticast)
             {
-                var host = receiverSettings.GetMCHost(TrainPathReceiver.EnvironmentMCHost);
+                var host = receiverSettings.GetMCHost(TrainPathReceiverSettings.EnvironmentMCHost);
                 var port = receiverSettings.GetMCPort(
-                    variableName: TrainPathReceiver.EnvironmentMCPort,
-                    defaultPort: TrainPathReceiver.MulticastPortDefault);
+                    variableName: TrainPathReceiverSettings.EnvironmentMCPort,
+                    defaultPort: TrainPathReceiverSettings.MulticastPortDefault);
 
                 multicastReceiver.Initialize(
                     host: host,
@@ -181,9 +181,9 @@ namespace EBuEf2IVU.Workers.Path
             }
             else
             {
-                var host = receiverSettings.GetMQTTHost(TrainPathReceiver.EnvironmentMQTTHost);
-                var port = receiverSettings.GetMQTTPort(TrainPathReceiver.EnvironmentMQTTPort);
-                var topic = receiverSettings.GetMQTTTopic(TrainPathReceiver.EnvironmentMQTTTopic);
+                var host = receiverSettings.GetMQTTHost(TrainPathReceiverSettings.EnvironmentMQTTHost);
+                var port = receiverSettings.GetMQTTPort(TrainPathReceiverSettings.EnvironmentMQTTPort);
+                var topic = receiverSettings.GetMQTTTopic(TrainPathReceiverSettings.EnvironmentMQTTTopic);
 
                 mqttReceiver.Initialize(
                     server: host,
@@ -202,11 +202,11 @@ namespace EBuEf2IVU.Workers.Path
                 "Der Trassen-Sender von EBuEf2IVUPath wird gestartet.");
 
             var settings = config
-                .GetSection(nameof(TrainPathSender))
-                .Get<TrainPathSender>();
+                .GetSection(TrainPathSenderSettings.SectionName)
+                .Get<TrainPathSenderSettings>();
 
             var ignoreTrainTypes = settings.IgnoreTrainTypes?.Split(
-                separator: TrainPathSender.SettingsSeparator,
+                separator: TrainPathSenderSettings.SettingsSeparator,
                 options: StringSplitOptions.RemoveEmptyEntries);
 
             var locationShortnames = await GetLocationShortnamesAsync(settings);
@@ -290,8 +290,8 @@ namespace EBuEf2IVU.Workers.Path
                     "Die initialen Zugtrassen werden importiert.");
 
                 var senderSettings = config
-                    .GetSection(nameof(TrainPathSender))
-                    .Get<TrainPathSender>();
+                    .GetSection(TrainPathSenderSettings.SectionName)
+                    .Get<TrainPathSenderSettings>();
 
                 var trainRuns = Task.Run(() => databaseConnector.GetTrainRunsPlanAsync(
                     timetableId: ebuefSession.FahrplanId,

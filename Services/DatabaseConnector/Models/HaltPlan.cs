@@ -9,7 +9,7 @@ namespace EBuEf2IVU.Services.DatabaseConnector.Models
         #region Public Properties
 
         [ForeignKey(nameof(ZugID))]
-        public override ZugPlan Zug { get; set; }
+        public override ZugPlan? Zug { get; set; }
 
         #endregion Public Properties
     }

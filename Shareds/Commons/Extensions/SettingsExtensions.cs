@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Reflection;
 using EBuEf2IVU.Shareds.Commons.Enums;
@@ -17,19 +17,19 @@ namespace EBuEf2IVU.Shareds.Commons.Extensions
 
         #region Public Methods
 
-        public static string GetDBConnectionString(this EBuEfDBConnector settings)
+        public static string GetDBConnectionString(this EBuEfDBConnectorSettings settings)
         {
             var result = default(string);
 
-            if (!Environment.GetEnvironmentVariable(EBuEfDBConnector.EnvironmentDBHost).IsEmpty()
-                && !Environment.GetEnvironmentVariable(EBuEfDBConnector.EnvironmentDBName).IsEmpty()
-                && !Environment.GetEnvironmentVariable(EBuEfDBConnector.EnvironmentDBUser).IsEmpty()
-                && !Environment.GetEnvironmentVariable(EBuEfDBConnector.EnvironmentDBPassword).IsEmpty())
+            if (!Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBHost).IsEmpty()
+                && !Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBName).IsEmpty()
+                && !Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBUser).IsEmpty()
+                && !Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBPassword).IsEmpty())
             {
-                var server = Environment.GetEnvironmentVariable(EBuEfDBConnector.EnvironmentDBHost);
-                var database = Environment.GetEnvironmentVariable(EBuEfDBConnector.EnvironmentDBName);
-                var uid = Environment.GetEnvironmentVariable(EBuEfDBConnector.EnvironmentDBUser);
-                var password = Environment.GetEnvironmentVariable(EBuEfDBConnector.EnvironmentDBPassword);
+                var server = Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBHost);
+                var database = Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBName);
+                var uid = Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBUser);
+                var password = Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBPassword);
 
                 result = $"SERVER={server};DATABASE={database};UID={uid};PASSWORD={password};SslMode=none";
             }
@@ -75,9 +75,9 @@ namespace EBuEf2IVU.Shareds.Commons.Extensions
             return result ?? ConnectorIVUBase.IVUAppServerPortDefault;
         }
 
-        public static string GetIVUIFServerEndpoint(this RealtimeSender settings)
+        public static string GetIVUIFServerEndpoint(this RealtimeSenderSettings settings)
         {
-            var result = Environment.GetEnvironmentVariable(RealtimeSender.EnvironmentIVUIFEndpoint);
+            var result = Environment.GetEnvironmentVariable(RealtimeSenderSettings.EnvironmentIVUIFEndpoint);
 
             if (result.IsEmpty())
             {

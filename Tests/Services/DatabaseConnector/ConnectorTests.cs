@@ -14,14 +14,14 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Moq;
 
-namespace EBuEf2IVU.Shareds.DatabaseConnectorTests
+namespace EBuEf2IVU.DatabaseConnectorTests
 {
-    public class Tests
+    public class ConnectorTests
         : Base, IDisposable
     {
         #region Private Fields
 
-        private const string SettingsPath = @"..\..\..\Tests.xml";
+        private const string SettingsPath = "../../../Tests.xml";
 
         private readonly CancellationTokenSource cancellationTokenSource;
         private readonly IConfigurationRoot config;
@@ -30,7 +30,7 @@ namespace EBuEf2IVU.Shareds.DatabaseConnectorTests
 
         #region Public Constructors
 
-        public Tests()
+        public ConnectorTests()
         {
             var path = Path.GetFullPath(SettingsPath);
 
@@ -49,7 +49,7 @@ namespace EBuEf2IVU.Shareds.DatabaseConnectorTests
         #region Public Methods
 
         [Fact]
-        public async Task CreateCrewingElements()
+        public async Task SetCrewingsAsync_CrewingElement_LogsNoException()
         {
             var hasException = false;
 
@@ -67,8 +67,8 @@ namespace EBuEf2IVU.Shareds.DatabaseConnectorTests
             var connector = host.Services.GetService<IDatabaseConnector>();
 
             var connectorSettings = config
-                .GetSection(nameof(EBuEfDBConnector))
-                .Get<EBuEfDBConnector>();
+                .GetSection(EBuEfDBConnectorSettings.SectionName)
+                .Get<EBuEfDBConnectorSettings>();
 
             var connectionString = connectorSettings.GetDBConnectionString();
 

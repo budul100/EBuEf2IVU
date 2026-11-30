@@ -1,10 +1,11 @@
-﻿namespace EBuEf2IVU.Shareds.Commons.Settings
+namespace EBuEf2IVU.Shareds.Commons.Settings
 {
-    public class PositionsReceiver
+    public class PositionsReceiverSettings
         : ConnectorEBuEfBase
     {
         #region Public Fields
 
+        public const string SectionName = "PositionsReceiver";
         public const string EnvironmentFormat = "MESSAGE_FORMAT_VEHICLE";
 
         public const string EnvironmentMCHost = "MC_HOST_VEHICLE";

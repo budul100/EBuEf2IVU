@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -23,6 +23,8 @@ namespace EBuEf2IVU.Services.RealtimeSender
         : IRealtimeSender
     {
         #region Private Fields
+
+        private static readonly TimeSpan idleDelay = TimeSpan.FromMilliseconds(10);
 
         private readonly ILogger logger = logger;
         private readonly ConcurrentQueue<RealTimeInfoTO> messagesQueue = new();
@@ -219,6 +221,18 @@ namespace EBuEf2IVU.Services.RealtimeSender
                     }
 
                     messagesQueue.TryDequeue(out _);
+                }
+                else
+                {
+                    // Wait for new messages instead of spinning on the queue
+                    try
+                    {
+                        await Task.Delay(
+                            delay: idleDelay,
+                            cancellationToken: cancellationToken);
+                    }
+                    catch (OperationCanceledException)
+                    { }
                 }
             }
         }

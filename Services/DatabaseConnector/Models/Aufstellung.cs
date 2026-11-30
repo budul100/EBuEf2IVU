@@ -12,7 +12,7 @@ namespace EBuEf2IVU.Services.DatabaseConnector.Models
         public int Decoder { get; set; }
 
         [ForeignKey(nameof(FeldID))]
-        public Feld Feld { get; set; }
+        public Feld? Feld { get; set; }
 
         [Key]
         [Column("gbt_id")]
@@ -27,7 +27,7 @@ namespace EBuEf2IVU.Services.DatabaseConnector.Models
 
         public override string ToString()
         {
-            return $"{Feld.Betriebsstelle} ({Feld.Gleis}): Zug {Zugnummer} / Fahrzeug {Decoder}";
+            return $"{Feld?.Betriebsstelle} ({Feld?.Gleis}): Zug {Zugnummer} / Fahrzeug {Decoder}";
         }
 
         #endregion Public Methods

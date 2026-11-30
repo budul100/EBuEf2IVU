@@ -117,6 +117,16 @@ dotnet test --solution EBuEf2IVU.slnx
 ```
 
 Die Tests laufen mit xUnit v3 auf Microsoft.Testing.Platform (Runner in `global.json`). Tests mit Datenbank oder MQTT-Broker lesen ihre Einstellungen aus der jeweiligen `Tests.xml` im Testprojekt.
+Tests, die eine laufende Fahrplan-Session in der Test-Datenbank voraussetzen (Status in Vorbereitung, laufend oder pausiert), werden übersprungen, wenn keine vorhanden ist.
+
+## Bekannte technische Schulden
+
+- `RealtimeSender` und `RealtimeSenderIS` sind weitgehend dupliziert und sollten zusammengeführt werden.
+- Zugangsdaten stehen im Klartext in den Settings-XML-Dateien, Produktivwerte sollten über Umgebungsvariablen oder Secrets gesetzt werden.
+- Die Worker starten den Verbindungsaufbau per Fire-and-Forget, Fehler dort werden nur geloggt.
+- Reguläre Ausdrücke der Pattern-Erkennung haben kein Timeout.
+- Die Wochentagsfilterung der Fahrplandaten läuft noch im Speicher statt in der Datenbankabfrage.
+- Die temporäre `NoWarn`-Liste für Nullable-Warnungen in `Directory.Build.props` (CS8600 bis CS8767) soll projektweise abgebaut werden.
 
 ## License
 

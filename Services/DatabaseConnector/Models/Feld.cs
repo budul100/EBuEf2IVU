@@ -10,10 +10,10 @@ namespace EBuEf2IVU.Services.DatabaseConnector.Models
         #region Public Properties
 
         [ForeignKey(nameof(ID))]
-        public IEnumerable<AbschnittZuFeld> AbschnittZuFeld { get; set; }
+        public IEnumerable<AbschnittZuFeld>? AbschnittZuFeld { get; set; }
 
         [Column("fahrplanpunkt")]
-        public string Betriebsstelle { get; set; }
+        public string? Betriebsstelle { get; set; }
 
         [Column("gleis")]
         public int? Gleis { get; set; }
@@ -23,7 +23,7 @@ namespace EBuEf2IVU.Services.DatabaseConnector.Models
         public int ID { get; set; }
 
         [Column("kurzbezeichnung")]
-        public string Name { get; set; }
+        public string? Name { get; set; }
 
         #endregion Public Properties
     }

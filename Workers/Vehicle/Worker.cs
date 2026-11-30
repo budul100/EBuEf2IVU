@@ -150,17 +150,17 @@ namespace EBuEf2IVU.Workers.Vehicle
                 "Der Nachrichten-Empfänger von EBuEf2IVUVehicle wird gestartet.");
 
             var receiverSettings = config
-                .GetSection(nameof(PositionsReceiver))
-                .Get<PositionsReceiver>();
+                .GetSection(PositionsReceiverSettings.SectionName)
+                .Get<PositionsReceiverSettings>();
 
-            var useMulticast = receiverSettings.UseMulticast(PositionsReceiver.EnvironmentFormat);
+            var useMulticast = receiverSettings.UseMulticast(PositionsReceiverSettings.EnvironmentFormat);
 
             if (useMulticast)
             {
-                var host = receiverSettings.GetMCHost(PositionsReceiver.EnvironmentMCHost);
+                var host = receiverSettings.GetMCHost(PositionsReceiverSettings.EnvironmentMCHost);
                 var port = receiverSettings.GetMCPort(
-                    variableName: PositionsReceiver.EnvironmentMCPort,
-                    defaultPort: PositionsReceiver.MulticastPortDefault);
+                    variableName: PositionsReceiverSettings.EnvironmentMCPort,
+                    defaultPort: PositionsReceiverSettings.MulticastPortDefault);
 
                 multicastReceiver.Initialize(
                     host: host,
@@ -172,9 +172,9 @@ namespace EBuEf2IVU.Workers.Vehicle
             }
             else
             {
-                var host = receiverSettings.GetMQTTHost(PositionsReceiver.EnvironmentMQTTHost);
-                var port = receiverSettings.GetMQTTPort(PositionsReceiver.EnvironmentMQTTPort);
-                var topic = receiverSettings.GetMQTTTopic(PositionsReceiver.EnvironmentMQTTTopic);
+                var host = receiverSettings.GetMQTTHost(PositionsReceiverSettings.EnvironmentMQTTHost);
+                var port = receiverSettings.GetMQTTPort(PositionsReceiverSettings.EnvironmentMQTTPort);
+                var topic = receiverSettings.GetMQTTTopic(PositionsReceiverSettings.EnvironmentMQTTTopic);
 
                 mqttReceiver.Initialize(
                     server: host,
@@ -193,8 +193,8 @@ namespace EBuEf2IVU.Workers.Vehicle
                 "Der Ist-Daten-Sender von EBuEf2IVUVehicle wird gestartet.");
 
             var settings = config
-                .GetSection(nameof(RealtimeSender))
-                .Get<RealtimeSender>();
+                .GetSection(RealtimeSenderSettings.SectionName)
+                .Get<RealtimeSenderSettings>();
 
             ignorePrognosis = settings.IgnorePrognosis;
             useInterfaceServer = settings.UseInterfaceServer;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EBuEf2IVU.Services.DatabaseConnector.Models
@@ -18,19 +18,19 @@ namespace EBuEf2IVU.Services.DatabaseConnector.Models
         public DateTime? IvuDatum { get; set; }
 
         [Column("name")]
-        public string Name { get; set; }
+        public string? Name { get; set; }
 
         [Column("real_startzeit")]
         public int RealStartzeit { get; set; }
 
         [Column("sessionkey")]
-        public string SessionKey { get; set; }
+        public string? SessionKey { get; set; }
 
         [Column("sim_startzeit")]
         public int SimStartzeit { get; set; }
 
         [Column("sim_wochentag")]
-        public string SimWochentag { get; set; }
+        public string? SimWochentag { get; set; }
 
         [Column("status")]
         public byte Status { get; set; }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using EBuEf2IVU.Services.TrainPathSender.Extensions;
@@ -13,6 +13,8 @@ namespace EBuEf2IVU.Services.TrainPathSender.Converters
         State trainPathStateCancelled, string importProfile, IEnumerable<string> locationShortnames)
     {
         #region Private Fields
+
+        private readonly HashSet<string> locationShortnameSet = locationShortnames?.ToHashSet() ?? [];
 
         private string sessionKey;
         private TimetableVersion timetableVersion;
@@ -66,7 +68,7 @@ namespace EBuEf2IVU.Services.TrainPathSender.Converters
             var networkPoints = trainRuns
                 .SelectMany(r => r.Positions)
                 .Select(p => p.Betriebsstelle).Distinct()
-                .Where(b => !locationShortnames.AnyItem() || locationShortnames.Contains(b)).ToArray();
+                .Where(b => locationShortnameSet.Count == 0 || locationShortnameSet.Contains(b)).ToArray();
 
             foreach (var networkPoint in networkPoints)
             {
@@ -147,7 +149,7 @@ namespace EBuEf2IVU.Services.TrainPathSender.Converters
         private IEnumerable<TrainPathStop> GetTrainPathStops(TrainRun trainRun)
         {
             var relevants = trainRun.Positions
-                .Where(p => !locationShortnames.AnyItem() || locationShortnames.Contains(p.Betriebsstelle)).ToArray();
+                .Where(p => locationShortnameSet.Count == 0 || locationShortnameSet.Contains(p.Betriebsstelle)).ToArray();
 
             var itinerarySegmentAttributes = trainRun.GetItinerarySegmentAttributes();
 

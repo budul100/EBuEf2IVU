@@ -5,30 +5,30 @@ using EBuEf2IVU.Services.MQTTReceiver;
 using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Interfaces;
 using EBuEf2IVU.Shareds.TestsBase;
-using MQTTnet;
-using MQTTnet.Server;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Moq;
+using MQTTnet;
+using MQTTnet.Server;
 
-namespace EBuEf2IVU.Shareds.MQTTReceiverTests
+namespace EBuEf2IVU.MQTTReceiverTests
 {
-    public class Tests
+    public class ReceiverTests
         : Base
     {
         #region Private Fields
 
         private const string MqttServer = "localhost";
         private const string MqttTopic = "samples/tests";
-        private const string SettingsPath = @"..\..\..\Tests.xml";
+        private const string SettingsPath = "../../../Tests.xml";
 
         #endregion Private Fields
 
         #region Public Methods
 
         [Fact]
-        public async Task SendMessage()
+        public async Task ExecuteAsync_MessagePublished_RaisesMessageReceivedEvent()
         {
             var serverFactory = new MqttServerFactory();
 
@@ -84,7 +84,7 @@ namespace EBuEf2IVU.Shareds.MQTTReceiverTests
             using var cts = new CancellationTokenSource();
             var receiverTask = receiver.ExecuteAsync(cts.Token);
 
-            // Warte, bis der Receiver wirklich bereit ist
+            // Wait until the receiver is really ready
             await Task.Delay(2000);
 
             var applicationMessage = new MqttApplicationMessageBuilder()
@@ -94,7 +94,7 @@ namespace EBuEf2IVU.Shareds.MQTTReceiverTests
 
             await client.PublishAsync(applicationMessage, CancellationToken.None);
 
-            // Warte auf die Message mit Timeout
+            // Wait for the message with a timeout
             var completedTask = await Task.WhenAny(
                 messageReceivedTcs.Task,
                 Task.Delay(5000));
@@ -104,7 +104,7 @@ namespace EBuEf2IVU.Shareds.MQTTReceiverTests
 
             await client.DisconnectAsync();
 
-            // Beende den Receiver ordnungsgem��
+            // Stop the receiver gracefully
             cts.Cancel();
 
             try

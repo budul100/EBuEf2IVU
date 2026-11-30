@@ -14,21 +14,21 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Moq;
 
-namespace EBuEf2IVU.Shareds.CrewWorkerTests
+namespace EBuEf2IVU.CrewWorkerTests
 {
-    public class Tests
+    public class WorkerTests
         : Base
     {
         #region Private Fields
 
-        private const string SettingsPath = @"..\..\..\..\..\..\Shareds\Host\Settings\settings.crew.local.xml";
+        private const string SettingsPath = "../../../../../../Shareds/Host/Settings/settings.crew.local.xml";
 
         #endregion Private Fields
 
         #region Public Methods
 
         [Fact]
-        public async Task CheckCrewsOnRunningSessions()
+        public async Task StartAsync_SessionRunning_ChecksCrews()
         {
             var wasCalled = false;
 
@@ -54,7 +54,7 @@ namespace EBuEf2IVU.Shareds.CrewWorkerTests
             {
                 await host.StartAsync(cancellationTokenSource.Token);
 
-                // Warte auf die asynchrone Initialisierung
+                // Wait for the asynchronous initialization
                 await Task.Delay(1000);
 
                 Assert.True(wasCalled);
@@ -68,7 +68,7 @@ namespace EBuEf2IVU.Shareds.CrewWorkerTests
         }
 
         [Fact]
-        public void InitializeSessionAfterRestart()
+        public void SessionChanged_RunningAfterPause_InitializesAgain()
         {
             var wasCalled = false;
 

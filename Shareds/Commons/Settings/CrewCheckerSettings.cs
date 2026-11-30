@@ -1,8 +1,14 @@
-﻿namespace EBuEf2IVU.Shareds.Commons.Settings
+namespace EBuEf2IVU.Shareds.Commons.Settings
 {
-    public class CrewChecker
+    public class CrewCheckerSettings
         : ConnectorIVUBase
     {
+        #region Public Fields
+
+        public const string SectionName = "CrewChecker";
+
+        #endregion Public Fields
+
         #region Public Properties
 
         public int AbfrageIntervalSek { get; set; }

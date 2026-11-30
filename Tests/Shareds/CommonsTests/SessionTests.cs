@@ -2,15 +2,17 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using EBuEf2IVU.Shareds.Commons.Enums;
 using EBuEf2IVU.Shareds.Commons.EventsArgs;
 using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Interfaces;
+using EBuEf2IVU.Shareds.Commons.Models;
 using EBuEf2IVU.Shareds.Commons.Settings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Moq;
 
-namespace EBuEf2IVU.Shareds.CommonsTests
+namespace EBuEf2IVU.CommonsTests
 {
     // Database must be activated for tests!
     // Check hosts file on C:\Windows\System32\drivers\etc for the following entry:
@@ -21,6 +23,8 @@ namespace EBuEf2IVU.Shareds.CommonsTests
     {
         #region Private Fields
 
+        private const string NoSessionMessage = "No session in the state InPreparation, IsRunning or IsPaused found in the test database.";
+
         private readonly CancellationTokenSource cancellationTokenSource;
         private readonly IConfigurationRoot config;
 
@@ -30,7 +34,7 @@ namespace EBuEf2IVU.Shareds.CommonsTests
 
         public SessionTests()
         {
-            var path = Path.GetFullPath(@"..\..\..\..\..\..\Shareds\Host\Settings\settings.path.local.xml");
+            var path = Path.GetFullPath("../../../../../../Shareds/Host/Settings/settings.path.local.xml");
 
             var configBuilder = new ConfigurationBuilder();
             configBuilder.AddXmlFile(
@@ -53,15 +57,15 @@ namespace EBuEf2IVU.Shareds.CommonsTests
         }
 
         [Fact]
-        public async Task GetSessionData()
+        public async Task GetEBuEfSessionAsync_SessionInDatabase_ReturnsSessionData()
         {
             var loggerMock = new Mock<ILogger<Services.DatabaseConnector.Connector>>();
 
             var databaseConnector = new Services.DatabaseConnector.Connector(loggerMock.Object);
 
             var connectorSettings = config
-                .GetSection(nameof(EBuEfDBConnector))
-                .Get<EBuEfDBConnector>();
+                .GetSection(EBuEfDBConnectorSettings.SectionName)
+                .Get<EBuEfDBConnectorSettings>();
 
             var connectionString = connectorSettings.GetDBConnectionString();
 
@@ -71,6 +75,9 @@ namespace EBuEf2IVU.Shareds.CommonsTests
                 cancellationToken: new CancellationToken());
 
             var query = await databaseConnector.GetEBuEfSessionAsync();
+
+            Assert.SkipWhen(query is null, NoSessionMessage);
+            Assert.NotNull(query);
 
             var curOffset = TimeZoneInfo.Local.BaseUtcOffset;
             var expOffset = TimeZoneInfo.FindSystemTimeZoneById("Central European Standard Time").BaseUtcOffset;
@@ -82,11 +89,11 @@ namespace EBuEf2IVU.Shareds.CommonsTests
         }
 
         [Fact]
-        public async Task GetSessionNotStarted()
+        public async Task ExecuteAsync_NoActiveSession_DoesNotRaiseRunningEvent()
         {
             var connectorSettings = config
-                .GetSection(nameof(EBuEfDBConnector))
-                .Get<EBuEfDBConnector>();
+                .GetSection(EBuEfDBConnectorSettings.SectionName)
+                .Get<EBuEfDBConnectorSettings>();
 
             var multicastReceiverMock = new Mock<IMulticastReceiver>();
             var mqttReceiverMock = new Mock<IMQTTReceiver>();
@@ -102,7 +109,7 @@ namespace EBuEf2IVU.Shareds.CommonsTests
                 mqttReceiver: mqttReceiverMock.Object);
 
             var wasCalled = false;
-            sessionStateHandler.SessionChangedEvent += (o, e) => wasCalled = e.StateType == Commons.Enums.StateType.IsRunning;
+            sessionStateHandler.SessionChangedEvent += (o, e) => wasCalled = e.StateType == StateType.IsRunning;
 
             await sessionStateHandler.ExecuteAsync(cancellationTokenSource.Token);
 
@@ -110,11 +117,11 @@ namespace EBuEf2IVU.Shareds.CommonsTests
         }
 
         [Fact]
-        public void GetSessionPreparationTwice()
+        public void MessageReceived_PreparationTwice_RaisesEventTwice()
         {
             var connectorSettings = config
-                .GetSection(nameof(EBuEfDBConnector))
-                .Get<EBuEfDBConnector>();
+                .GetSection(EBuEfDBConnectorSettings.SectionName)
+                .Get<EBuEfDBConnectorSettings>();
 
             var multicastReceiverMock = new Mock<IMulticastReceiver>();
             var mqttReceiverMock = new Mock<IMQTTReceiver>();
@@ -138,7 +145,7 @@ namespace EBuEf2IVU.Shareds.CommonsTests
             var eventsSend = 0;
             sessionStateHandler.SessionChangedEvent += (o, e) =>
             {
-                if (e.StateType == Commons.Enums.StateType.InPreparation) eventsSend++;
+                if (e.StateType == StateType.InPreparation) eventsSend++;
             };
 
             Task.WhenAny(sessionStateHandler.ExecuteAsync(cancellationTokenSource.Token));
@@ -150,11 +157,11 @@ namespace EBuEf2IVU.Shareds.CommonsTests
         }
 
         [Fact]
-        public void GetSessionStarted()
+        public void ExecuteAsync_RunningSession_RaisesRunningEvent()
         {
             var connectorSettings = config
-                .GetSection(nameof(EBuEfDBConnector))
-                .Get<EBuEfDBConnector>();
+                .GetSection(EBuEfDBConnectorSettings.SectionName)
+                .Get<EBuEfDBConnectorSettings>();
 
             var multicastReceiverMock = new Mock<IMulticastReceiver>();
             var mqttReceiverMock = new Mock<IMQTTReceiver>();
@@ -163,7 +170,7 @@ namespace EBuEf2IVU.Shareds.CommonsTests
             var databaseConnectorMock = new Mock<IDatabaseConnector>();
             databaseConnectorMock
                 .Setup(c => c.GetEBuEfSessionAsync())
-                .Returns(Task.FromResult(new Commons.Models.EBuEfSession { Status = Commons.Enums.StateType.IsRunning }));
+                .Returns(Task.FromResult(new EBuEfSession { Status = StateType.IsRunning }));
 
             var sessionStateHandler = new Services.StateHandler.Handler(
                 logger: loggerMock.Object,
@@ -172,7 +179,7 @@ namespace EBuEf2IVU.Shareds.CommonsTests
                 mqttReceiver: mqttReceiverMock.Object);
 
             var wasCalled = false;
-            sessionStateHandler.SessionChangedEvent += (o, e) => wasCalled = e.StateType == Commons.Enums.StateType.IsRunning;
+            sessionStateHandler.SessionChangedEvent += (o, e) => wasCalled = e.StateType == StateType.IsRunning;
 
             Task.WhenAny(sessionStateHandler.ExecuteAsync(cancellationTokenSource.Token));
 

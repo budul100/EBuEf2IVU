@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using EBuEf2IVU.Services.Message2LegConverter.Settings;
 using EBuEf2IVU.Shareds.Commons.Settings;
@@ -13,8 +13,8 @@ namespace EBuEf2IVU.Services.Message2LegConverter.Extensions
         public static DateTime? GetDateMin(this IConfiguration configuration)
         {
             var result = configuration
-                .GetSection(nameof(RealtimeSender))
-                .Get<RealtimeSender>().DateMin;
+                .GetSection(RealtimeSenderSettings.SectionName)
+                .Get<RealtimeSenderSettings>().DateMin;
 
             return result;
         }

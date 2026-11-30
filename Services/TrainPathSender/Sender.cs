@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -24,6 +24,8 @@ namespace EBuEf2IVU.Services.TrainPathSender
         : ITrainPathSender
     {
         #region Private Fields
+
+        private static readonly TimeSpan idleDelay = TimeSpan.FromMilliseconds(10);
 
         private readonly ConcurrentQueue<IEnumerable<TrainRun>> importsQueue = new();
 
@@ -198,6 +200,18 @@ namespace EBuEf2IVU.Services.TrainPathSender
                     }
 
                     importsQueue.TryDequeue(out _);
+                }
+                else
+                {
+                    // Wait for new messages instead of spinning on the queue
+                    try
+                    {
+                        await Task.Delay(
+                            delay: idleDelay,
+                            cancellationToken: cancellationToken);
+                    }
+                    catch (OperationCanceledException)
+                    { }
                 }
             }
         }

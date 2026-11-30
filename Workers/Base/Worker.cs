@@ -67,8 +67,11 @@ namespace EBuEf2IVU.Workers.Base
 
         protected CancellationToken GetSessionCancellationToken(CancellationToken workerCancellationToken)
         {
-            sessionCancellationTokenSource = new CancellationTokenSource();
-            workerCancellationToken.Register(() => sessionCancellationTokenSource.Cancel());
+            var previousSource = sessionCancellationTokenSource;
+
+            sessionCancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(workerCancellationToken);
+
+            previousSource?.Dispose();
 
             return sessionCancellationTokenSource.Token;
         }
@@ -81,28 +84,28 @@ namespace EBuEf2IVU.Workers.Base
                 "Die Datenbank-Verbindungen und der Session-State-Empfänger werden gestartet.");
 
             var connectionSettings = config
-                .GetSection(nameof(EBuEfDBConnector))
-                .Get<EBuEfDBConnector>();
+                .GetSection(EBuEfDBConnectorSettings.SectionName)
+                .Get<EBuEfDBConnectorSettings>();
 
             var connectionString = connectionSettings.GetDBConnectionString();
 
             databaseConnector.Initialize(
-                connectionString: connectionSettings.ConnectionString,
+                connectionString: connectionString,
                 retryTime: connectionSettings.RetryTime,
                 cancellationToken: cancellationToken);
 
             var receiverSettings = config
-                .GetSection(nameof(StatusReceiver))
-                .Get<StatusReceiver>();
+                .GetSection(StatusReceiverSettings.SectionName)
+                .Get<StatusReceiverSettings>();
 
-            var useMulticast = receiverSettings.UseMulticast(StatusReceiver.EnvironmentFormat);
+            var useMulticast = receiverSettings.UseMulticast(StatusReceiverSettings.EnvironmentFormat);
 
             if (useMulticast)
             {
-                var host = receiverSettings.GetMCHost(StatusReceiver.EnvironmentMCHost);
+                var host = receiverSettings.GetMCHost(StatusReceiverSettings.EnvironmentMCHost);
                 var port = receiverSettings.GetMCPort(
-                    variableName: StatusReceiver.EnvironmentMCPort,
-                    defaultPort: StatusReceiver.MulticastPortDefault);
+                    variableName: StatusReceiverSettings.EnvironmentMCPort,
+                    defaultPort: StatusReceiverSettings.MulticastPortDefault);
 
                 sessionStateHandler.Initialize(
                     host: host,
@@ -113,9 +116,9 @@ namespace EBuEf2IVU.Workers.Base
             }
             else
             {
-                var host = receiverSettings.GetMQTTHost(StatusReceiver.EnvironmentMQTTHost);
-                var port = receiverSettings.GetMQTTPort(StatusReceiver.EnvironmentMQTTPort);
-                var topic = receiverSettings.GetMQTTTopic(StatusReceiver.EnvironmentMQTTTopic);
+                var host = receiverSettings.GetMQTTHost(StatusReceiverSettings.EnvironmentMQTTHost);
+                var port = receiverSettings.GetMQTTPort(StatusReceiverSettings.EnvironmentMQTTPort);
+                var topic = receiverSettings.GetMQTTTopic(StatusReceiverSettings.EnvironmentMQTTTopic);
 
                 sessionStateHandler.Initialize(
                     server: host,
@@ -155,14 +158,42 @@ namespace EBuEf2IVU.Workers.Base
 
         #region Private Methods
 
+        private void CancelSession()
+        {
+            var source = sessionCancellationTokenSource;
+
+            try
+            {
+                source?.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+                // The session was already replaced by a new one.
+            }
+        }
+
         private async void OnSessionChanged(object sender, StateChangedArgs e)
         {
-            if (e.StateType == StateType.IsEnded)
+            // An exception in an async void event handler would terminate the process.
+            try
             {
-                sessionCancellationTokenSource?.Cancel();
-            }
+                if (e.StateType == StateType.IsEnded)
+                {
+                    CancelSession();
+                }
 
-            await HandleSessionStateAsync(e.StateType);
+                await HandleSessionStateAsync(e.StateType);
+            }
+            catch (OperationCanceledException)
+            { }
+            catch (Exception exception)
+            {
+                logger.LogError(
+                    exception,
+                    "Fehler beim Verarbeiten der Session-Änderung ({stateType}): {message}",
+                    e.StateType,
+                    exception.Message);
+            }
         }
 
         #endregion Private Methods

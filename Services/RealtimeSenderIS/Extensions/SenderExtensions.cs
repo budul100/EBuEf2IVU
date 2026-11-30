@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using EBuEf2IVU.Shareds.Commons.Enums;
@@ -9,12 +9,6 @@ namespace EBuEf2IVU.Services.RealtimeSenderIS.Extensions
 {
     internal static class SenderExtensions
     {
-        #region Private Fields
-
-        private static readonly DateTime timestampSubtract = GetTimestampSubtract();
-
-        #endregion Private Fields
-
         #region Public Methods
 
         public static int GetClassifier(this TrainLeg leg)
@@ -69,29 +63,18 @@ namespace EBuEf2IVU.Services.RealtimeSenderIS.Extensions
 
         public static long ToUnixTimestamp(this DateTime originalDate)
         {
-            return (long)originalDate.Subtract(timestampSubtract).TotalMilliseconds;
+            // The offset is determined per value, so a change of the daylight saving time during the runtime is respected.
+            var offset = originalDate.Kind == DateTimeKind.Utc
+                ? TimeSpan.Zero
+                : TimeZoneInfo.Local.GetUtcOffset(originalDate);
+
+            var result = new DateTimeOffset(
+                dateTime: DateTime.SpecifyKind(originalDate, DateTimeKind.Unspecified),
+                offset: offset);
+
+            return result.ToUnixTimeMilliseconds();
         }
 
         #endregion Public Methods
-
-        #region Private Methods
-
-        private static DateTime GetTimestampSubtract()
-        {
-            var baseDate = new DateTime(
-                year: 1970,
-                month: 1,
-                day: 1,
-                hour: 0,
-                minute: 0,
-                second: 0,
-                kind: DateTimeKind.Unspecified);
-
-            var result = baseDate.Add(DateTime.Now - DateTime.UtcNow);
-
-            return result;
-        }
-
-        #endregion Private Methods
     }
 }

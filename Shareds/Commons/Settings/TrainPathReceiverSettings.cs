@@ -1,10 +1,11 @@
-﻿namespace EBuEf2IVU.Shareds.Commons.Settings
+namespace EBuEf2IVU.Shareds.Commons.Settings
 {
-    public class TrainPathReceiver
+    public class TrainPathReceiverSettings
         : ConnectorEBuEfBase
     {
         #region Public Fields
 
+        public const string SectionName = "TrainPathReceiver";
         public const string EnvironmentFormat = "MESSAGE_FORMAT_PATH";
 
         public const string EnvironmentMCHost = "MC_HOST_PATH";

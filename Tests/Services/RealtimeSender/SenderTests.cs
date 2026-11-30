@@ -4,9 +4,11 @@ using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
 using EBuEf2IVU.Services.RealtimeSender;
+using EBuEf2IVU.Shareds.Commons.Enums;
 using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Interfaces;
 using EBuEf2IVU.Shareds.Commons.Models;
+using EBuEf2IVU.Shareds.Commons.Settings;
 using EBuEf2IVU.Shareds.TestsBase;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,21 +16,21 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Moq;
 
-namespace EBuEf2IVU.Shareds.RealTimeSenderTests
+namespace EBuEf2IVU.RealtimeSenderTests
 {
-    public class Tests
+    public class SenderTests
         : Base
     {
         #region Private Fields
 
-        private const string SettingsPath = @"..\..\..\Tests.xml";
+        private const string SettingsPath = "../../../Tests.xml";
 
         #endregion Private Fields
 
         #region Public Methods
 
         [Fact]
-        public async Task SendRealtime()
+        public async Task ExecuteAsync_NoServerAvailable_ThrowsCommunicationExceptionOrLogsError()
         {
             var hasException = false;
 
@@ -44,8 +46,8 @@ namespace EBuEf2IVU.Shareds.RealTimeSenderTests
                 .Build();
 
             var senderSettings = host.Services.GetService<IConfiguration>()
-                .GetSection(nameof(Commons.Settings.RealtimeSender))
-                .Get<Commons.Settings.RealtimeSender>();
+                .GetSection(RealtimeSenderSettings.SectionName)
+                .Get<RealtimeSenderSettings>();
 
             var sender = host.Services.GetService<IRealtimeSender>();
 
@@ -63,7 +65,7 @@ namespace EBuEf2IVU.Shareds.RealTimeSenderTests
             {
                 IVUNetzpunkt = "XWF",
                 IVUGleis = "9",
-                IVULegTyp = Commons.Enums.LegType.Abfahrt,
+                IVULegTyp = LegType.Abfahrt,
                 Zugnummer = "123"
             };
 
@@ -74,12 +76,12 @@ namespace EBuEf2IVU.Shareds.RealTimeSenderTests
                 sessionStart: DateTime.Now.TimeOfDay,
                 cancellationToken: cancellationTokenSource.Token));
 
-            // Kurze Verz�gerung, damit ExecuteAsync starten kann
+            // Short delay so that ExecuteAsync can start
             await Task.Delay(100, CancellationToken.None);
 
             sender.Add(trainLeg);
 
-            // Wartezeit f�r Verarbeitung
+            // Wait for the processing
             await Task.Delay(1000, CancellationToken.None);
 
             var hasCommunicationException = false;

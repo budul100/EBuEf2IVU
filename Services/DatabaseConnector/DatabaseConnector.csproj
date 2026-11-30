@@ -3,8 +3,6 @@
 	<PropertyGroup>
 		<OutputType>Library</OutputType>
 		<RootNamespace>EBuEf2IVU.Services.$(MSBuildProjectName.Replace(" ", ""))</RootNamespace>
-		<!-- Temporary: the EF models are not annotated for nullable reference types yet, enable again after annotating them. -->
-		<Nullable>disable</Nullable>
 	</PropertyGroup>
 
 	<ItemGroup>

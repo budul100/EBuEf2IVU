@@ -9,13 +9,13 @@ namespace EBuEf2IVU.Services.DatabaseConnector.Models
         #region Public Properties
 
         [ForeignKey(nameof(AbschnittID))]
-        public Abschnitt Abschnitt { get; set; }
+        public Abschnitt? Abschnitt { get; set; }
 
         [Column("fma_id")]
         public int? AbschnittID { get; set; }
 
         [ForeignKey(nameof(FeldID))]
-        public Feld Feld { get; set; }
+        public Feld? Feld { get; set; }
 
         [Key]
         [Column("gbt_id")]

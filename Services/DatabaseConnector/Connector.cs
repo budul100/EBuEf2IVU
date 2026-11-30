@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using ConverterExtensions;
 using EBuEf2IVU.Services.DatabaseConnector.Contexts;
@@ -28,6 +30,11 @@ namespace EBuEf2IVU.Services.DatabaseConnector
 
         private const int IdSunday = 6;
         private const int SessionIdDefault = 0;
+
+        private static readonly Regex passwordRegex = new(
+            pattern: @"(?<key>\b(?:password|pwd)\s*=)[^;]*",
+            options: RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+            matchTimeout: TimeSpan.FromSeconds(1));
 
         private readonly ILogger logger = logger;
 
@@ -143,7 +150,7 @@ namespace EBuEf2IVU.Services.DatabaseConnector
 
             logger.LogDebug(
                 "Die Datenbank wird wie folgt aufgerufen: {connectionString}",
-                connectionString);
+                passwordRegex.Replace(connectionString ?? string.Empty, "${key}***"));
 
             if (retryTime.HasValue)
             {
@@ -183,19 +190,23 @@ namespace EBuEf2IVU.Services.DatabaseConnector
 
             if (crewingElements?.Any() ?? false)
             {
+                var trainIds = await QueryTrainIdsAsync(
+                    crewingElements: crewingElements,
+                    queryCancellationToken: queryCancellationToken);
+
                 foreach (var crewingElement in crewingElements)
                 {
                     queryCancellationToken.ThrowIfCancellationRequested();
 
-                    var trainId = await QueryTrainIdAsync(
-                        zugnummer: crewingElement.Zugnummer,
-                        queryCancellationToken: queryCancellationToken);
+                    var trainId = GetTrainId(
+                        trainIds: trainIds,
+                        zugnummer: crewingElement.Zugnummer);
 
                     if (trainId.HasValue)
                     {
-                        var predecessorTrainId = await QueryTrainIdAsync(
-                            zugnummer: crewingElement.ZugnummerVorgaenger,
-                            queryCancellationToken: queryCancellationToken);
+                        var predecessorTrainId = GetTrainId(
+                            trainIds: trainIds,
+                            zugnummer: crewingElement.ZugnummerVorgaenger);
 
                         var besatzung = new Besatzung
                         {
@@ -211,6 +222,19 @@ namespace EBuEf2IVU.Services.DatabaseConnector
                         result.Add(besatzung);
                     }
                 }
+            }
+
+            return result;
+        }
+
+        private static int? GetTrainId(IReadOnlyDictionary<int, int> trainIds, string zugnummer)
+        {
+            var result = default(int?);
+
+            if (!zugnummer.IsEmpty()
+                && trainIds.TryGetValue(zugnummer.ToInt(), out var trainId))
+            {
+                result = trainId;
             }
 
             return result;
@@ -278,6 +302,7 @@ namespace EBuEf2IVU.Services.DatabaseConnector
                 await using var context = new SitzungContext(connectionString);
 
                 result = await context.Sitzungen
+                    .AsNoTracking()
                     .Where(s => s.Status == Convert.ToByte(StateType.IsRunning))
                     .AnyAsync(queryCancellationToken);
             }
@@ -297,6 +322,7 @@ namespace EBuEf2IVU.Services.DatabaseConnector
                 await using var context = new SitzungContext(connectionString);
 
                 var sitzung = await context.Sitzungen
+                    .AsNoTracking()
                     .Where(s => s.Id != SessionIdDefault
                         && (s.Status == Convert.ToByte(StateType.InPreparation)
                         || s.Status == Convert.ToByte(StateType.IsRunning)
@@ -349,32 +375,46 @@ namespace EBuEf2IVU.Services.DatabaseConnector
         {
             await using var context = new FahrplanpunktContext(connectionString);
 
-            var fahrplanpunkte = await context.Fahrplanpunkte
-                .ToArrayAsync(queryCancellationToken);
+            var types = locationTypes?.ToArray() ?? [];
 
-            var result = fahrplanpunkte?
-                .Where(b => !locationTypes.AnyItem() || locationTypes.Contains(b.Art))
-                .Select(b => b.Kurzname).ToArray();
+            var query = context.Fahrplanpunkte
+                .AsNoTracking();
+
+            if (types.Length > 0)
+            {
+                query = query
+                    .Where(b => types.Contains(b.Art));
+            }
+
+            var result = await query
+                .Select(b => b.Kurzname)
+                .ToArrayAsync(queryCancellationToken);
 
             return result;
         }
 
-        private async Task<int?> QueryTrainIdAsync(string zugnummer, CancellationToken queryCancellationToken)
+        private async Task<IReadOnlyDictionary<int, int>> QueryTrainIdsAsync(IEnumerable<CrewingElement> crewingElements,
+            CancellationToken queryCancellationToken)
         {
-            var result = default(int?);
+            var trainNumbers = crewingElements
+                .SelectMany(e => new[] { e.Zugnummer, e.ZugnummerVorgaenger })
+                .Where(n => !n.IsEmpty())
+                .Select(n => n.ToInt())
+                .Distinct().ToArray();
 
-            if (!zugnummer.IsEmpty())
-            {
-                await using var context = new ZugDispoContext(connectionString);
+            await using var context = new ZugDispoContext(connectionString);
 
-                var trainNumber = zugnummer.ToInt();
+            var trains = await context.Zuege
+                .AsNoTracking()
+                .Where(z => trainNumbers.Contains(z.Zugnummer))
+                .Select(z => new { z.Zugnummer, z.ID })
+                .ToArrayAsync(queryCancellationToken);
 
-                var train = await context.Zuege
-                    .Where(z => z.Zugnummer == trainNumber)
-                    .FirstOrDefaultAsync(queryCancellationToken);
-
-                result = train?.ID;
-            }
+            var result = trains
+                .GroupBy(z => z.Zugnummer)
+                .ToDictionary(
+                    keySelector: g => g.Key,
+                    elementSelector: g => g.Min(z => z.ID));
 
             return result;
         }
@@ -396,6 +436,7 @@ namespace EBuEf2IVU.Services.DatabaseConnector
                 if (minTime <= maxTime)
                 {
                     halte = await context.Halte
+                        .AsNoTrackingWithIdentityResolution()
                         .Include(h => h.Zug).ThenInclude(z => z.Zuggattung)
                         .Where(h => h.AbfahrtIst.HasValue || h.AbfahrtSoll.HasValue || h.AbfahrtPlan.HasValue)
                         .Where(h => (h.AbfahrtIst ?? h.AbfahrtSoll ?? h.AbfahrtPlan) >= minTime
@@ -405,6 +446,7 @@ namespace EBuEf2IVU.Services.DatabaseConnector
                 else
                 {
                     halte = await context.Halte
+                        .AsNoTrackingWithIdentityResolution()
                         .Include(h => h.Zug).ThenInclude(z => z.Zuggattung)
                         .Where(h => h.AbfahrtIst.HasValue || h.AbfahrtSoll.HasValue || h.AbfahrtPlan.HasValue)
                         .Where(h => (h.AbfahrtIst ?? h.AbfahrtSoll ?? h.AbfahrtPlan) >= minTime
@@ -433,6 +475,7 @@ namespace EBuEf2IVU.Services.DatabaseConnector
                 await using var context = new HaltDispoContext(connectionString);
 
                 var halte = await context.Halte
+                    .AsNoTrackingWithIdentityResolution()
                     .Include(h => h.Zug).ThenInclude(z => z.Zuggattung)
                     .Where(h => h.ZugID == trainId)
                     .ToArrayAsync(queryCancellationToken);
@@ -461,9 +504,10 @@ namespace EBuEf2IVU.Services.DatabaseConnector
                     : IdSunday;
 
                 var allHalte = await context.Halte
+                    .AsNoTrackingWithIdentityResolution()
                     .Include(h => h.Zug).ThenInclude(z => z.Zuggattung)
                     .Where(h => h.Zug.FahrplanId == timetableId)
-                    .Where(h => h.Zug.Bitmask.Length >= weekdayId)
+                    .Where(h => h.Zug.Bitmask.Length > weekdayId)
                     .ToArrayAsync(queryCancellationToken);
 
                 var currentHalte = allHalte
@@ -484,7 +528,7 @@ namespace EBuEf2IVU.Services.DatabaseConnector
             {
                 await using var context = new ZugGattungContext(connectionString);
 
-                result = await context.Zuggattungen.FirstOrDefaultAsync(
+                result = await context.Zuggattungen.AsNoTracking().FirstOrDefaultAsync(
                     predicate: g => g.Kurzname == zuggattung,
                     cancellationToken: queryCancellationToken);
             }
@@ -504,6 +548,7 @@ namespace EBuEf2IVU.Services.DatabaseConnector
                 await using var context = new AufstellungContext(connectionString);
 
                 var aufstellungen = await context.Aufstellungen
+                    .AsNoTrackingWithIdentityResolution()
                     .Include(a => a.Feld)
                     .ThenInclude(f => f.AbschnittZuFeld)
                     .ThenInclude(z => z.Abschnitt).ToArrayAsync(queryCancellationToken);
@@ -566,10 +611,17 @@ namespace EBuEf2IVU.Services.DatabaseConnector
 
                     await using var context = new HaltDispoContext(connectionString);
 
-                    var halt = context.Halte
-                        .Where(h => h.Betriebsstelle == betriebsstelle)
-                        .Include(h => h.Zug)
-                        .FirstOrDefault(h => h.Zug.Zugnummer.ToString() == leg.Zugnummer);
+                    var halt = default(HaltDispo);
+
+                    if (int.TryParse(leg.Zugnummer, NumberStyles.None, CultureInfo.InvariantCulture, out var trainNumber))
+                    {
+                        halt = await context.Halte
+                            .Where(h => h.Betriebsstelle == betriebsstelle)
+                            .Include(h => h.Zug)
+                            .FirstOrDefaultAsync(
+                                predicate: h => h.Zug.Zugnummer == trainNumber,
+                                cancellationToken: queryCancellationToken);
+                    }
 
                     if (halt != null)
                     {

@@ -1,10 +1,11 @@
-﻿namespace EBuEf2IVU.Shareds.Commons.Settings
+namespace EBuEf2IVU.Shareds.Commons.Settings
 {
-    public class TrainPathSender
+    public class TrainPathSenderSettings
         : ConnectorIVUBase
     {
         #region Public Fields
 
+        public const string SectionName = "TrainPathSender";
         public const string SettingsSeparator = ",";
 
         #endregion Public Fields

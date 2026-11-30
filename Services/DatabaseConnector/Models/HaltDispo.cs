@@ -34,7 +34,7 @@ namespace EBuEf2IVU.Services.DatabaseConnector.Models
         public int? GleisSoll { get; set; }
 
         [ForeignKey(nameof(ZugID))]
-        public override ZugDispo Zug { get; set; }
+        public override ZugDispo? Zug { get; set; }
 
         #endregion Public Properties
     }

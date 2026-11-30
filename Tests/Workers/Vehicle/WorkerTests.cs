@@ -14,21 +14,21 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace EBuEf2IVU.Shareds.VehicleWorkerTests
+namespace EBuEf2IVU.VehicleWorkerTests
 {
-    public class Tests
+    public class WorkerTests
         : Base
     {
         #region Private Fields
 
-        private const string SettingsPath = @"..\..\..\Tests.xml";
+        private const string SettingsPath = "../../../Tests.xml";
 
         #endregion Private Fields
 
         #region Public Methods
 
         [Fact]
-        public async Task InitializeSessionAfterRestart()
+        public async Task SessionChanged_RunningAfterPause_InitializesAgain()
         {
             var wasCalled = false;
 
@@ -74,7 +74,7 @@ namespace EBuEf2IVU.Shareds.VehicleWorkerTests
         }
 
         [Fact]
-        public async Task SendMessageForDifferentDate()
+        public async Task MessageReceived_DifferentDate_CompletesWithoutException()
         {
             //For testing the import on a local application server, the settings must be adjusted:
             //
@@ -118,7 +118,7 @@ namespace EBuEf2IVU.Shareds.VehicleWorkerTests
         }
 
         [Fact]
-        public async Task UpdateRealtimeInDatabase()
+        public async Task MessageReceived_ActualTime_AddsRealtimeToDatabase()
         {
             var stateHandlerMock = GetStateHandlerMock();
             var multicastReceiver = new Mock<IMulticastReceiver>();

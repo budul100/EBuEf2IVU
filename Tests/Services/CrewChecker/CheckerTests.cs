@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using EBuEf2IVU.Services.CrewChecker;
 using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Interfaces;
+using EBuEf2IVU.Shareds.Commons.Settings;
 using EBuEf2IVU.Shareds.TestsBase;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,14 +14,14 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Moq;
 
-namespace EBuEf2IVU.Shareds.CrewCheckerTests
+namespace EBuEf2IVU.CrewCheckerTests
 {
-    public class Tests
+    public class CheckerTests
         : Base, IDisposable
     {
         #region Private Fields
 
-        private const string SettingsPath = @"..\..\..\Tests.xml";
+        private const string SettingsPath = "../../../Tests.xml";
 
         private readonly CancellationTokenSource cancellationTokenSource;
         private readonly IConfigurationRoot config;
@@ -29,7 +30,7 @@ namespace EBuEf2IVU.Shareds.CrewCheckerTests
 
         #region Public Constructors
 
-        public Tests()
+        public CheckerTests()
         {
             var path = Path.GetFullPath(SettingsPath);
 
@@ -48,7 +49,7 @@ namespace EBuEf2IVU.Shareds.CrewCheckerTests
         #region Public Methods
 
         [Fact]
-        public async Task CreateCrewingElements()
+        public async Task GetCrewingElementsAsync_NoServerAvailable_ThrowsCommunicationExceptionOrLogsError()
         {
             var hasException = false;
 
@@ -66,8 +67,8 @@ namespace EBuEf2IVU.Shareds.CrewCheckerTests
             var checker = host.Services.GetService<ICrewChecker>();
 
             var settings = config
-                .GetSection(nameof(Commons.Settings.CrewChecker))
-                .Get<Commons.Settings.CrewChecker>();
+                .GetSection(CrewCheckerSettings.SectionName)
+                .Get<CrewCheckerSettings>();
 
             var serviceInterval = new TimeSpan(
                 hours: 0,

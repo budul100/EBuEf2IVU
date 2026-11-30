@@ -16,10 +16,10 @@ namespace EBuEf2IVU.Services.DatabaseConnector.Models
         public TimeSpan? AnkunftPlan { get; set; }
 
         [Column("bemerkungen")]
-        public string Bemerkungen { get; set; }
+        public string? Bemerkungen { get; set; }
 
         [Column("betriebsstelle")]
-        public string Betriebsstelle { get; set; }
+        public string? Betriebsstelle { get; set; }
 
         [Column("gleis_plan")]
         public int? GleisPlan { get; set; }
@@ -34,7 +34,7 @@ namespace EBuEf2IVU.Services.DatabaseConnector.Models
         [Column("sortierzeit")]
         public TimeSpan SortierZeit { get; set; }
 
-        public abstract T Zug { get; set; }
+        public abstract T? Zug { get; set; }
 
         [Column("zug_id")]
         public int ZugID { get; set; }

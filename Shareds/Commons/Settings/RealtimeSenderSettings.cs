@@ -1,12 +1,13 @@
-﻿using System;
+using System;
 
 namespace EBuEf2IVU.Shareds.Commons.Settings
 {
-    public class RealtimeSender
+    public class RealtimeSenderSettings
         : ConnectorIVUBase
     {
         #region Public Fields
 
+        public const string SectionName = "RealtimeSender";
         public const string EnvironmentIVUIFEndpoint = "IVU_IFSERVER_ENDPOINT";
 
         #endregion Public Fields

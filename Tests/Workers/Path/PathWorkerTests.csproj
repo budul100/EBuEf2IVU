@@ -1,7 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 	
 	<PropertyGroup>
-		<RootNamespace>EBuEf2IVU.Shareds.$(MSBuildProjectName.Replace(" ", ""))</RootNamespace>
+		<RootNamespace>EBuEf2IVU.$(MSBuildProjectName.Replace(" ", ""))</RootNamespace>
 		<IsPackable>false</IsPackable>
 		<OutputType>Exe</OutputType>
 		<IsTestProject>true</IsTestProject>
