@@ -1,3 +1,5 @@
+_Publish/
+
 *.deb
 docker-compose.yml.backup
 ebuef2ivucrew-settings.xml

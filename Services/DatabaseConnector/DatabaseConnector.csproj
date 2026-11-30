@@ -1,16 +1,18 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<OutputType>Library</OutputType>
-		<TargetFramework>net8.0</TargetFramework>
 		<RootNamespace>EBuEf2IVU.Services.$(MSBuildProjectName.Replace(" ", ""))</RootNamespace>
+		<!-- Temporary: the EF models are not annotated for nullable reference types yet, enable again after annotating them. -->
+		<Nullable>disable</Nullable>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Epoch.net" Version="4.1.0" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.1" />
-		<PackageReference Include="Polly" Version="8.6.5" />
-		<PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />	</ItemGroup>
+		<PackageReference Include="Epoch.net" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+		<PackageReference Include="Microting.EntityFrameworkCore.MySql" />
+		<PackageReference Include="Polly" />
+	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\Shareds\Commons\Commons.csproj" />

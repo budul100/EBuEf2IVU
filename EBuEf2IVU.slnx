@@ -1,0 +1,57 @@
+<Solution>
+  <Folder Name="/Additionals/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/Additionals/Docker/">
+    <File Path=".dockerignore" />
+    <File Path="docker-compose.yml" />
+    <File Path="docker-compose.prod.yml" />
+  </Folder>
+  <Folder Name="/Additionals/Scripts/">
+    <File Path="Additionals/Scripts/BuildSolution.ps1" />
+    <File Path="Additionals/Scripts/CheckLicenses.bat" />
+    <File Path="Additionals/Scripts/CleanContents.bat" />
+    <File Path="Additionals/Scripts/HideDotFiles.bat" />
+  </Folder>
+  <Folder Name="/Services/">
+    <Project Path="Services/CrewChecker/CrewChecker.csproj" />
+    <Project Path="Services/DatabaseConnector/DatabaseConnector.csproj" />
+    <Project Path="Services/Message2LegConverter/Message2LegConverter.csproj" />
+    <Project Path="Services/Message2TrainRunConverter/Message2TrainRunConverter.csproj" />
+    <Project Path="Services/MQTTReceiver/MQTTReceiver.csproj" />
+    <Project Path="Services/MulticastReceiver/MulticastReceiver.csproj" />
+    <Project Path="Services/RealtimeSender/RealtimeSender.csproj" />
+    <Project Path="Services/RealtimeSenderIS/RealtimeSenderIS.csproj" />
+    <Project Path="Services/StateHandler/StateHandler.csproj" />
+    <Project Path="Services/TrainPathSender/TrainPathSender.csproj" />
+  </Folder>
+  <Folder Name="/Shareds/">
+    <Project Path="Shareds/Commons/Commons.csproj" />
+    <Project Path="Shareds/Host/Host.csproj" />
+  </Folder>
+  <Folder Name="/Tests/Services/">
+    <Project Path="Tests/Services/CrewChecker/CrewCheckerTests.csproj" />
+    <Project Path="Tests/Services/DatabaseConnector/DatabaseConnectorTests.csproj" />
+    <Project Path="Tests/Services/MQTTReceiver/MQTTReceiverTests.csproj" />
+    <Project Path="Tests/Services/RealTimeSender/RealTimeSenderTests.csproj" />
+    <Project Path="Tests/Services/TrainPathSender/TrainPathSenderTests.csproj" />
+  </Folder>
+  <Folder Name="/Tests/Shareds/">
+    <Project Path="Tests/Shareds/CommonsTests/CommonsTests.csproj" />
+    <Project Path="Tests/Shareds/TestsBase/TestsBase.csproj" />
+  </Folder>
+  <Folder Name="/Tests/Workers/">
+    <Project Path="Tests/Workers/Crew/CrewWorkerTests.csproj" />
+    <Project Path="Tests/Workers/Path/PathWorkerTests.csproj" />
+    <Project Path="Tests/Workers/Vehicle/VehicleWorkerTests.csproj" />
+  </Folder>
+  <Folder Name="/Workers/">
+    <Project Path="Workers/Base/Base.csproj" />
+    <Project Path="Workers/Crew/Crew.csproj" />
+    <Project Path="Workers/Path/Path.csproj" />
+    <Project Path="Workers/Vehicle/Vehicle.csproj" />
+  </Folder>
+</Solution>

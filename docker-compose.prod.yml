@@ -1,6 +1,4 @@
-# Produktions-Konfiguration (überschreibt die Basis)
-version: '3.8'
-
+# Production configuration (overrides the base file)
 services:
   ebuef2ivu-crew:
     image: git.tu-berlin.de:5000/ebuef/ebueftools/ebuef2ivu:latest

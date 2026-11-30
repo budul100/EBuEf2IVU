@@ -309,16 +309,16 @@ else {
     Write-Warn "docker-compose.yml nicht gefunden (Optional)"
 }
 
-# 4. .NET 8 SDK installiert?
+# 4. .NET 10 SDK installiert?
 if (Test-CommandExists "dotnet") {
     $dotnetOutput = dotnet --version
     $currentVersion = [System.Version]$dotnetOutput
 
-    if ($currentVersion.Major -ge 8) {
+    if ($currentVersion.Major -ge 10) {
         Write-Success "dotnet SDK ist ausreichend aktuell: $dotnetOutput"
     }
     else {
-        Write-Warn "dotnet SDK zu alt ($dotnetOutput). Benötigt wird mindestens Version 8."
+        Write-Warn "dotnet SDK zu alt ($dotnetOutput). Benötigt wird mindestens Version 10."
     }
 }
 else {
