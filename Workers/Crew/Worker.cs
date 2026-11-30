@@ -77,12 +77,15 @@ public class Worker(IConfiguration config, IStateHandler sessionStateHandler, ID
         {
             await InitializeSessionAsync();
 
-            base.logger.LogDebug(
-                "Die EBuEf-DB wird für den Crew-Check alle {interval} Sekunden " +
-                "nach Zügen im Zeitraum von -{minTime} und +{maxTime} abgefragt.",
-                serviceInterval.TotalSeconds,
-                queryDurationPast.ToString(@"hh\:mm"),
-                queryDurationFuture.ToString(@"hh\:mm"));
+            if (base.logger.IsEnabled(LogLevel.Debug))
+            {
+                base.logger.LogDebug(
+                    "Die EBuEf-DB wird für den Crew-Check alle {interval} Sekunden " +
+                    "nach Zügen im Zeitraum von -{minTime} und +{maxTime} abgefragt.",
+                    serviceInterval.TotalSeconds,
+                    queryDurationPast.ToString(@"hh\:mm"),
+                    queryDurationFuture.ToString(@"hh\:mm"));
+            }
         }
     }
 
@@ -103,11 +106,14 @@ public class Worker(IConfiguration config, IStateHandler sessionStateHandler, ID
             minTime: minTime,
             maxTime: maxTime);
 
-        base.logger.LogDebug(
-            "In der EBuEf-DB wurden {trainsCount} Züge für den Zeitraum zwischen {minTime} und {maxTime} gefunden.",
-            trainRuns.Count(),
-            minTime.ToString(@"hh\:mm"),
-            maxTime.ToString(@"hh\:mm"));
+        if (base.logger.IsEnabled(LogLevel.Debug))
+        {
+            base.logger.LogDebug(
+                "In der EBuEf-DB wurden {trainsCount} Züge für den Zeitraum zwischen {minTime} und {maxTime} gefunden.",
+                trainRuns.Count(),
+                minTime.ToString(@"hh\:mm"),
+                maxTime.ToString(@"hh\:mm"));
+        }
 
         if (trainRuns.Any()
             && !sessionCancellationToken.IsCancellationRequested)
@@ -120,10 +126,13 @@ public class Worker(IConfiguration config, IStateHandler sessionStateHandler, ID
                 date: ivuDatum,
                 cancellationToken: sessionCancellationToken);
 
-            base.logger.LogDebug(
-                "In der IVU.rail wurden {crewingCount} Besatzungseinträge zu den Zügen gefunden: {crewingElements}",
-                crewingElements?.Count() ?? 0,
-                crewingElements?.Merge());
+            if (base.logger.IsEnabled(LogLevel.Debug))
+            {
+                base.logger.LogDebug(
+                    "In der IVU.rail wurden {crewingCount} Besatzungseinträge zu den Zügen gefunden: {crewingElements}",
+                    crewingElements?.Count() ?? 0,
+                    crewingElements?.Merge());
+            }
 
             if (crewingElements.AnyItem()
                 && !sessionCancellationToken.IsCancellationRequested)

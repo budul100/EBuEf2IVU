@@ -148,9 +148,9 @@ public abstract class Worker
             sessionStart = ivuDatum.Add(ebuefSession.SessionStart);
 
             logger.LogDebug(
-                "Die IVU-Sitzung läuft am {sessionDate} um {sessionTime}.",
-                ivuDatum.ToString("yyyy-MM-dd"),
-                sessionStart.ToString("HH:mm"));
+                "Die IVU-Sitzung läuft am {sessionDate:yyyy-MM-dd} um {sessionTime:HH:mm}.",
+                ivuDatum,
+                sessionStart);
         }
     }
 

@@ -164,22 +164,28 @@ public class Sender(ILogger<Sender> logger)
 
                         if (relevantValiditation.code == 0)
                         {
-                            logger.LogDebug(
-                                "Ist-Zeit-Nachricht wurde erfolgreich an IVU.rail gesendet " +
-                                "(Zug: {trainNumber}, Betriebsstelle: {location}, Decoder: {decoder}).",
-                                relevantMessage.tripNumber,
-                                relevantMessage.stopArea,
-                                relevantMessage.vehicles.FirstOrDefault()?.number);
+                            if (logger.IsEnabled(LogLevel.Debug))
+                            {
+                                logger.LogDebug(
+                                    "Ist-Zeit-Nachricht wurde erfolgreich an IVU.rail gesendet " +
+                                    "(Zug: {trainNumber}, Betriebsstelle: {location}, Decoder: {decoder}).",
+                                    relevantMessage.tripNumber,
+                                    relevantMessage.stopArea,
+                                    relevantMessage.vehicles.FirstOrDefault()?.number);
+                            }
                         }
                         else
                         {
-                            logger.LogError(
-                                "Fehlermeldung zur Ist-Zeit-Nachricht von IVU.rail empfangen " +
-                                "(Zug: {trainNumber}, Betriebsstelle: {location}, Decoder: {decoder}): {message}.",
-                                relevantMessage.tripNumber,
-                                relevantMessage.stopArea,
-                                relevantMessage.vehicles.FirstOrDefault()?.number,
-                                relevantValiditation.message);
+                            if (logger.IsEnabled(LogLevel.Error))
+                            {
+                                logger.LogError(
+                                    "Fehlermeldung zur Ist-Zeit-Nachricht von IVU.rail empfangen " +
+                                    "(Zug: {trainNumber}, Betriebsstelle: {location}, Decoder: {decoder}): {message}.",
+                                    relevantMessage.tripNumber,
+                                    relevantMessage.stopArea,
+                                    relevantMessage.vehicles.FirstOrDefault()?.number,
+                                    relevantValiditation.message);
+                            }
                         }
                     }
                 }

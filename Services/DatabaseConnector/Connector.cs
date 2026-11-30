@@ -31,17 +31,17 @@ public class Connector(ILogger<Connector> logger)
     private const int IdSunday = 6;
     private const int SessionIdDefault = 0;
 
-    private static readonly byte isPaused = Convert.ToByte(
-        value: StateType.IsPaused,
-        provider: CultureInfo.InvariantCulture);
+private static readonly byte isPaused = Convert.ToByte(
+    value: StateType.IsPaused,
+    provider: CultureInfo.InvariantCulture);
 
-    private static readonly byte isPreparation = Convert.ToByte(
-        value: StateType.InPreparation,
-        provider: CultureInfo.InvariantCulture);
+private static readonly byte isPreparation = Convert.ToByte(
+    value: StateType.InPreparation,
+    provider: CultureInfo.InvariantCulture);
 
-    private static readonly byte isRunning = Convert.ToByte(
-        value: StateType.IsRunning,
-        provider: CultureInfo.InvariantCulture);
+private static readonly byte isRunning = Convert.ToByte(
+    value: StateType.IsRunning,
+    provider: CultureInfo.InvariantCulture);
 
     private static readonly Regex passwordRegex = new(
         pattern: @"(?<key>\b(?:password|pwd)\s*=)[^;]*",
@@ -160,9 +160,12 @@ public class Connector(ILogger<Connector> logger)
         this.connectionString = connectionString;
         this.cancellationToken = cancellationToken;
 
-        logger.LogDebug(
-            "Die Datenbank wird wie folgt aufgerufen: {connectionString}",
-            passwordRegex.Replace(connectionString ?? string.Empty, "${key}***"));
+        if (logger.IsEnabled(LogLevel.Debug))
+        {
+            logger.LogDebug(
+                "Die Datenbank wird wie folgt aufgerufen: {connectionString}",
+                passwordRegex.Replace(connectionString ?? string.Empty, "${key}***"));
+        }
 
         if (retryTime.HasValue)
         {
@@ -200,8 +203,8 @@ public class Connector(ILogger<Connector> logger)
         var result = default(int?);
 
         if (!zugnummer.IsEmpty()
-            && trainIds.TryGetValue(zugnummer.ToInt(
-                provider: CultureInfo.InvariantCulture),
+            && trainIds.TryGetValue(
+                key: zugnummer.ToInt(provider: CultureInfo.InvariantCulture),
                 value: out var trainId))
         {
             result = trainId;
@@ -235,8 +238,8 @@ public class Connector(ILogger<Connector> logger)
                         trainIds: trainIds,
                         zugnummer: crewingElement.ZugnummerVorgaenger);
 
-                    var personalNumber = crewingElement.PersonalNummer.ToNullableInt(
-                        provider: CultureInfo.InvariantCulture);
+                var personalNumber = crewingElement.PersonalNummer.ToNullableInt(
+                    provider: CultureInfo.InvariantCulture);
 
                     var besatzung = new Besatzung
                     {
@@ -244,7 +247,7 @@ public class Connector(ILogger<Connector> logger)
                         BetriebsstelleVon = crewingElement.BetriebsstelleVon,
                         Dienst = crewingElement.DienstKurzname,
                         PersonalNachname = crewingElement.PersonalNachname,
-                        PersonalNummer = personalNumber,
+                    PersonalNummer = personalNumber,
                         VorgaengerZugId = predecessorTrainId,
                         ZugId = trainId.Value,
                     };
@@ -271,14 +274,14 @@ public class Connector(ILogger<Connector> logger)
             foreach (var aufstellungenGroup in aufstellungenGroups)
             {
                 var relevant = aufstellungenGroup.First();
-                var fahrzeuge = new[] { relevant.Decoder.ToString(CultureInfo.InvariantCulture) };
+            var fahrzeuge = new[] { relevant.Decoder.ToString(CultureInfo.InvariantCulture) };
 
                 var result = new VehicleAllocation
                 {
                     Betriebsstelle = relevant.Feld?.Betriebsstelle,
                     Fahrzeuge = fahrzeuge,
-                    Gleis = relevant.Feld?.Gleis?.ToString(CultureInfo.InvariantCulture),
-                    Zugnummer = relevant.Zugnummer?.ToString(CultureInfo.InvariantCulture),
+                Gleis = relevant.Feld?.Gleis?.ToString(CultureInfo.InvariantCulture),
+                Zugnummer = relevant.Zugnummer?.ToString(CultureInfo.InvariantCulture),
                 };
 
                 logger.LogDebug(
@@ -341,11 +344,11 @@ public class Connector(ILogger<Connector> logger)
             var sitzung = await context.Sitzungen
                 .AsNoTracking()
                 .Where(s => s.Id != SessionIdDefault
-                    && (s.Status == isPreparation
-                    || s.Status == isRunning
-                    || s.Status == isPaused))
-                .OrderByDescending(s => s.Status == isRunning)
-                .ThenByDescending(s => s.Status == isPaused)
+                && (s.Status == isPreparation
+                || s.Status == isRunning
+                || s.Status == isPaused))
+            .OrderByDescending(s => s.Status == isRunning)
+            .ThenByDescending(s => s.Status == isPaused)
                 .FirstOrDefaultAsync(queryCancellationToken);
 
             if (sitzung != default)
@@ -416,7 +419,7 @@ public class Connector(ILogger<Connector> logger)
         var trainNumbers = crewingElements
             .SelectMany(e => new[] { e.Zugnummer, e.ZugnummerVorgaenger })
             .Where(n => !n.IsEmpty())
-            .Select(n => n.ToInt(provider: CultureInfo.InvariantCulture))
+        .Select(n => n.ToInt(provider: CultureInfo.InvariantCulture))
             .Distinct().ToArray();
 
         await using var context = new ZugDispoContext(connectionString);
@@ -595,9 +598,12 @@ public class Connector(ILogger<Connector> logger)
 
                 context.Besatzungen.RemoveRange(context.Besatzungen);
 
-                logger.LogDebug(
-                    "Es werden {crewsNumber} Crewing-Einträge in der EBuEf-DB gespeichert.",
-                    besatzungen.Count());
+                if (logger.IsEnabled(LogLevel.Debug))
+                {
+                    logger.LogDebug(
+                        "Es werden {crewsNumber} Crewing-Einträge in der EBuEf-DB gespeichert.",
+                        besatzungen.Count());
+                }
 
                 context.Besatzungen.AddRange(besatzungen);
 
@@ -642,9 +648,12 @@ public class Connector(ILogger<Connector> logger)
 
                 if (halt != null)
                 {
-                    logger.LogDebug(
-                        "Schreibe {positionType}-Position in Session-Fahrplan.",
-                        istVon.GetName());
+                    if (logger.IsEnabled(LogLevel.Debug))
+                    {
+                        logger.LogDebug(
+                            "Schreibe {positionType}-Position in Session-Fahrplan.",
+                            istVon.GetName());
+                    }
 
                     halt.GleisIst = leg.GetEBuEfGleis(istVon);
 
@@ -664,9 +673,12 @@ public class Connector(ILogger<Connector> logger)
                 }
                 else
                 {
-                    logger.LogDebug(
-                        "In Session-Fahrplan wurde {positionType}-Position nicht gefunden.",
-                        istVon.GetName());
+                    if (logger.IsEnabled(LogLevel.Debug))
+                    {
+                        logger.LogDebug(
+                            "In Session-Fahrplan wurde {positionType}-Position nicht gefunden.",
+                            istVon.GetName());
+                    }
                 }
             }
         }

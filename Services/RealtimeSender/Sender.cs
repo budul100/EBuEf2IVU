@@ -201,22 +201,28 @@ public class Sender(ILogger<Sender> logger)
                     {
                         var messages = result.Select(r => r.message).Merge();
 
-                        logger.LogError(
-                            "Fehlermeldung zur Ist-Zeit-Nachricht von IVU.rail empfangen " +
-                            "(Zug: {trainNumber}, Betriebsstelle: {location}, Decoder: {decoder}): {message}.",
-                            currentMessage.tripNumber,
-                            currentMessage.stopArea,
-                            currentMessage.vehicles.FirstOrDefault()?.number,
-                            messages);
+                        if (logger.IsEnabled(LogLevel.Error))
+                        {
+                            logger.LogError(
+                                "Fehlermeldung zur Ist-Zeit-Nachricht von IVU.rail empfangen " +
+                                "(Zug: {trainNumber}, Betriebsstelle: {location}, Decoder: {decoder}): {message}.",
+                                currentMessage.tripNumber,
+                                currentMessage.stopArea,
+                                currentMessage.vehicles.FirstOrDefault()?.number,
+                                messages);
+                        }
                     }
                     else
                     {
-                        logger.LogDebug(
-                            "Ist-Zeit-Nachricht wurde erfolgreich an IVU.rail gesendet " +
-                            "(Zug: {trainNumber}, Betriebsstelle: {location}, Decoder: {decoder}).",
-                            currentMessage.tripNumber,
-                            currentMessage.stopArea,
-                            currentMessage.vehicles.FirstOrDefault()?.number);
+                        if (logger.IsEnabled(LogLevel.Debug))
+                        {
+                            logger.LogDebug(
+                                "Ist-Zeit-Nachricht wurde erfolgreich an IVU.rail gesendet " +
+                                "(Zug: {trainNumber}, Betriebsstelle: {location}, Decoder: {decoder}).",
+                                currentMessage.tripNumber,
+                                currentMessage.stopArea,
+                                currentMessage.vehicles.FirstOrDefault()?.number);
+                        }
                     }
                 }
 

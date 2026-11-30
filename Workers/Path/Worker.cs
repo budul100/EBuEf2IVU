@@ -145,9 +145,12 @@ public class Worker
 
         if (result.AnyItem())
         {
-            logger.LogDebug(
-                "Es werden nur die folgenden Netzpunkte als Trassenpunkte importiert: {locations}",
-                result.Merge());
+            if (logger.IsEnabled(LogLevel.Debug))
+            {
+                logger.LogDebug(
+                    "Es werden nur die folgenden Netzpunkte als Trassenpunkte importiert: {locations}",
+                    result.Merge());
+            }
         }
 
         return result;
