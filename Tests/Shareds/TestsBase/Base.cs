@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Net.Sockets;
 using System.Threading.Tasks;
@@ -65,9 +65,16 @@ public abstract class Base
         return result;
     }
 
+    // The Setup expressions below are never executed, they only describe calls for Moq (false positive of CA1873).
+#pragma warning disable CA1873
     protected static Mock<ILogger<T>> GetLoggerMock<T>(Action errorCallback = default)
     {
         var result = new Mock<ILogger<T>>();
+
+        // The production code checks IsEnabled before logging, a loose mock would return false and swallow all logs.
+        result
+            .Setup(x => x.IsEnabled(It.IsAny<LogLevel>()))
+            .Returns(true);
 
         result
             .Setup(x => x.Log(
@@ -89,6 +96,7 @@ public abstract class Base
 
         return result;
     }
+#pragma warning restore CA1873
 
     protected static Mock<IStateHandler> GetStateHandlerMock(StateType sessionStatusType = StateType.IsEnded)
     {

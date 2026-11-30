@@ -399,8 +399,8 @@ namespace CrewChecker
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.ivu.de/CrewOnTripWebService")]
-    public partial class error
+    [System.Xml.Serialization.XmlTypeAttribute(TypeName = "error", Namespace = "http://www.ivu.de/CrewOnTripWebService")]
+    public partial class exportError
     {
         #region Private Fields
 
@@ -1185,7 +1185,7 @@ namespace CrewChecker
     {
         #region Private Fields
 
-        private error errorField;
+        private exportError errorField;
 
         private tripAssignment[] tripAssignmentField;
 
@@ -1195,7 +1195,7 @@ namespace CrewChecker
 
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=1)]
-        public error error
+        public exportError error
         {
             get
             {
