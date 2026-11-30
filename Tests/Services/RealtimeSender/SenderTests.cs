@@ -1,117 +1,189 @@
 using System;
-using System.IO;
 using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
 using EBuEf2IVU.Services.RealtimeSender;
 using EBuEf2IVU.Shareds.Commons.Enums;
-using EBuEf2IVU.Shareds.Commons.Extensions;
-using EBuEf2IVU.Shareds.Commons.Interfaces;
 using EBuEf2IVU.Shareds.Commons.Models;
-using EBuEf2IVU.Shareds.Commons.Settings;
 using EBuEf2IVU.Shareds.TestsBase;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Moq;
+using RealtimeSender;
 
 namespace EBuEf2IVU.RealtimeSenderTests;
 
 public class SenderTests
     : Base
 {
-    #region Private Fields
-
-    private const string SettingsPath = "../../../Tests.xml";
-
-    #endregion Private Fields
-
     #region Public Methods
 
     [Fact]
-    public async Task ExecuteAsync_NoServerAvailable_ThrowsCommunicationExceptionOrLogsError()
+    public async Task ExecuteAsync_ChannelThrowsCommunicationException_ThrowsCommunicationException()
     {
-        var hasException = false;
+        var loggerMock = GetLoggerMock<Sender>();
 
-        var loggerMock = GetLoggerMock<Sender>(() => hasException = true);
+        var channelMock = new Mock<RealTimeInformationImportFacadeChannel>();
 
-        var settingsPath = Path.GetFullPath(SettingsPath);
+        channelMock
+            .Setup(c => c.importRealTimeInfoAsync(It.IsAny<importRealTimeInfo>()))
+            .ThrowsAsync(new CommunicationException("No server available."));
 
-        var host = Host
-            .CreateDefaultBuilder()
-            .GetHostBuilder()
-            .ConfigureAppConfiguration((_, config) => config.ConfigureAppConfiguration(settingsPath))
-            .ConfigureServices(services => ConfigureServices(services, loggerMock))
-            .Build();
-
-        var senderSettings = host.Services.GetService<IConfiguration>()
-            .GetSection(RealtimeSenderSettings.SectionName)
-            .Get<RealtimeSenderSettings>();
-
-        var sender = host.Services.GetService<IRealtimeSender>();
-
-        sender.Initialize(
-            host: senderSettings.Host,
-            port: senderSettings.Port ?? 0,
-            isHttps: senderSettings.IsHttps ?? true,
-            username: senderSettings.Username,
-            password: senderSettings.Password,
-            path: senderSettings.Path,
-            division: senderSettings.Division,
-            retryTime: senderSettings.RetryTime);
-
-        var trainLeg = new TrainLeg
-        {
-            IVUNetzpunkt = "XWF",
-            IVUGleis = "9",
-            IVULegTyp = LegType.Abfahrt,
-            Zugnummer = "123"
-        };
+        var sender = CreateSender(loggerMock, channelMock);
 
         using var cancellationTokenSource = new CancellationTokenSource();
 
-        var task = Task.Run(() => sender.ExecuteAsync(
-            ivuDatum: DateTime.Today,
-            sessionStart: DateTime.Now.TimeOfDay,
-            cancellationToken: cancellationTokenSource.Token), TestContext.Current.CancellationToken);
+        var task = sender.ExecuteAsync(
+            ivuDatum: new DateTime(2024, 01, 11),
+            sessionStart: TimeSpan.FromHours(10),
+            cancellationToken: cancellationTokenSource.Token);
 
-        // Short delay so that ExecuteAsync can start
-        await Task.Delay(100, CancellationToken.None);
+        sender.Add(GetTrainLeg());
 
-        sender.Add(trainLeg);
+        await Assert.ThrowsAsync<CommunicationException>(() => task.WaitAsync(
+            TimeSpan.FromSeconds(5),
+            TestContext.Current.CancellationToken));
 
-        // Wait for the processing
-        await Task.Delay(1000, CancellationToken.None);
+        await cancellationTokenSource.CancelAsync();
+    }
 
-        var hasCommunicationException = false;
+    [Fact]
+    public async Task ExecuteAsync_ErrorResponse_LogsError()
+    {
+        var errorLogged = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var sent = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        try
-        {
-            await task.WaitAsync(
-                TimeSpan.FromSeconds(5),
-                CancellationToken.None);
-        }
-        catch (CommunicationException)
-        {
-            hasCommunicationException = true;
-        }
-        finally
-        {
-            cancellationTokenSource.Cancel();
-        }
+        var loggerMock = GetLoggerMock<Sender>(() => errorLogged.TrySetResult());
 
-        Assert.True(hasCommunicationException || hasException);
+        var channelMock = new Mock<RealTimeInformationImportFacadeChannel>();
+
+        channelMock
+            .Setup(c => c.importRealTimeInfoAsync(It.IsAny<importRealTimeInfo>()))
+            .Callback<importRealTimeInfo>(_ => sent.TrySetResult())
+            .ReturnsAsync(new importRealTimeInfoResponse(
+            [
+                new ValidationErrorTO { code = 5, message = "Unknown stop area" },
+            ]));
+
+        var sender = CreateSender(loggerMock, channelMock);
+
+        using var cancellationTokenSource = new CancellationTokenSource();
+
+        var task = sender.ExecuteAsync(
+            ivuDatum: new DateTime(2024, 01, 11),
+            sessionStart: TimeSpan.FromHours(10),
+            cancellationToken: cancellationTokenSource.Token);
+
+        sender.Add(GetTrainLeg());
+
+        await sent.Task.WaitAsync(
+            TimeSpan.FromSeconds(5),
+            TestContext.Current.CancellationToken);
+
+        await errorLogged.Task.WaitAsync(
+            TimeSpan.FromSeconds(5),
+            TestContext.Current.CancellationToken);
+
+        await cancellationTokenSource.CancelAsync();
+
+        await task.WaitAsync(
+            TimeSpan.FromSeconds(5),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(errorLogged.Task.IsCompletedSuccessfully);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_TrainLeg_SendsRealtimeInfoToChannel()
+    {
+        var sentRequest = default(importRealTimeInfo);
+        var errorLogged = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var sent = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        var loggerMock = GetLoggerMock<Sender>(() => errorLogged.TrySetResult());
+
+        var channelMock = new Mock<RealTimeInformationImportFacadeChannel>();
+
+        channelMock
+            .Setup(c => c.importRealTimeInfoAsync(It.IsAny<importRealTimeInfo>()))
+            .Callback<importRealTimeInfo>(r =>
+            {
+                sentRequest = r;
+                sent.TrySetResult();
+            })
+            .ReturnsAsync(new importRealTimeInfoResponse([]));
+
+        var sender = CreateSender(loggerMock, channelMock);
+
+        using var cancellationTokenSource = new CancellationTokenSource();
+
+        var task = sender.ExecuteAsync(
+            ivuDatum: new DateTime(2024, 01, 11),
+            sessionStart: TimeSpan.FromHours(10),
+            cancellationToken: cancellationTokenSource.Token);
+
+        sender.Add(GetTrainLeg());
+
+        await Task.WhenAny(sent.Task, errorLogged.Task).WaitAsync(
+            TimeSpan.FromSeconds(5),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(sent.Task.IsCompletedSuccessfully, "The message was not sent, the conversion probably failed.");
+
+        await cancellationTokenSource.CancelAsync();
+
+        await task.WaitAsync(
+            TimeSpan.FromSeconds(5),
+            TestContext.Current.CancellationToken);
+
+        var message = Assert.Single(sentRequest.importRealTimeInfo1);
+
+        Assert.Equal("123", message.tripNumber);
+        Assert.Equal("XWF", message.stopArea);
+        Assert.Equal("9", message.track);
+        Assert.Equal("DIV", message.division);
+        Assert.Equal("1234", Assert.Single(message.vehicles).number);
+        Assert.False(errorLogged.Task.IsCompleted);
+
+        channelMock.Verify(c => c.Dispose(), Times.Once);
     }
 
     #endregion Public Methods
 
     #region Private Methods
 
-    private static void ConfigureServices(IServiceCollection services, Mock<ILogger<Sender>> loggerMock)
+    private static Sender CreateSender(Mock<ILogger<Sender>> loggerMock,
+        Mock<RealTimeInformationImportFacadeChannel> channelMock)
     {
-        services.AddSingleton(loggerMock.Object);
-        services.AddSingleton<IRealtimeSender, Sender>();
+        var result = new Sender(loggerMock.Object);
+
+        result.Initialize(
+            host: "localhost",
+            port: 80,
+            isHttps: false,
+            username: "user",
+            password: "password",
+            path: "intf.realtime.standardimport.impl/RealtimeImportWebFacadeBean",
+            division: "DIV",
+            retryTime: default);
+
+        result.SetChannelProvider(() => channelMock.Object);
+
+        return result;
+    }
+
+    private static TrainLeg GetTrainLeg()
+    {
+        var result = new TrainLeg
+        {
+            Fahrzeuge = ["1234"],
+            IVUGleis = "9",
+            IVULegTyp = LegType.Abfahrt,
+            IVUNetzpunkt = "XWF",
+            IVUZeit = TimeSpan.FromHours(10),
+            Zugnummer = "123",
+        };
+
+        return result;
     }
 
     #endregion Private Methods

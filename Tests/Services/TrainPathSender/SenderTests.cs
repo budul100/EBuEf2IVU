@@ -4,18 +4,18 @@ using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
 using EBuEf2IVU.Services.TrainPathSender;
-using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Models;
 using EBuEf2IVU.Shareds.Commons.Settings;
 using EBuEf2IVU.Shareds.TestsBase;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using Newtonsoft.Json;
+using TrainPathImportService110;
 
 namespace EBuEf2IVU.TrainPathSenderTests;
 
-// Database must be activated for tests!
 public class SenderTests
     : Base, IDisposable
 {
@@ -97,58 +97,108 @@ public class SenderTests
     }
 
     [Fact]
-    public async Task ExecuteAsync_InitialImport_ThrowsCommunicationExceptionOrLogsError()
+    public async Task ExecuteAsync_ChannelThrowsCommunicationException_ThrowsCommunicationException()
     {
-        var connectorSettings = config
-            .GetSection(EBuEfDBConnectorSettings.SectionName)
-            .Get<EBuEfDBConnectorSettings>();
+        var channelMock = new Mock<TrainPathImportWebFacadeChannel>();
 
-        var databaseConnector = new Services.DatabaseConnector.Connector(loggerFactory.CreateLogger<Services.DatabaseConnector.Connector>());
-        var connectionString = connectorSettings.GetDBConnectionString();
+        channelMock
+            .Setup(c => c.importTrainPathsAsync(It.IsAny<importTrainPathsRequest>()))
+            .ThrowsAsync(new CommunicationException("No server available."));
 
-        databaseConnector.Initialize(
-            connectionString: connectionString,
-            retryTime: connectorSettings.RetryTime,
-            cancellationToken: new CancellationToken());
-
-        var query = await databaseConnector.GetEBuEfSessionAsync();
-
-        Assert.SkipWhen(query is null, "No session in the state InPreparation, IsRunning or IsPaused found in the test database.");
-        Assert.NotNull(query);
-
-        var trainRuns = await databaseConnector.GetTrainRunsPlanAsync(
-            timetableId: query.FahrplanId,
-            weekday: query.Wochentag,
-            preferPrognosis: false);
+        sender.SetChannelProvider(() => channelMock.Object);
+        sender.Add([GetTrainRun()]);
 
         using var cancellationTokenSource = new CancellationTokenSource();
 
-        sender.Add(trainRuns);
+        var task = sender.ExecuteAsync(
+            ivuDatum: new DateTime(2024, 01, 11),
+            sessionKey: "SESSION",
+            cancellationToken: cancellationTokenSource.Token);
 
-        var task = Task.Run(() => sender.ExecuteAsync(
-            ivuDatum: query.IVUDatum,
-            sessionKey: query.SessionKey,
-            cancellationToken: cancellationTokenSource.Token), TestContext.Current.CancellationToken);
+        await Assert.ThrowsAsync<CommunicationException>(() => task.WaitAsync(
+            TimeSpan.FromSeconds(5),
+            TestContext.Current.CancellationToken));
 
-        var hasCommunicationException = false;
+        await cancellationTokenSource.CancelAsync();
+    }
 
-        try
-        {
-            await task.WaitAsync(
-                TimeSpan.FromSeconds(5),
-                CancellationToken.None);
-        }
-        catch (CommunicationException)
-        {
-            hasCommunicationException = true;
-        }
-        finally
-        {
-            cancellationTokenSource.Cancel();
-        }
+    [Fact]
+    public async Task ExecuteAsync_TrainRuns_SendsRequestWithTrainPaths()
+    {
+        var sentRequest = default(importTrainPathsRequest);
+        var sent = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        Assert.True(hasCommunicationException);
+        var channelMock = new Mock<TrainPathImportWebFacadeChannel>();
+
+        channelMock
+            .Setup(c => c.importTrainPathsAsync(It.IsAny<importTrainPathsRequest>()))
+            .Callback<importTrainPathsRequest>(r =>
+            {
+                sentRequest = r;
+                sent.TrySetResult();
+            })
+            .ReturnsAsync(new importTrainPathsResponse(new TrainPathImportResponse { protocolTransactionId = 42 }));
+
+        sender.SetChannelProvider(() => channelMock.Object);
+
+        sender.Add([GetTrainRun()]);
+
+        using var cancellationTokenSource = new CancellationTokenSource();
+
+        var task = sender.ExecuteAsync(
+            ivuDatum: new DateTime(2024, 01, 11),
+            sessionKey: "SESSION",
+            cancellationToken: cancellationTokenSource.Token);
+
+        await sent.Task.WaitAsync(
+            TimeSpan.FromSeconds(5),
+            TestContext.Current.CancellationToken);
+
+        await cancellationTokenSource.CancelAsync();
+
+        await task.WaitAsync(
+            TimeSpan.FromSeconds(5),
+            TestContext.Current.CancellationToken);
+
+        var request = sentRequest.trainPathImportRequest;
+        var trainPath = Assert.Single(request.trainPaths);
+
+        Assert.Equal("12345", trainPath.infrastructureManagerTrainPathId);
+        Assert.Equal("1_SESSION", trainPath.trainPathKey.trainPathId);
+        Assert.Equal(2, request.stopPoints.Length);
+
+        channelMock.Verify(c => c.Dispose(), Moq.Times.Once);
     }
 
     #endregion Public Methods
+
+    #region Private Methods
+
+    private static TrainRun GetTrainRun()
+    {
+        var result = new TrainRun
+        {
+            Positions =
+            [
+                new TrainPosition
+                {
+                    Abfahrt = new DateTime(2024, 01, 11, 10, 0, 0),
+                    Betriebsstelle = "AAA",
+                    Gleis = "1",
+                },
+                new TrainPosition
+                {
+                    Ankunft = new DateTime(2024, 01, 11, 10, 30, 0),
+                    Betriebsstelle = "BBB",
+                    Gleis = "2",
+                },
+            ],
+            ZugId = 1,
+            Zugnummer = 12345,
+        };
+
+        return result;
+    }
+
+    #endregion Private Methods
 }

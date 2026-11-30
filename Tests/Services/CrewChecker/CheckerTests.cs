@@ -1,138 +1,137 @@
 using System;
-using System.IO;
+using System.Collections.Generic;
 using System.ServiceModel;
-using System.Threading;
 using System.Threading.Tasks;
+using CrewChecker;
 using EBuEf2IVU.Services.CrewChecker;
-using EBuEf2IVU.Shareds.Commons.Extensions;
-using EBuEf2IVU.Shareds.Commons.Interfaces;
-using EBuEf2IVU.Shareds.Commons.Settings;
 using EBuEf2IVU.Shareds.TestsBase;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
 namespace EBuEf2IVU.CrewCheckerTests;
 
 public class CheckerTests
-    : Base, IDisposable
+    : Base
 {
-    #region Private Fields
-
-    private const string SettingsPath = "../../../Tests.xml";
-
-    private readonly CancellationTokenSource cancellationTokenSource;
-    private readonly IConfigurationRoot config;
-
-    #endregion Private Fields
-
-    #region Public Constructors
-
-    public CheckerTests()
-    {
-        var path = Path.GetFullPath(SettingsPath);
-
-        var configBuilder = new ConfigurationBuilder();
-        configBuilder.AddXmlFile(
-            path: path,
-            optional: false,
-            reloadOnChange: false);
-
-        config = configBuilder.Build();
-        cancellationTokenSource = new CancellationTokenSource();
-    }
-
-    #endregion Public Constructors
-
     #region Public Methods
 
-    public void Dispose()
+    [Fact]
+    public async Task GetCrewingElementsAsync_ChannelThrowsCommunicationException_ThrowsCommunicationException()
     {
-        cancellationTokenSource?.Dispose();
-        GC.SuppressFinalize(this);
+        var channelMock = new Mock<CrewOnTripPortTypeChannel>();
+
+        channelMock
+            .Setup(c => c.exportCrewAssignmentsForTripsAsync(It.IsAny<exportCrewAssignmentsForTrips>()))
+            .ThrowsAsync(new CommunicationException("No server available."));
+
+        var checker = CreateChecker(channelMock);
+
+        await Assert.ThrowsAsync<CommunicationException>(() => checker.GetCrewingElementsAsync(
+            tripNumbers: ["15521", "ABC", "", default, "15521"],
+            date: new DateTime(2024, 01, 11),
+            cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact]
-    public async Task GetCrewingElementsAsync_NoServerAvailable_ThrowsCommunicationExceptionOrLogsError()
+    public async Task GetCrewingElementsAsync_ErrorResponse_ThrowsApplicationException()
     {
-        var hasException = false;
+        var checker = CreateChecker(new exportCrewAssignmentsResponse
+        {
+            error = new exportError { code = "1", description = "Unknown trip" },
+        }, out _, out _);
 
-        var loggerMock = GetLoggerMock<Checker>(() => hasException = true);
+        var exception = await Assert.ThrowsAsync<ApplicationException>(() => checker.GetCrewingElementsAsync(
+            tripNumbers: ["15521"],
+            date: new DateTime(2024, 01, 11),
+            cancellationToken: TestContext.Current.CancellationToken));
 
-        var settingsPath = Path.GetFullPath(SettingsPath);
+        Assert.Contains("Unknown trip", exception.Message, StringComparison.Ordinal);
+    }
 
-        var host = Host
-            .CreateDefaultBuilder()
-            .GetHostBuilder()
-            .ConfigureAppConfiguration((_, config) => config.ConfigureAppConfiguration(settingsPath))
-            .ConfigureServices(services => ConfigureServices(services, loggerMock))
-            .Build();
+    [Fact]
+    public async Task GetCrewingElementsAsync_NoValidTripNumbers_DoesNotCallChannel()
+    {
+        var checker = CreateChecker(new exportCrewAssignmentsResponse { tripAssignment = [] },
+            out _, out var channelMock);
 
-        var checker = host.Services.GetService<ICrewChecker>();
+        var result = await checker.GetCrewingElementsAsync(
+            tripNumbers: ["", " ", default],
+            date: new DateTime(2024, 01, 11),
+            cancellationToken: TestContext.Current.CancellationToken);
 
-        var settings = config
-            .GetSection(CrewCheckerSettings.SectionName)
-            .Get<CrewCheckerSettings>();
+        Assert.Null(result);
 
-        var serviceInterval = new TimeSpan(
-            hours: 0,
-            minutes: 0,
-            seconds: settings.AbfrageIntervalSek);
+        channelMock.Verify(
+            c => c.exportCrewAssignmentsForTripsAsync(It.IsAny<exportCrewAssignmentsForTrips>()),
+            Times.Never);
+    }
 
-        var queryDurationPast = new TimeSpan(
-            hours: 0,
-            minutes: settings.AbfrageVergangenheitMin * -1,
-            seconds: 0);
+    [Fact]
+    public async Task GetCrewingElementsAsync_TripNumbers_SendsRequestWithValidTripNumbers()
+    {
+        var checker = CreateChecker(new exportCrewAssignmentsResponse { tripAssignment = [] },
+            out var sentRequests, out var channelMock);
 
-        var queryDurationFuture = new TimeSpan(
-            hours: 0,
-            minutes: settings.AbfrageZukunftMin,
-            seconds: 0);
-
-        var appServerHost = settings.GetIVUAppServerHost();
-        var appServerPort = settings.GetIVUAppServerPort();
-        var isHttps = settings.IsIVUAppServerHttps();
-
-        checker.Initialize(
-            host: appServerHost,
-            port: appServerPort,
-            isHttps: isHttps,
-            username: settings.Username,
-            password: settings.Password,
-            path: settings.Path,
-            division: settings.Division,
-            planningLevel: settings.PlanningLevel,
-            retryTime: settings.RetryTime);
-
-        var task = checker.GetCrewingElementsAsync(
+        var result = await checker.GetCrewingElementsAsync(
             tripNumbers: ["15521", "ABC", "", default, "15521"],
             date: new DateTime(2024, 01, 11),
-            cancellationToken: cancellationTokenSource.Token);
+            cancellationToken: TestContext.Current.CancellationToken);
 
-        var hasCommunicationException = false;
+        var request = Assert.Single(sentRequests).exportCrewAssignmentsForTripsRequest;
 
-        try
-        {
-            await task;
-        }
-        catch (CommunicationException)
-        {
-            hasCommunicationException = true;
-        }
+        Assert.Equal("DIV", request.division);
+        Assert.Equal("PL", request.planningLevel);
+        Assert.Equal(new DateTime(2024, 01, 11), request.from);
+        Assert.Equal(new DateTime(2024, 01, 11), request.to);
+        Assert.Equal(new[] { "15521", "ABC", "15521" }, request.tripNumbers);
+        Assert.False(request.withPassengers);
+        Assert.NotNull(result);
+        Assert.Empty(result);
 
-        Assert.True(hasCommunicationException || hasException);
+        channelMock.Verify(c => c.Dispose(), Times.Once);
     }
 
     #endregion Public Methods
 
     #region Private Methods
 
-    private static void ConfigureServices(IServiceCollection services, Mock<ILogger<Checker>> loggerMock)
+    private static Checker CreateChecker(exportCrewAssignmentsResponse response,
+        out List<exportCrewAssignmentsForTrips> sentRequests, out Mock<CrewOnTripPortTypeChannel> channelMock)
     {
-        services.AddSingleton(loggerMock.Object);
-        services.AddSingleton<ICrewChecker, Checker>();
+        var requests = new List<exportCrewAssignmentsForTrips>();
+        sentRequests = requests;
+
+        channelMock = new Mock<CrewOnTripPortTypeChannel>();
+
+        channelMock
+            .Setup(c => c.exportCrewAssignmentsForTripsAsync(It.IsAny<exportCrewAssignmentsForTrips>()))
+            .Callback<exportCrewAssignmentsForTrips>(requests.Add)
+            .ReturnsAsync(new exportCrewAssignmentsForTripsResponse(response));
+
+        var result = CreateChecker(channelMock);
+
+        return result;
+    }
+
+    private static Checker CreateChecker(Mock<CrewOnTripPortTypeChannel> channelMock)
+    {
+        var result = new Checker(NullLogger<Checker>.Instance);
+
+        result.Initialize(
+            host: "localhost",
+            port: 80,
+            isHttps: false,
+            username: "user",
+            password: "password",
+            path: "intf.crewontrip.impl/CrewOnTripWebFacadeBean",
+            division: "DIV",
+            planningLevel: "PL",
+            retryTime: default);
+
+        var channel = channelMock.Object;
+        result.SetChannelProvider(() => channel);
+
+        return result;
     }
 
     #endregion Private Methods
