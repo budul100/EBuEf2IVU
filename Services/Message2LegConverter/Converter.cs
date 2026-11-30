@@ -103,7 +103,7 @@ public class Converter(IConfiguration config, ILogger<Converter> logger)
             ? message.SimulationsZeit.Value.Add(ivuShift).TimeOfDay
             : message.SimulationsZeit.Value.TimeOfDay;
 
-        var fahrzeuge = new[] { message.Decoder.ToString(CultureInfo.InvariantCulture) };
+        var fahrzeuge = new[] { message.Decoder?.ToString(CultureInfo.InvariantCulture) };
 
         var result = new TrainLeg
         {
