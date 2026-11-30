@@ -1134,7 +1134,7 @@ namespace RealtimeSender
 
         #region Public Methods
 
-        public virtual System.Threading.Tasks.Task CloseAsync()
+        public new virtual System.Threading.Tasks.Task CloseAsync()
         {
             return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginClose(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndClose));
         }

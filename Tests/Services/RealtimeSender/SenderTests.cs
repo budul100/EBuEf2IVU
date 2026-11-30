@@ -74,7 +74,7 @@ namespace EBuEf2IVU.RealtimeSenderTests
             var task = Task.Run(() => sender.ExecuteAsync(
                 ivuDatum: DateTime.Today,
                 sessionStart: DateTime.Now.TimeOfDay,
-                cancellationToken: cancellationTokenSource.Token));
+                cancellationToken: cancellationTokenSource.Token), TestContext.Current.CancellationToken);
 
             // Short delay so that ExecuteAsync can start
             await Task.Delay(100, CancellationToken.None);

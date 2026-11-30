@@ -91,7 +91,7 @@ namespace EBuEf2IVU.CrewWorkerTests
                 await host.StartAsync(cancellationTokenSource.Token);
 
                 // Wait for the asynchronous initialization
-                await Task.Delay(1000);
+                await Task.Delay(1000, TestContext.Current.CancellationToken);
 
                 Assert.True(wasCalled);
             }

@@ -128,7 +128,7 @@ namespace EBuEf2IVU.TrainPathSenderTests
             var task = Task.Run(() => sender.ExecuteAsync(
                 ivuDatum: query.IVUDatum,
                 sessionKey: query.SessionKey,
-                cancellationToken: cancellationTokenSource.Token));
+                cancellationToken: cancellationTokenSource.Token), TestContext.Current.CancellationToken);
 
             var hasCommunicationException = false;
 

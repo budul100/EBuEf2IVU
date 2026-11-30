@@ -47,7 +47,7 @@ namespace EBuEf2IVU.MQTTReceiverTests
             var senderOptions = new MqttClientOptionsBuilder()
                 .WithTcpServer(MqttServer).Build();
 
-            await client.ConnectAsync(senderOptions, CancellationToken.None);
+            await client.ConnectAsync(senderOptions, TestContext.Current.CancellationToken);
 
             var hasException = false;
 
@@ -81,37 +81,34 @@ namespace EBuEf2IVU.MQTTReceiverTests
                 retryTime: 30,
                 messageType: default);
 
-            using var cts = new CancellationTokenSource();
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
             var receiverTask = receiver.ExecuteAsync(cts.Token);
 
-            // Wait until the receiver is really ready
-            await Task.Delay(2000);
+            await Task.Delay(2000, TestContext.Current.CancellationToken);
 
             var applicationMessage = new MqttApplicationMessageBuilder()
                 .WithTopic(MqttTopic)
                 .WithPayload(payload)
                 .Build();
 
-            await client.PublishAsync(applicationMessage, CancellationToken.None);
+            await client.PublishAsync(applicationMessage, TestContext.Current.CancellationToken);
 
-            // Wait for the message with a timeout
             var completedTask = await Task.WhenAny(
                 messageReceivedTcs.Task,
-                Task.Delay(5000));
+                Task.Delay(5000, TestContext.Current.CancellationToken));
 
             var hasReceived = completedTask == messageReceivedTcs.Task
                 && await messageReceivedTcs.Task;
 
-            await client.DisconnectAsync();
+            await client.DisconnectAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-            // Stop the receiver gracefully
             cts.Cancel();
 
             try
             {
                 await Task.WhenAny(
                     receiverTask,
-                    Task.Delay(2000));
+                    Task.Delay(2000, TestContext.Current.CancellationToken));
             }
             catch
             { }
