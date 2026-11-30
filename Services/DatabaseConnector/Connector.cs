@@ -254,7 +254,7 @@ namespace EBuEf2IVU.Services.DatabaseConnector
                 foreach (var aufstellungenGroup in aufstellungenGroups)
                 {
                     var relevant = aufstellungenGroup.First();
-                    var fahrzeuge = relevant.Decoder.ToString().AsEnumerable();
+                    var fahrzeuge = new[] { relevant.Decoder.ToString(CultureInfo.InvariantCulture) };
 
                     var result = new VehicleAllocation
                     {

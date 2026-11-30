@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using ConverterExtensions;
 using EBuEf2IVU.Services.Message2LegConverter.Extensions;
@@ -103,7 +104,7 @@ namespace EBuEf2IVU.Services.Message2LegConverter
                 ? message.SimulationsZeit.Value.Add(ivuShift).TimeOfDay
                 : message.SimulationsZeit.Value.TimeOfDay;
 
-            var fahrzeuge = message.Decoder.AsEnumerable();
+            var fahrzeuge = new[] { message.Decoder.ToString(CultureInfo.InvariantCulture) };
 
             var result = new TrainLeg
             {
