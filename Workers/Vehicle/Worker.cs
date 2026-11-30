@@ -59,7 +59,7 @@ namespace EBuEf2IVU.Workers.Vehicle
 
         protected override async Task ExecuteAsync(CancellationToken workerCancellationToken)
         {
-            _ = InitializeConnectionAsync(workerCancellationToken);
+            _ = RunConnectionAsync(workerCancellationToken);
 
             var positionReceiver = GetPositionReceiver();
 

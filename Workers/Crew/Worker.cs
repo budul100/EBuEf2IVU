@@ -29,7 +29,7 @@ namespace EBuEf2IVU.Workers.Crew
 
         protected override async Task ExecuteAsync(CancellationToken workerCancellationToken)
         {
-            _ = InitializeConnectionAsync(workerCancellationToken);
+            _ = RunConnectionAsync(workerCancellationToken);
 
             InitializeCrewChecker();
 

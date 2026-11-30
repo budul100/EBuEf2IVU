@@ -57,7 +57,7 @@ namespace EBuEf2IVU.Workers.Path
 
         protected override async Task ExecuteAsync(CancellationToken workerCancellationToken)
         {
-            _ = InitializeConnectionAsync(workerCancellationToken);
+            _ = RunConnectionAsync(workerCancellationToken);
 
             var pathReceiver = GetPathReceiver();
 
