@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Settings;
 
@@ -22,7 +23,7 @@ public class SettingsTests
         Assert.Equal(host, default(RealtimeSenderSettings).GetIVUAppServerHost());
 
         const int port = 9999;
-        Environment.SetEnvironmentVariable(ConnectorIVUBase.EnvironmentPort, port.ToString());
+        Environment.SetEnvironmentVariable(ConnectorIVUBase.EnvironmentPort, port.ToString(CultureInfo.InvariantCulture));
 
         Assert.Equal(port, default(RealtimeSenderSettings).GetIVUAppServerPort());
 

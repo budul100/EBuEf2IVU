@@ -31,6 +31,18 @@ public class Connector(ILogger<Connector> logger)
     private const int IdSunday = 6;
     private const int SessionIdDefault = 0;
 
+    private static readonly byte isPaused = Convert.ToByte(
+        value: StateType.IsPaused,
+        provider: CultureInfo.InvariantCulture);
+
+    private static readonly byte isPreparation = Convert.ToByte(
+        value: StateType.InPreparation,
+        provider: CultureInfo.InvariantCulture);
+
+    private static readonly byte isRunning = Convert.ToByte(
+        value: StateType.IsRunning,
+        provider: CultureInfo.InvariantCulture);
+
     private static readonly Regex passwordRegex = new(
         pattern: @"(?<key>\b(?:password|pwd)\s*=)[^;]*",
         options: RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
@@ -188,7 +200,9 @@ public class Connector(ILogger<Connector> logger)
         var result = default(int?);
 
         if (!zugnummer.IsEmpty()
-            && trainIds.TryGetValue(zugnummer.ToInt(), out var trainId))
+            && trainIds.TryGetValue(zugnummer.ToInt(
+                provider: CultureInfo.InvariantCulture),
+                value: out var trainId))
         {
             result = trainId;
         }
@@ -221,13 +235,16 @@ public class Connector(ILogger<Connector> logger)
                         trainIds: trainIds,
                         zugnummer: crewingElement.ZugnummerVorgaenger);
 
+                    var personalNumber = crewingElement.PersonalNummer.ToNullableInt(
+                        provider: CultureInfo.InvariantCulture);
+
                     var besatzung = new Besatzung
                     {
                         BetriebsstelleNach = crewingElement.BetriebsstelleNach,
                         BetriebsstelleVon = crewingElement.BetriebsstelleVon,
                         Dienst = crewingElement.DienstKurzname,
                         PersonalNachname = crewingElement.PersonalNachname,
-                        PersonalNummer = crewingElement.PersonalNummer.ToNullableInt(),
+                        PersonalNummer = personalNumber,
                         VorgaengerZugId = predecessorTrainId,
                         ZugId = trainId.Value,
                     };
@@ -260,8 +277,8 @@ public class Connector(ILogger<Connector> logger)
                 {
                     Betriebsstelle = relevant.Feld?.Betriebsstelle,
                     Fahrzeuge = fahrzeuge,
-                    Gleis = relevant.Feld?.Gleis.ToString(),
-                    Zugnummer = relevant.Zugnummer?.ToString(),
+                    Gleis = relevant.Feld?.Gleis?.ToString(CultureInfo.InvariantCulture),
+                    Zugnummer = relevant.Zugnummer?.ToString(CultureInfo.InvariantCulture),
                 };
 
                 logger.LogDebug(
@@ -303,7 +320,7 @@ public class Connector(ILogger<Connector> logger)
 
             result = await context.Sitzungen
                 .AsNoTracking()
-                .Where(s => s.Status == Convert.ToByte(StateType.IsRunning))
+                .Where(s => s.Status == isRunning)
                 .AnyAsync(queryCancellationToken);
         }
 
@@ -324,11 +341,11 @@ public class Connector(ILogger<Connector> logger)
             var sitzung = await context.Sitzungen
                 .AsNoTracking()
                 .Where(s => s.Id != SessionIdDefault
-                    && (s.Status == Convert.ToByte(StateType.InPreparation)
-                    || s.Status == Convert.ToByte(StateType.IsRunning)
-                    || s.Status == Convert.ToByte(StateType.IsPaused)))
-                .OrderByDescending(s => s.Status == Convert.ToByte(StateType.IsRunning))
-                .ThenByDescending(s => s.Status == Convert.ToByte(StateType.IsPaused))
+                    && (s.Status == isPreparation
+                    || s.Status == isRunning
+                    || s.Status == isPaused))
+                .OrderByDescending(s => s.Status == isRunning)
+                .ThenByDescending(s => s.Status == isPaused)
                 .FirstOrDefaultAsync(queryCancellationToken);
 
             if (sitzung != default)
@@ -399,7 +416,7 @@ public class Connector(ILogger<Connector> logger)
         var trainNumbers = crewingElements
             .SelectMany(e => new[] { e.Zugnummer, e.ZugnummerVorgaenger })
             .Where(n => !n.IsEmpty())
-            .Select(n => n.ToInt())
+            .Select(n => n.ToInt(provider: CultureInfo.InvariantCulture))
             .Distinct().ToArray();
 
         await using var context = new ZugDispoContext(connectionString);

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using EBuEf2IVU.Shareds.Commons.Models;
 using TrainPathImportService110;
 
@@ -20,7 +21,7 @@ internal static class DataExtensions
     {
         var result = new ItinerarySegmentAttributes
         {
-            trainNumber = trainRun.Zugnummer.ToString(),
+            trainNumber = trainRun.Zugnummer.ToString(CultureInfo.InvariantCulture),
             trainProduct = trainRun.Zuggattung,
         };
 

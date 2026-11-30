@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using EBuEf2IVU.Services.TrainPathSender.Extensions;
 using EBuEf2IVU.Shareds.Commons.Models;
@@ -137,7 +138,7 @@ internal sealed class TrainRun2ImportPaths(string infrastructureManager, string 
             var result = new TrainPath
             {
                 importValidityFrame = timetableVersion?.validity.AsArray(),
-                infrastructureManagerTrainPathId = trainGroup.Key.ToString(),
+                infrastructureManagerTrainPathId = trainGroup.Key.ToString(CultureInfo.InvariantCulture),
                 trainPathKey = trainPathKey,
                 trainPathVariants = trainPathVariants,
             };

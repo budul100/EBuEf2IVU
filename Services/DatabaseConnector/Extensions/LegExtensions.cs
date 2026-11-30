@@ -1,4 +1,5 @@
-﻿using ConverterExtensions;
+﻿using System.Globalization;
+using ConverterExtensions;
 using EBuEf2IVU.Shareds.Commons.Models;
 
 namespace EBuEf2IVU.Services.DatabaseConnector.Extensions;
@@ -10,8 +11,10 @@ internal static class LegExtensions
     public static int? GetEBuEfGleis(this TrainLeg leg, bool istVon)
     {
         var result = istVon
-            ? leg.EBuEfGleisVon.ToInt()
-            : leg.EBuEfGleisNach.ToInt();
+            ? leg.EBuEfGleisVon.ToInt(
+                provider: CultureInfo.InvariantCulture)
+            : leg.EBuEfGleisNach.ToInt(
+                provider: CultureInfo.InvariantCulture);
 
         return result;
     }

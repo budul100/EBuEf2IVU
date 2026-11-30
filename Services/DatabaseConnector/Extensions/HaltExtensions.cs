@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using EBuEf2IVU.Services.DatabaseConnector.Models;
 using EBuEf2IVU.Shareds.Commons.Models;
@@ -74,7 +75,7 @@ internal static class HaltExtensions
                     Ankunft = halt.GetAnkunftPath(preferPrognosis),
                     Bemerkungen = halt.Bemerkungen,
                     Betriebsstelle = halt.Betriebsstelle,
-                    Gleis = halt.GleisPlan.ToString(),
+                    Gleis = halt.GleisPlan?.ToString(CultureInfo.InvariantCulture),
                     IstDurchfahrt = halt.IstDurchfahrt,
                     VerkehrNicht = false,
                 };

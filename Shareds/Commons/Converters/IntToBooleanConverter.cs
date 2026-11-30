@@ -20,9 +20,7 @@ public class IntToBooleanConverter
         var value = reader.Value;
 
         return !string.IsNullOrWhiteSpace(value?.ToString())
-            && value.Equals("1")
-            ? true
-            : false;
+            && value.Equals("1");
     }
 
     public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)

@@ -80,7 +80,7 @@ public class Converter(IConfiguration config, ILogger<Converter> logger)
     private static TrainLeg GetTrainLeg(RealTimeMessage message, InfrastructureMapping mapping)
     {
         var ebuefZeitVon = mapping != default
-            ? TimeSpan.FromSeconds(mapping.EBuEfVonVerschiebungSekunden.ToInt())
+            ? TimeSpan.FromSeconds(mapping.EBuEfVonVerschiebungSekunden.ToInt(provider: CultureInfo.InvariantCulture))
             : default;
 
         var ebuefZeitpunktVon = mapping != default
@@ -88,7 +88,7 @@ public class Converter(IConfiguration config, ILogger<Converter> logger)
             : default;
 
         var ebuefZeitNach = mapping != default
-            ? TimeSpan.FromSeconds(mapping.EBuEfNachVerschiebungSekunden.ToInt())
+            ? TimeSpan.FromSeconds(mapping.EBuEfNachVerschiebungSekunden.ToInt(provider: CultureInfo.InvariantCulture   ))
             : default;
 
         var ebuefZeitpunktNach = mapping != default
@@ -96,7 +96,7 @@ public class Converter(IConfiguration config, ILogger<Converter> logger)
             : default;
 
         var ivuShift = mapping != default
-            ? TimeSpan.FromSeconds(mapping.IVUVerschiebungSekunden.ToInt())
+            ? TimeSpan.FromSeconds(mapping.IVUVerschiebungSekunden.ToInt(provider: CultureInfo.InvariantCulture))
             : default;
 
         var ivuZeit = mapping != default

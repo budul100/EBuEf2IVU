@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using EBuEf2IVU.Shareds.Commons.Models;
 
 namespace EBuEf2IVU.Services.Message2TrainRunConverter.Extensions;
@@ -15,7 +16,7 @@ internal static class MessageExtensions
             Ankunft = message.AnkunftPlan,
             Bemerkungen = message.Bemerkungen,
             Betriebsstelle = message.Betriebsstelle,
-            Gleis = message.GleisSoll?.ToString(),
+            Gleis = message.GleisSoll?.ToString(CultureInfo.InvariantCulture),
             VerkehrNicht = true,
             IstDurchfahrt = message.IstDurchfahrt,
         };
@@ -32,7 +33,7 @@ internal static class MessageExtensions
             Ankunft = ankunftGetter.Invoke(message),
             Bemerkungen = message.Bemerkungen,
             Betriebsstelle = message.Betriebsstelle,
-            Gleis = message.GleisSoll?.ToString(),
+            Gleis = message.GleisSoll?.ToString(CultureInfo.InvariantCulture),
             VerkehrNicht = false,
             IstDurchfahrt = message.IstDurchfahrt,
         };
