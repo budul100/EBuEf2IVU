@@ -57,6 +57,64 @@ namespace EBuEf2IVU.CommonsTests
         }
 
         [Fact]
+        public async Task ExecuteAsync_NoActiveSession_DoesNotRaiseRunningEvent()
+        {
+            var connectorSettings = config
+                .GetSection(EBuEfDBConnectorSettings.SectionName)
+                .Get<EBuEfDBConnectorSettings>();
+
+            var multicastReceiverMock = new Mock<IMulticastReceiver>();
+            var mqttReceiverMock = new Mock<IMQTTReceiver>();
+            var loggerMock = new Mock<ILogger<Services.StateHandler.Handler>>();
+
+            var databaseConnectorMock = new Mock<IDatabaseConnector>();
+            databaseConnectorMock.Setup(c => c.GetEBuEfSessionActiveAsync()).Returns(Task.FromResult(false));
+
+            var sessionStateHandler = new Services.StateHandler.Handler(
+                logger: loggerMock.Object,
+                databaseConnector: databaseConnectorMock.Object,
+                multicastReceiver: multicastReceiverMock.Object,
+                mqttReceiver: mqttReceiverMock.Object);
+
+            var wasCalled = false;
+            sessionStateHandler.SessionChangedEvent += (o, e) => wasCalled = e.StateType == StateType.IsRunning;
+
+            await sessionStateHandler.ExecuteAsync(cancellationTokenSource.Token);
+
+            Assert.False(wasCalled);
+        }
+
+        [Fact]
+        public void ExecuteAsync_RunningSession_RaisesRunningEvent()
+        {
+            var connectorSettings = config
+                .GetSection(EBuEfDBConnectorSettings.SectionName)
+                .Get<EBuEfDBConnectorSettings>();
+
+            var multicastReceiverMock = new Mock<IMulticastReceiver>();
+            var mqttReceiverMock = new Mock<IMQTTReceiver>();
+            var loggerMock = new Mock<ILogger<Services.StateHandler.Handler>>();
+
+            var databaseConnectorMock = new Mock<IDatabaseConnector>();
+            databaseConnectorMock
+                .Setup(c => c.GetEBuEfSessionAsync())
+                .Returns(Task.FromResult(new EBuEfSession { Status = StateType.IsRunning }));
+
+            var sessionStateHandler = new Services.StateHandler.Handler(
+                logger: loggerMock.Object,
+                databaseConnector: databaseConnectorMock.Object,
+                multicastReceiver: multicastReceiverMock.Object,
+                mqttReceiver: mqttReceiverMock.Object);
+
+            var wasCalled = false;
+            sessionStateHandler.SessionChangedEvent += (o, e) => wasCalled = e.StateType == StateType.IsRunning;
+
+            Task.WhenAny(sessionStateHandler.ExecuteAsync(cancellationTokenSource.Token));
+
+            Assert.True(wasCalled);
+        }
+
+        [Fact]
         public async Task GetEBuEfSessionAsync_SessionInDatabase_ReturnsSessionData()
         {
             var loggerMock = new Mock<ILogger<Services.DatabaseConnector.Connector>>();
@@ -86,34 +144,6 @@ namespace EBuEf2IVU.CommonsTests
             Assert.Equal(query.IVUDatum.Date, query.IVUDatum);
             Assert.Equal(DayOfWeek.Friday, query.Wochentag);
             Assert.Equal(new TimeSpan(10, 0, 0).Add(curOffset).Subtract(expOffset), query.SessionStart);
-        }
-
-        [Fact]
-        public async Task ExecuteAsync_NoActiveSession_DoesNotRaiseRunningEvent()
-        {
-            var connectorSettings = config
-                .GetSection(EBuEfDBConnectorSettings.SectionName)
-                .Get<EBuEfDBConnectorSettings>();
-
-            var multicastReceiverMock = new Mock<IMulticastReceiver>();
-            var mqttReceiverMock = new Mock<IMQTTReceiver>();
-            var loggerMock = new Mock<ILogger<Services.StateHandler.Handler>>();
-
-            var databaseConnectorMock = new Mock<IDatabaseConnector>();
-            databaseConnectorMock.Setup(c => c.GetEBuEfSessionActiveAsync()).Returns(Task.FromResult(false));
-
-            var sessionStateHandler = new Services.StateHandler.Handler(
-                logger: loggerMock.Object,
-                databaseConnector: databaseConnectorMock.Object,
-                multicastReceiver: multicastReceiverMock.Object,
-                mqttReceiver: mqttReceiverMock.Object);
-
-            var wasCalled = false;
-            sessionStateHandler.SessionChangedEvent += (o, e) => wasCalled = e.StateType == StateType.IsRunning;
-
-            await sessionStateHandler.ExecuteAsync(cancellationTokenSource.Token);
-
-            Assert.False(wasCalled);
         }
 
         [Fact]
@@ -154,36 +184,6 @@ namespace EBuEf2IVU.CommonsTests
             multicastReceiverMock.Raise(r => r.MessageReceivedEvent += null, new MessageReceivedArgs("SESSION NEW STATUS 1"));
 
             Assert.Equal(2, eventsSend);
-        }
-
-        [Fact]
-        public void ExecuteAsync_RunningSession_RaisesRunningEvent()
-        {
-            var connectorSettings = config
-                .GetSection(EBuEfDBConnectorSettings.SectionName)
-                .Get<EBuEfDBConnectorSettings>();
-
-            var multicastReceiverMock = new Mock<IMulticastReceiver>();
-            var mqttReceiverMock = new Mock<IMQTTReceiver>();
-            var loggerMock = new Mock<ILogger<Services.StateHandler.Handler>>();
-
-            var databaseConnectorMock = new Mock<IDatabaseConnector>();
-            databaseConnectorMock
-                .Setup(c => c.GetEBuEfSessionAsync())
-                .Returns(Task.FromResult(new EBuEfSession { Status = StateType.IsRunning }));
-
-            var sessionStateHandler = new Services.StateHandler.Handler(
-                logger: loggerMock.Object,
-                databaseConnector: databaseConnectorMock.Object,
-                multicastReceiver: multicastReceiverMock.Object,
-                mqttReceiver: mqttReceiverMock.Object);
-
-            var wasCalled = false;
-            sessionStateHandler.SessionChangedEvent += (o, e) => wasCalled = e.StateType == StateType.IsRunning;
-
-            Task.WhenAny(sessionStateHandler.ExecuteAsync(cancellationTokenSource.Token));
-
-            Assert.True(wasCalled);
         }
 
         #endregion Public Methods

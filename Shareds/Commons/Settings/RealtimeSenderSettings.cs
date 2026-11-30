@@ -7,8 +7,8 @@ namespace EBuEf2IVU.Shareds.Commons.Settings
     {
         #region Public Fields
 
-        public const string SectionName = "RealtimeSender";
         public const string EnvironmentIVUIFEndpoint = "IVU_IFSERVER_ENDPOINT";
+        public const string SectionName = "RealtimeSender";
 
         #endregion Public Fields
 

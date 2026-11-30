@@ -48,6 +48,12 @@ namespace EBuEf2IVU.DatabaseConnectorTests
 
         #region Public Methods
 
+        public void Dispose()
+        {
+            cancellationTokenSource?.Dispose();
+            GC.SuppressFinalize(this);
+        }
+
         [Fact]
         public async Task SetCrewingsAsync_CrewingElement_LogsNoException()
         {
@@ -91,12 +97,6 @@ namespace EBuEf2IVU.DatabaseConnectorTests
             await connector.SetCrewingsAsync([crewingElement]);
 
             Assert.False(hasException);
-        }
-
-        public void Dispose()
-        {
-            cancellationTokenSource?.Dispose();
-            GC.SuppressFinalize(this);
         }
 
         #endregion Public Methods

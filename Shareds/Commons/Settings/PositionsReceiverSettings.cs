@@ -5,7 +5,6 @@ namespace EBuEf2IVU.Shareds.Commons.Settings
     {
         #region Public Fields
 
-        public const string SectionName = "PositionsReceiver";
         public const string EnvironmentFormat = "MESSAGE_FORMAT_VEHICLE";
 
         public const string EnvironmentMCHost = "MC_HOST_VEHICLE";
@@ -16,6 +15,7 @@ namespace EBuEf2IVU.Shareds.Commons.Settings
         public const string EnvironmentMQTTTopic = "MQTT_TOPIC_VEHICLE";
 
         public const int MulticastPortDefault = 4455;
+        public const string SectionName = "PositionsReceiver";
 
         #endregion Public Fields
     }

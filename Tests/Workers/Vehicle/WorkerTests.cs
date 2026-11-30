@@ -28,16 +28,16 @@ namespace EBuEf2IVU.VehicleWorkerTests
         #region Public Methods
 
         [Fact]
-        public async Task SessionChanged_RunningAfterPause_InitializesAgain()
+        public async Task MessageReceived_ActualTime_AddsRealtimeToDatabase()
         {
-            var wasCalled = false;
-
             var stateHandlerMock = GetStateHandlerMock();
             var multicastReceiver = new Mock<IMulticastReceiver>();
             var mqttReceiver = new Mock<IMQTTReceiver>();
 
+            var legReceived = default(TrainLeg);
+
             var databaseConnectorMock = GetDatabaseConnectorMock(
-                sessionCallback: () => wasCalled = true);
+                addRealtimeCallback: l => legReceived = l);
 
             var settingsPath = Path.GetFullPath(SettingsPath);
 
@@ -53,18 +53,17 @@ namespace EBuEf2IVU.VehicleWorkerTests
             try
             {
                 await host.StartAsync(cancellationTokenSource.Token);
-                Assert.False(wasCalled);
 
                 stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
-                Assert.True(wasCalled);
 
-                wasCalled = false;
+                const string messageContent = "{\"zugnummer\":\"13\",\"decoder\":null,\"simulationszeit\":\"1970-01-01 01:00:00\",\"betriebsstelle\":\"BGS\",\"signaltyp\":\"ESig\",\"start_gleis\":\"1\",\"ziel_gleis\":\"2\",\"modus\":\"istzeit\"}";
+                multicastReceiver.Raise(m => m.MessageReceivedEvent += null, new MessageReceivedArgs(messageContent));
 
-                stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsPaused));
-                Assert.False(wasCalled);
+                await Task.Delay(1000, CancellationToken.None);
 
-                stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
-                Assert.True(wasCalled);
+                Assert.Equal("1", legReceived.EBuEfGleisVon);
+                Assert.Equal("2", legReceived.EBuEfGleisNach);
+                Assert.Equal("2", legReceived.IVUGleis);
             }
             finally
             {
@@ -118,16 +117,16 @@ namespace EBuEf2IVU.VehicleWorkerTests
         }
 
         [Fact]
-        public async Task MessageReceived_ActualTime_AddsRealtimeToDatabase()
+        public async Task SessionChanged_RunningAfterPause_InitializesAgain()
         {
+            var wasCalled = false;
+
             var stateHandlerMock = GetStateHandlerMock();
             var multicastReceiver = new Mock<IMulticastReceiver>();
             var mqttReceiver = new Mock<IMQTTReceiver>();
 
-            var legReceived = default(TrainLeg);
-
             var databaseConnectorMock = GetDatabaseConnectorMock(
-                addRealtimeCallback: l => legReceived = l);
+                sessionCallback: () => wasCalled = true);
 
             var settingsPath = Path.GetFullPath(SettingsPath);
 
@@ -143,17 +142,18 @@ namespace EBuEf2IVU.VehicleWorkerTests
             try
             {
                 await host.StartAsync(cancellationTokenSource.Token);
+                Assert.False(wasCalled);
 
                 stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
+                Assert.True(wasCalled);
 
-                const string messageContent = "{\"zugnummer\":\"13\",\"decoder\":null,\"simulationszeit\":\"1970-01-01 01:00:00\",\"betriebsstelle\":\"BGS\",\"signaltyp\":\"ESig\",\"start_gleis\":\"1\",\"ziel_gleis\":\"2\",\"modus\":\"istzeit\"}";
-                multicastReceiver.Raise(m => m.MessageReceivedEvent += null, new MessageReceivedArgs(messageContent));
+                wasCalled = false;
 
-                await Task.Delay(1000, CancellationToken.None);
+                stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsPaused));
+                Assert.False(wasCalled);
 
-                Assert.Equal("1", legReceived.EBuEfGleisVon);
-                Assert.Equal("2", legReceived.EBuEfGleisNach);
-                Assert.Equal("2", legReceived.IVUGleis);
+                stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
+                Assert.True(wasCalled);
             }
             finally
             {

@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
-using System.Threading;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using ConverterExtensions;
 using EBuEf2IVU.Services.DatabaseConnector.Contexts;
@@ -183,6 +183,19 @@ namespace EBuEf2IVU.Services.DatabaseConnector
 
         #region Private Methods
 
+        private static int? GetTrainId(IReadOnlyDictionary<int, int> trainIds, string zugnummer)
+        {
+            var result = default(int?);
+
+            if (!zugnummer.IsEmpty()
+                && trainIds.TryGetValue(zugnummer.ToInt(), out var trainId))
+            {
+                result = trainId;
+            }
+
+            return result;
+        }
+
         private async Task<IEnumerable<Besatzung>> GetCrewingsAsync(IEnumerable<CrewingElement> crewingElements,
             CancellationToken queryCancellationToken)
         {
@@ -222,19 +235,6 @@ namespace EBuEf2IVU.Services.DatabaseConnector
                         result.Add(besatzung);
                     }
                 }
-            }
-
-            return result;
-        }
-
-        private static int? GetTrainId(IReadOnlyDictionary<int, int> trainIds, string zugnummer)
-        {
-            var result = default(int?);
-
-            if (!zugnummer.IsEmpty()
-                && trainIds.TryGetValue(zugnummer.ToInt(), out var trainId))
-            {
-                result = trainId;
             }
 
             return result;

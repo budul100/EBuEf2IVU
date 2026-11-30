@@ -5,12 +5,12 @@ using EBuEf2IVU.Services.MQTTReceiver;
 using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Interfaces;
 using EBuEf2IVU.Shareds.TestsBase;
+using MQTTnet;
+using MQTTnet.Server;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Moq;
-using MQTTnet;
-using MQTTnet.Server;
 
 namespace EBuEf2IVU.MQTTReceiverTests
 {

@@ -48,6 +48,12 @@ namespace EBuEf2IVU.CrewCheckerTests
 
         #region Public Methods
 
+        public void Dispose()
+        {
+            cancellationTokenSource?.Dispose();
+            GC.SuppressFinalize(this);
+        }
+
         [Fact]
         public async Task GetCrewingElementsAsync_NoServerAvailable_ThrowsCommunicationExceptionOrLogsError()
         {
@@ -117,12 +123,6 @@ namespace EBuEf2IVU.CrewCheckerTests
             }
 
             Assert.True(hasCommunicationException || hasException);
-        }
-
-        public void Dispose()
-        {
-            cancellationTokenSource?.Dispose();
-            GC.SuppressFinalize(this);
         }
 
         #endregion Public Methods

@@ -24,44 +24,6 @@ namespace EBuEf2IVU.PathWorkerTests
         #region Public Methods
 
         [Fact]
-        public void SessionChanged_RunningAfterPause_InitializesAgain()
-        {
-            var wasCalled = false;
-
-            var stateHandlerMock = GetStateHandlerMock();
-            var multicastReceiver = new Mock<IMulticastReceiver>();
-            var mqttReceiver = new Mock<IMQTTReceiver>();
-
-            var databaseConnectorMock = GetDatabaseConnectorMock(
-                sessionCallback: () => wasCalled = true);
-
-            var settingsPath = Path.GetFullPath(SettingsPath);
-
-            var host = Host
-                .CreateDefaultBuilder()
-                .GetHostBuilder()
-                .ConfigureAppConfiguration((_, config) => config.ConfigureAppConfiguration(settingsPath))
-                .ConfigureServices(services => ConfigureServices(services, databaseConnectorMock, stateHandlerMock, multicastReceiver.Object, mqttReceiver.Object))
-                .Build();
-
-            var cancellationTokenSource = new CancellationTokenSource();
-
-            host.StartAsync(cancellationTokenSource.Token);
-            Assert.False(wasCalled);
-
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
-            Assert.True(wasCalled);
-
-            wasCalled = false;
-
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsPaused));
-            Assert.False(wasCalled);
-
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
-            Assert.True(wasCalled);
-        }
-
-        [Fact]
         public void SessionChanged_RepeatedPreparation_ImportsOncePerSession()
         {
             var stateHandlerMock = GetStateHandlerMock();
@@ -132,6 +94,44 @@ namespace EBuEf2IVU.PathWorkerTests
 
             stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
             Assert.Equal(3, eventCount);
+        }
+
+        [Fact]
+        public void SessionChanged_RunningAfterPause_InitializesAgain()
+        {
+            var wasCalled = false;
+
+            var stateHandlerMock = GetStateHandlerMock();
+            var multicastReceiver = new Mock<IMulticastReceiver>();
+            var mqttReceiver = new Mock<IMQTTReceiver>();
+
+            var databaseConnectorMock = GetDatabaseConnectorMock(
+                sessionCallback: () => wasCalled = true);
+
+            var settingsPath = Path.GetFullPath(SettingsPath);
+
+            var host = Host
+                .CreateDefaultBuilder()
+                .GetHostBuilder()
+                .ConfigureAppConfiguration((_, config) => config.ConfigureAppConfiguration(settingsPath))
+                .ConfigureServices(services => ConfigureServices(services, databaseConnectorMock, stateHandlerMock, multicastReceiver.Object, mqttReceiver.Object))
+                .Build();
+
+            var cancellationTokenSource = new CancellationTokenSource();
+
+            host.StartAsync(cancellationTokenSource.Token);
+            Assert.False(wasCalled);
+
+            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
+            Assert.True(wasCalled);
+
+            wasCalled = false;
+
+            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsPaused));
+            Assert.False(wasCalled);
+
+            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
+            Assert.True(wasCalled);
         }
 
         #endregion Public Methods

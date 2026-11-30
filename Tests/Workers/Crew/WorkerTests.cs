@@ -28,6 +28,42 @@ namespace EBuEf2IVU.CrewWorkerTests
         #region Public Methods
 
         [Fact]
+        public void SessionChanged_RunningAfterPause_InitializesAgain()
+        {
+            var wasCalled = false;
+
+            var cancellationTokenSource = new CancellationTokenSource();
+
+            var databaseConnectorMock = GetDatabaseConnectorMock(
+                sessionCallback: () => wasCalled = true);
+            var stateHandlerMock = GetStateHandlerMock();
+            var crewCheckerMock = GetCrewCheckerMock();
+
+            var settingsPath = Path.GetFullPath(SettingsPath);
+
+            var host = Host
+                .CreateDefaultBuilder()
+                .GetHostBuilder()
+                .ConfigureAppConfiguration((_, config) => config.ConfigureAppConfiguration(settingsPath))
+                .ConfigureServices((_, services) => ConfigureServices(services, databaseConnectorMock, stateHandlerMock, crewCheckerMock))
+                .Build();
+
+            host.StartAsync(cancellationTokenSource.Token);
+            Assert.False(wasCalled);
+
+            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
+            Assert.True(wasCalled);
+
+            wasCalled = false;
+
+            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsPaused));
+            Assert.False(wasCalled);
+
+            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
+            Assert.True(wasCalled);
+        }
+
+        [Fact]
         public async Task StartAsync_SessionRunning_ChecksCrews()
         {
             var wasCalled = false;
@@ -65,42 +101,6 @@ namespace EBuEf2IVU.CrewWorkerTests
                 await host.StopAsync(CancellationToken.None);
                 host.Dispose();
             }
-        }
-
-        [Fact]
-        public void SessionChanged_RunningAfterPause_InitializesAgain()
-        {
-            var wasCalled = false;
-
-            var cancellationTokenSource = new CancellationTokenSource();
-
-            var databaseConnectorMock = GetDatabaseConnectorMock(
-                sessionCallback: () => wasCalled = true);
-            var stateHandlerMock = GetStateHandlerMock();
-            var crewCheckerMock = GetCrewCheckerMock();
-
-            var settingsPath = Path.GetFullPath(SettingsPath);
-
-            var host = Host
-                .CreateDefaultBuilder()
-                .GetHostBuilder()
-                .ConfigureAppConfiguration((_, config) => config.ConfigureAppConfiguration(settingsPath))
-                .ConfigureServices((_, services) => ConfigureServices(services, databaseConnectorMock, stateHandlerMock, crewCheckerMock))
-                .Build();
-
-            host.StartAsync(cancellationTokenSource.Token);
-            Assert.False(wasCalled);
-
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
-            Assert.True(wasCalled);
-
-            wasCalled = false;
-
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsPaused));
-            Assert.False(wasCalled);
-
-            stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
-            Assert.True(wasCalled);
         }
 
         #endregion Public Methods

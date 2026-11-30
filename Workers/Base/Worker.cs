@@ -132,24 +132,6 @@ namespace EBuEf2IVU.Workers.Base
             await sessionStateHandler.ExecuteAsync(cancellationToken);
         }
 
-        // Runs the connection initialization in the background and makes sure that its exceptions are observed and logged.
-        protected async Task RunConnectionAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                await InitializeConnectionAsync(cancellationToken);
-            }
-            catch (OperationCanceledException)
-            { }
-            catch (Exception exception)
-            {
-                logger.LogCritical(
-                    exception,
-                    "Die Datenbank-Verbindungen und der Session-State-Empfänger konnten nicht gestartet werden: {message}",
-                    exception.Message);
-            }
-        }
-
         protected virtual async Task InitializeSessionAsync()
         {
             if (databaseConnector == default)
@@ -169,6 +151,24 @@ namespace EBuEf2IVU.Workers.Base
                     "Die IVU-Sitzung läuft am {sessionDate} um {sessionTime}.",
                     ivuDatum.ToString("yyyy-MM-dd"),
                     sessionStart.ToString("HH:mm"));
+            }
+        }
+
+        // Runs the connection initialization in the background and makes sure that its exceptions are observed and logged.
+        protected async Task RunConnectionAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                await InitializeConnectionAsync(cancellationToken);
+            }
+            catch (OperationCanceledException)
+            { }
+            catch (Exception exception)
+            {
+                logger.LogCritical(
+                    exception,
+                    "Die Datenbank-Verbindungen und der Session-State-Empfänger konnten nicht gestartet werden: {message}",
+                    exception.Message);
             }
         }
 
