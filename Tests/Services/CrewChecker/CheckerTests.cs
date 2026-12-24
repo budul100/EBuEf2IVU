@@ -13,6 +13,12 @@ namespace EBuEf2IVU.CrewCheckerTests;
 public class CheckerTests
     : Base
 {
+    #region Private Fields
+
+    private static readonly string[] tripNumbers = ["15521", "ABC", "15521"];
+
+    #endregion Private Fields
+
     #region Public Methods
 
     [Fact]
@@ -83,7 +89,7 @@ public class CheckerTests
         Assert.Equal("PL", request.planningLevel);
         Assert.Equal(new DateTime(2024, 01, 11), request.from);
         Assert.Equal(new DateTime(2024, 01, 11), request.to);
-        Assert.Equal(new[] { "15521", "ABC", "15521" }, request.tripNumbers);
+        Assert.Equal(tripNumbers, request.tripNumbers);
         Assert.False(request.withPassengers);
         Assert.NotNull(result);
         Assert.Empty(result);

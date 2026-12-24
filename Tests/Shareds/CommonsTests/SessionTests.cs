@@ -175,7 +175,10 @@ public class SessionTests
         var eventsSend = 0;
         sessionStateHandler.SessionChangedEvent += (o, e) =>
         {
-            if (e.StateType == StateType.InPreparation) eventsSend++;
+            if (e.StateType == StateType.InPreparation)
+            {
+                eventsSend++;
+            }
         };
 
         Task.WhenAny(sessionStateHandler.ExecuteAsync(cancellationTokenSource.Token));

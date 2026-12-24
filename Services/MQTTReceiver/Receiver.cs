@@ -131,7 +131,10 @@ public class Receiver
 
     private void OnRetry(Exception exception, TimeSpan reconnection)
     {
-        while (exception.InnerException != default) exception = exception.InnerException;
+        while (exception.InnerException != default)
+        {
+            exception = exception.InnerException;
+        }
 
         if (exception.GetType() != typeof(OperationCanceledException))
         {

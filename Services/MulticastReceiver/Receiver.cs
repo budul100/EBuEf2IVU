@@ -102,7 +102,10 @@ public class Receiver(ILogger<Receiver> logger)
         }
         else
         {
-            while (exception.InnerException != default) exception = exception.InnerException;
+            while (exception.InnerException != default)
+            {
+                exception = exception.InnerException;
+            }
 
             if (exception.GetType() != typeof(OperationCanceledException))
             {

@@ -196,7 +196,10 @@ public class Checker(ILogger<Checker> logger)
 
     private void OnRetry(Exception exception, TimeSpan reconnection)
     {
-        while (exception.InnerException != default) exception = exception.InnerException;
+        while (exception.InnerException != default)
+        {
+            exception = exception.InnerException;
+        }
 
         if (logger.IsEnabled(LogLevel.Error))
         {

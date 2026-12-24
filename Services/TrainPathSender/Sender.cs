@@ -152,7 +152,10 @@ public class Sender(ILogger<Sender> logger)
 
     private void OnRetry(Exception exception, TimeSpan reconnection)
     {
-        while (exception.InnerException != default) exception = exception.InnerException;
+        while (exception.InnerException != default)
+        {
+            exception = exception.InnerException;
+        }
 
         if (logger.IsEnabled(LogLevel.Error))
         {
