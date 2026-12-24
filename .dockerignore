@@ -1,3 +1,6 @@
+# Server scripts are not part of the image
+_Server/
+
 # Build artifacts
 **/bin/
 **/obj/

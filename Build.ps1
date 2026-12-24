@@ -54,31 +54,31 @@ $InformationPreference = "Continue"
 # Helper Functions
 # ============================================================================
 
-function Write-Step { 
-    param([string]$Message) 
+function Write-Step {
+    param([string]$Message)
     Write-Host "`n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Cyan
     Write-Host "  $Message" -ForegroundColor Cyan
     Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`n" -ForegroundColor Cyan
 }
 
-function Write-Success { 
-    param([string]$Message) 
-    Write-Host "✓ $Message" -ForegroundColor Green 
+function Write-Success {
+    param([string]$Message)
+    Write-Host "✓ $Message" -ForegroundColor Green
 }
 
-function Write-Info { 
-    param([string]$Message) 
-    Write-Host "ℹ $Message" -ForegroundColor Blue 
+function Write-Info {
+    param([string]$Message)
+    Write-Host "ℹ $Message" -ForegroundColor Blue
 }
 
-function Write-Warn { 
-    param([string]$Message) 
-    Write-Host "⚠ $Message" -ForegroundColor Yellow 
+function Write-Warn {
+    param([string]$Message)
+    Write-Host "⚠ $Message" -ForegroundColor Yellow
 }
 
-function Write-Fail { 
-    param([string]$Message) 
-    Write-Host "✗ $Message" -ForegroundColor Red 
+function Write-Fail {
+    param([string]$Message)
+    Write-Host "✗ $Message" -ForegroundColor Red
     exit 1
 }
 
@@ -89,21 +89,21 @@ function Test-CommandExists {
 
 function Get-ProjectVersion {
     param([string]$ProjectPath)
-    
+
     if (-not (Test-Path $ProjectPath)) {
         Write-Warn "Projekt-Datei nicht gefunden: $ProjectPath"
         return $null
     }
-    
+
     try {
         [xml]$csproj = Get-Content $ProjectPath
         $version = $csproj.Project.PropertyGroup.Version
-        
+
         if ([string]::IsNullOrWhiteSpace($version)) {
             Write-Warn "Version-Tag in .csproj nicht gefunden"
             return $null
         }
-        
+
         return $version
     }
     catch {
@@ -118,21 +118,21 @@ function Update-ProjectVersion {
         [ValidateSet("minor", "build")]
         [string]$BumpType
     )
-    
+
     if (-not (Test-Path $ProjectPath)) {
         Write-Fail "Projekt-Datei nicht gefunden: $ProjectPath"
     }
-    
+
     try {
         [xml]$csproj = Get-Content $ProjectPath
         $currentVersion = $csproj.Project.PropertyGroup.Version
-        
+
         if ([string]::IsNullOrWhiteSpace($currentVersion)) {
             Write-Fail "Keine Version in .csproj gefunden"
         }
-        
+
         $versionParts = $currentVersion.Split('.')
-        
+
         if ($BumpType -eq "minor") {
             # Increment Minor, reset Build
             $major = [int]$versionParts[0]
@@ -147,12 +147,12 @@ function Update-ProjectVersion {
             $build = [int]$versionParts[2] + 1
             $newVersion = "$major.$minor.$build"
         }
-        
+
         # Update Version
         $csproj.Project.PropertyGroup.Version = $newVersion
-        
+
         $csproj.Save($ProjectPath)
-        
+
         return $newVersion
     }
     catch {
@@ -166,29 +166,29 @@ function Update-DockerCompose {
         [string]$ImageName,
         [string]$Tag
     )
-    
+
     if (-not (Test-Path $ComposePath)) {
         Write-Warn "docker-compose.yml nicht gefunden: $ComposePath"
         return
     }
-    
+
     try {
         Write-Info "Aktualisiere docker-compose.yml mit Image-Tag: $Tag"
-        
+
         $content = Get-Content $ComposePath -Raw
-        
+
         # Regex für image-Zeile (mit oder ohne Tag)
         $pattern = '(\s+image:\s+)([^\s:]+)(:[^\s]+)?'
         $replacement = "`${1}$ImageName`:$Tag"
-        
+
         # Aktualisiere alle image-Zeilen
         $updatedContent = $content -replace $pattern, $replacement
-        
+
         # Schreibe aktualisierte Datei
         $updatedContent | Set-Content $ComposePath -NoNewline
-        
+
         Write-Success "docker-compose.yml aktualisiert mit Tag: $Tag"
-        
+
         # Zeige Änderungen
         Write-Host "`nAktualisierte Image-Zeilen:" -ForegroundColor Yellow
         $updatedContent -split "`n" | Where-Object { $_ -match '^\s+image:' } | ForEach-Object {
@@ -202,39 +202,39 @@ function Update-DockerCompose {
 
 function Initialize-DockerBuildx {
     Write-Info "Prüfe Docker Buildx..."
-    
+
     # Prüfe ob buildx verfügbar ist
     $buildxVersion = docker buildx version 2>&1
-    
+
     if ($LASTEXITCODE -ne 0) {
         Write-Fail "Docker Buildx nicht verfügbar! Bitte Docker Desktop aktualisieren."
     }
-    
+
     Write-Success "Docker Buildx verfügbar"
-    
+
     # Prüfe/Erstelle Multi-Platform Builder
     $builderName = "ebuef2ivu-builder"
     $existingBuilder = docker buildx ls | Select-String $builderName
-    
+
     if (-not $existingBuilder) {
         Write-Info "Erstelle Multi-Platform Builder: $builderName"
         docker buildx create --name $builderName --driver docker-container --use
-        
+
         if ($LASTEXITCODE -ne 0) {
             Write-Fail "Fehler beim Erstellen des Builders"
         }
-        
+
         Write-Success "Builder erstellt: $builderName"
     }
     else {
         Write-Info "Verwende existierenden Builder: $builderName"
         docker buildx use $builderName
     }
-    
+
     # Bootstrap Builder (lädt Images)
     Write-Info "Initialisiere Builder..."
     docker buildx inspect --bootstrap | Out-Null
-    
+
     if ($LASTEXITCODE -ne 0) {
         Write-Warn "Builder-Bootstrap fehlgeschlagen, wird beim Build initialisiert"
     }
@@ -347,7 +347,7 @@ Write-Info "Prüfe ob Solution kompiliert..."
 Push-Location $solutionRoot
 try {
     $buildOutput = dotnet build "Shareds\Host\Host.csproj" --configuration Release --no-incremental -v quiet 2>&1
-    
+
     if ($LASTEXITCODE -eq 0) {
         Write-Success "Solution kompiliert erfolgreich"
     }
@@ -368,7 +368,7 @@ $currentVersion = Get-ProjectVersion -ProjectPath $hostProjectPath
 
 if ($null -ne $currentVersion) {
     Write-Info "Aktuelle Version: $currentVersion"
-    
+
     if ($Tag -eq "latest") {
         $Tag = $currentVersion
         Write-Info "Tag für Build gesetzt auf aktuelle Version: $Tag"
@@ -398,7 +398,7 @@ try {
     if ($MultiPlatform) {
         # Multi-Platform Build mit Buildx
         Write-Info "Multi-Platform Build wird gestartet..."
-        
+
         $buildArgs = @(
             "buildx", "build",
             "--platform", "linux/amd64,linux/arm64",
@@ -407,7 +407,7 @@ try {
             "-f", $dockerfilePath,
             "--build-arg", "BUILD_CONFIGURATION=Release"
         )
-        
+
         # Bei Push direkt hochladen, sonst nur lokal cachen
         if ($Push) {
             $buildArgs += "--push"
@@ -417,16 +417,16 @@ try {
             $buildArgs += "--load"
             Write-Warn "Multi-Platform-Images werden nur für linux/amd64 geladen (--load Limitation)"
         }
-        
+
         $buildArgs += $solutionRoot
-        
+
         Write-Host "> docker $($buildArgs -join ' ')" -ForegroundColor DarkGray
         docker @buildArgs
-        
+
         if ($LASTEXITCODE -ne 0) {
             Write-Fail "Docker Buildx Build fehlgeschlagen!"
         }
-        
+
         Write-Success "Multi-Platform Images erfolgreich gebaut"
         Write-Info "Unterstützte Plattformen: linux/amd64, linux/arm64"
     }
@@ -440,14 +440,14 @@ try {
             "--build-arg", "BUILD_CONFIGURATION=Release",
             $solutionRoot
         )
-        
+
         Write-Host "> docker $($buildArgs -join ' ')" -ForegroundColor DarkGray
         docker @buildArgs
-        
+
         if ($LASTEXITCODE -ne 0) {
             Write-Fail "Docker Build fehlgeschlagen!"
         }
-        
+
         Write-Success "Image erfolgreich gebaut"
     }
 }
@@ -459,7 +459,7 @@ finally {
 if (-not $MultiPlatform -or -not $Push) {
     $imageSize = docker images $imageName --format "{{.Size}}" | Select-Object -First 1
     $imageId = docker images $fullImageName --format "{{.ID}}" | Select-Object -First 1
-    
+
     if ($imageSize) {
         Write-Info "Image-Größe: $imageSize"
     }
@@ -474,12 +474,12 @@ if (-not $MultiPlatform -or -not $Push) {
 
 if (-not $MultiPlatform -or -not $Push) {
     Write-Step "Teste Services im Image"
-    
+
     $allServicesOk = $true
-    
+
     foreach ($service in $Services) {
         Write-Host "`n> Teste Service: $service" -ForegroundColor Yellow
-        
+
         try {
             # Remove a leftover container of a previous aborted run
             docker rm -f "test_$service" 2>&1 | Out-Null
@@ -494,22 +494,22 @@ if (-not $MultiPlatform -or -not $Push) {
             )
 
             $containerId = docker @runArgs
-            
+
             if ($LASTEXITCODE -ne 0) {
                 Write-Warn "Service '$service' konnte nicht gestartet werden"
                 $allServicesOk = $false
                 continue
             }
-            
+
             # Warte 5 Sekunden
             Start-Sleep -Seconds 5
-            
+
             # Prüfe Container-Status
             $containerStatus = docker inspect $containerId --format "{{.State.Status}}" 2>&1
-            
+
             if ($containerStatus -eq "running") {
                 Write-Success "Service '$service' läuft erfolgreich"
-                
+
                 # Zeige erste Log-Zeilen
                 $logs = docker logs $containerId 2>&1 | Select-Object -First 3
                 $logs | ForEach-Object { Write-Host "  $_" -ForegroundColor DarkGray }
@@ -517,13 +517,13 @@ if (-not $MultiPlatform -or -not $Push) {
             else {
                 Write-Warn "Service '$service' Status: $containerStatus"
                 $allServicesOk = $false
-                
+
                 # Zeige Fehler-Logs
                 $errorLogs = docker logs $containerId 2>&1 | Select-Object -Last 10
                 Write-Host "  Fehler-Logs:" -ForegroundColor Red
                 $errorLogs | ForEach-Object { Write-Host "  $_" -ForegroundColor Red }
             }
-            
+
             # Cleanup
             docker rm -f $containerId 2>&1 | Out-Null
         }
@@ -532,7 +532,7 @@ if (-not $MultiPlatform -or -not $Push) {
             $allServicesOk = $false
         }
     }
-    
+
     if ($allServicesOk) {
         Write-Success "`nAlle Service-Tests erfolgreich ✓"
     }
@@ -550,47 +550,47 @@ else {
 
 if ($Push -and -not $MultiPlatform) {
     Write-Step "Pushe Image zu Registry"
-    
+
     # Extrahiere Registry-Host (ohne Repository-Pfad)
     $registryHost = ($Registry -split '/')[0]
     Write-Info "Registry-Host: $registryHost"
-    
+
     # Versuche direkt zu pushen - Docker verwendet gecachte Credentials
     Write-Info "Verwende gespeicherte Registry-Credentials"
-    
+
     # Push versioned tag
     Write-Host "> docker push $fullImageName" -ForegroundColor DarkGray
     docker push $fullImageName
-    
+
     if ($LASTEXITCODE -ne 0) {
         # Push fehlgeschlagen - vermutlich Login-Problem
         Write-Warn "Push fehlgeschlagen - versuche Login..."
         Write-Host "> docker login $registryHost" -ForegroundColor DarkGray
-        
+
         # Interaktiver Login
         docker login $registryHost
-        
+
         if ($LASTEXITCODE -ne 0) {
             Write-Fail "Registry-Login fehlgeschlagen! Bitte Credentials prüfen."
         }
-        
+
         Write-Success "Login erfolgreich - versuche Push erneut..."
-        
+
         # Wiederhole Push
         docker push $fullImageName
-        
+
         if ($LASTEXITCODE -ne 0) {
             Write-Fail "Push von $fullImageName fehlgeschlagen!"
         }
     }
-    
+
     Write-Success "Gepusht: $fullImageName"
-    
+
     # Push latest tag (wenn unterschiedlich)
     if ($Tag -ne "latest") {
         Write-Host "> docker push $latestImageName" -ForegroundColor DarkGray
         docker push $latestImageName
-        
+
         if ($LASTEXITCODE -eq 0) {
             Write-Success "Gepusht: $latestImageName"
         }
@@ -614,26 +614,26 @@ if ($CreateTar) {
     }
     else {
         Write-Step "Erstelle tar-Archiv für Offline-Deployment"
-        
+
         $tarFileName = "$ProjectName-$Tag.tar"
         $tarFilePath = Join-Path $solutionRoot $tarFileName
-        
+
         Write-Info "Erstelle: $tarFileName"
         Write-Host "> docker save --output `"$tarFilePath`" $fullImageName" -ForegroundColor DarkGray
-        
+
         docker save --output $tarFilePath $fullImageName
-        
+
         if ($LASTEXITCODE -ne 0) {
             Write-Fail "tar-Erstellung fehlgeschlagen!"
         }
-        
+
         if (Test-Path $tarFilePath) {
             $tarSize = (Get-Item $tarFilePath).Length / 1MB
             $tarSizeRounded = [math]::Round($tarSize, 2)
             # Safe String Formatierung
             $msg = "tar-Archiv erstellt: $tarFileName ($tarSizeRounded MB)"
             Write-Success $msg
-            
+
             # Kopiere zu Dropbox (optional)
             if (Test-Path $OutputDir) {
                 $targetPath = Join-Path $OutputDir $tarFileName
@@ -658,7 +658,7 @@ if ($CreateTar) {
 
 if ($UpdateCompose -and (Test-Path $dockerComposePath)) {
     Write-Step "Aktualisiere docker-compose.yml"
-    
+
     Update-DockerCompose -ComposePath $dockerComposePath -ImageName $ProjectName -Tag $Tag
 }
 
@@ -668,9 +668,9 @@ if ($UpdateCompose -and (Test-Path $dockerComposePath)) {
 
 if ($VersionBump -ne "none") {
     Write-Step "Version aktualisieren ($VersionBump) - NACH allen Operationen"
-    
+
     $newVersion = Update-ProjectVersion -ProjectPath $hostProjectPath -BumpType $VersionBump
-    
+
     Write-Success "Version aktualisiert auf: $newVersion"
     Write-Info "Aktualisiert: Version in $hostProjectPath"
     Write-Info "Diese Version wird beim NÄCHSTEN Build verwendet"
