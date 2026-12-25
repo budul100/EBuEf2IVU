@@ -17,9 +17,9 @@ public class CrewCheckerSettings
 
     public int AbfrageZukunftMin { get; set; }
 
-    public string Division { get; set; }
+    public string? Division { get; set; }
 
-    public string PlanningLevel { get; set; }
+    public string? PlanningLevel { get; set; }
 
     public int? RetryTime { get; set; }
 

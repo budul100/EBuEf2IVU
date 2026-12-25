@@ -20,7 +20,7 @@ public sealed class AppServerSender(ILogger<AppServerSender> logger)
 {
     #region Private Fields
 
-    private Func<RealTimeInformationImportFacadeChannel> channelProvider;
+    private Func<RealTimeInformationImportFacadeChannel>? channelProvider;
 
     #endregion Private Fields
 
@@ -65,9 +65,12 @@ public sealed class AppServerSender(ILogger<AppServerSender> logger)
         channelProvider = channelFactory.Get;
     }
 
-    private protected override async Task<IEnumerable<ImportError>> SendAsync(RealtimeInfo info)
+    private protected override async Task<IEnumerable<ImportError>?> SendAsync(RealtimeInfo info)
     {
-        using var channel = channelProvider();
+        var provider = channelProvider
+            ?? throw new InvalidOperationException("The sender has not been initialized.");
+
+        using var channel = provider();
 
         var response = await channel.importRealTimeInfoAsync(new importRealTimeInfo([info.ToAppServerTO()]));
 

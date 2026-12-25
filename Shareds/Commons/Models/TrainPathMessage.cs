@@ -45,16 +45,16 @@ public class TrainPathMessage
     public DateTime? AnkunftSoll { get; set; }
 
     [JsonProperty("bemerkungen")]
-    public string Bemerkungen { get; set; }
+    public string? Bemerkungen { get; set; }
 
     [JsonProperty("betriebsstelle")]
-    public string Betriebsstelle { get; set; }
+    public string? Betriebsstelle { get; set; }
 
     [JsonProperty("bremssystem")]
-    public string Bremssystem { get; set; }
+    public string? Bremssystem { get; set; }
 
     [JsonProperty("fzm_id")]
-    public string FzmId { get; set; }
+    public string? FzmId { get; set; }
 
     [JsonProperty("gleis")]
     public int? Gleis { get; set; }
@@ -73,13 +73,13 @@ public class TrainPathMessage
     public bool IstDurchfahrt { get; set; }
 
     [JsonProperty("mbr")]
-    public string Mbr { get; set; }
+    public string? Mbr { get; set; }
 
     [JsonProperty("triebfahrzeug")]
-    public string Triebfahrzeug { get; set; }
+    public string? Triebfahrzeug { get; set; }
 
     [JsonProperty("triebfahrzeug_ist")]
-    public string TriebfahrzeugIst { get; set; }
+    public string? TriebfahrzeugIst { get; set; }
 
     [JsonProperty("uebergang_nach_zug_id")]
     public int? UebergangNachZugId { get; set; }
@@ -88,10 +88,10 @@ public class TrainPathMessage
     public int? UebergangVonZugId { get; set; }
 
     [JsonProperty("verkehrstage")]
-    public string Verkehrstage { get; set; }
+    public string? Verkehrstage { get; set; }
 
     [JsonProperty("verkehrstage_bin")]
-    public string VerkehrstageBin { get; set; }
+    public string? VerkehrstageBin { get; set; }
 
     [JsonProperty("vmax")]
     public int Vmax { get; set; }
@@ -100,16 +100,16 @@ public class TrainPathMessage
     public int VmaxIst { get; set; }
 
     [JsonProperty("wendezug")]
-    public string Wendezug { get; set; }
+    public string? Wendezug { get; set; }
 
     [JsonProperty("zug")]
-    public string Zug { get; set; }
+    public string? Zug { get; set; }
 
     [JsonProperty("zuggattung")]
-    public string Zuggattung { get; set; }
+    public string? Zuggattung { get; set; }
 
     [JsonProperty("zuggattung_id")]
-    public string ZuggattungId { get; set; }
+    public string? ZuggattungId { get; set; }
 
     [JsonProperty("zug_id")]
     public int ZugId { get; set; }

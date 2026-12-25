@@ -25,7 +25,7 @@ public class CommandLineArgs
         longName: "settings-path",
         Required = false,
         HelpText = "File path to the settings file.")]
-    public string SettingsPath { get; set; }
+    public string? SettingsPath { get; set; }
 
     #endregion Public Properties
 }

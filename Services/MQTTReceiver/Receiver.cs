@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using EBuEf2IVU.Shareds.Commons.EventsArgs;
@@ -21,13 +22,13 @@ public class Receiver
     private readonly IMqttClient mqttClient;
     private readonly MqttClientFactory mqttFactory;
 
-    private string address;
+    private string? address;
     private bool isDisposed;
-    private string messageType;
-    private MqttClientOptions mqttClientOptions;
-    private Task receiverTask;
-    private AsyncRetryPolicy retryPolicy;
-    private string topic;
+    private string? messageType;
+    private MqttClientOptions? mqttClientOptions;
+    private Task? receiverTask;
+    private AsyncRetryPolicy retryPolicy = Policy.Handle<Exception>().RetryAsync(0);
+    private string? topic;
 
     #endregion Private Fields
 
@@ -47,7 +48,7 @@ public class Receiver
 
     #region Public Events
 
-    public event EventHandler<MessageReceivedArgs> MessageReceivedEvent;
+    public event EventHandler<MessageReceivedArgs>? MessageReceivedEvent;
 
     #endregion Public Events
 
@@ -76,8 +77,11 @@ public class Receiver
         return receiverTask;
     }
 
-    public void Initialize(string host, int? port, string topic, int? retryTime, string messageType)
+    public void Initialize(string? host, int? port, string? topic, int? retryTime, string messageType)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(host);
+        ArgumentException.ThrowIfNullOrWhiteSpace(topic);
+
         this.topic = topic;
         this.messageType = messageType;
 
@@ -114,14 +118,15 @@ public class Receiver
     {
         if (!isDisposed)
         {
+            // Set first, disposing the client may wake up a running receiver.
+            isDisposed = true;
+
             if (isDisposing)
             {
                 StopTask();
 
                 mqttClient.Dispose();
             }
-
-            isDisposed = true;
         }
     }
 
@@ -157,35 +162,73 @@ public class Receiver
         }
     }
 
+    // Runs until the connection is lost or the receiver is cancelled. A lost connection is thrown
+    // as an exception, so that the retry policy connects and subscribes again.
     private async Task RunReceiverAsync(CancellationToken cancellationToken)
     {
-        // The client stays connected across sessions, a second connect would fail forever.
-        if (!mqttClient.IsConnected)
+        if (isDisposed)
         {
-            await mqttClient.ConnectAsync(
-                options: mqttClientOptions,
-                cancellationToken: cancellationToken);
+            return;
         }
 
-        var mqttSubscribeOptions = mqttFactory.CreateSubscribeOptionsBuilder()
-            .WithTopicFilter(f => f.WithTopic(topic))
-            .Build();
+        var disconnection = new TaskCompletionSource<Exception?>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        await mqttClient.SubscribeAsync(
-            options: mqttSubscribeOptions,
-            cancellationToken: cancellationToken);
-
-        if (logger.IsEnabled(LogLevel.Debug))
+        Func<MqttClientDisconnectedEventArgs, Task> onDisconnected = e =>
         {
-            logger.LogDebug(
-                "MQTT receiver is subscribed on {address} (topic {topic}) for messages of type {type}.",
-                address,
-                topic,
-                messageType);
+            disconnection.TrySetResult(e.Exception);
+
+            return Task.CompletedTask;
+        };
+
+        // Attached before connecting, so that no disconnection can get lost.
+        mqttClient.DisconnectedAsync += onDisconnected;
+
+        try
+        {
+            // The client stays connected across sessions, a second connect would fail forever.
+            if (!mqttClient.IsConnected)
+            {
+                await mqttClient.ConnectAsync(
+                    options: mqttClientOptions,
+                    cancellationToken: cancellationToken);
+            }
+
+            var mqttSubscribeOptions = mqttFactory.CreateSubscribeOptionsBuilder()
+                .WithTopicFilter(f => f.WithTopic(topic))
+                .Build();
+
+            await mqttClient.SubscribeAsync(
+                options: mqttSubscribeOptions,
+                cancellationToken: cancellationToken);
+
+            if (logger.IsEnabled(LogLevel.Debug))
+            {
+                logger.LogDebug(
+                    "MQTT receiver is subscribed on {address} (topic {topic}) for messages of type {type}.",
+                    address,
+                    topic,
+                    messageType);
+            }
+
+            var exception = await disconnection.Task.WaitAsync(cancellationToken);
+
+            // Without retry time, the retry policy does not log anything.
+            logger.LogWarning(
+                exception,
+                "The connection to the MQTT broker {address} has been lost.",
+                address);
+
+            throw new IOException(
+                message: $"The connection to the MQTT broker {address} has been lost.",
+                innerException: exception);
+        }
+        finally
+        {
+            mqttClient.DisconnectedAsync -= onDisconnected;
         }
     }
 
-    private void SendMessageReceived(MqttApplicationMessage message)
+    private void SendMessageReceived(MqttApplicationMessage? message)
     {
         var content = message?.ConvertPayloadToString();
 

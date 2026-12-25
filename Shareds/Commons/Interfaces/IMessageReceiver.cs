@@ -9,7 +9,7 @@ public interface IMessageReceiver
 {
     #region Public Events
 
-    event EventHandler<MessageReceivedArgs> MessageReceivedEvent;
+    event EventHandler<MessageReceivedArgs>? MessageReceivedEvent;
 
     #endregion Public Events
 

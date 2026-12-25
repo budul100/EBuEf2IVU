@@ -15,15 +15,15 @@ public class IntToBooleanConverter
         return result;
     }
 
-    public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+    public override object ReadJson(JsonReader reader, Type objectType, object? existingValue, JsonSerializer serializer)
     {
         var value = reader.Value;
 
         return !string.IsNullOrWhiteSpace(value?.ToString())
-            && value.Equals("1");
+            && "1".Equals(value);
     }
 
-    public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+    public override void WriteJson(JsonWriter writer, object? value, JsonSerializer serializer)
     {
         throw new NotImplementedException();
     }

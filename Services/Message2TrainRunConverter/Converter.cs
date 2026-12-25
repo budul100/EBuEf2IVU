@@ -21,9 +21,9 @@ public class Converter(IConfiguration config)
 
     #region Public Methods
 
-    public IEnumerable<TrainRun> Convert(IEnumerable<TrainPathMessage> messages)
+    public IEnumerable<TrainRun> Convert(IEnumerable<TrainPathMessage>? messages)
     {
-        if (messages.AnyItem())
+        if (messages is not null && messages.AnyItem())
         {
             var trainGroups = messages
                 .GroupBy(m => m.ZugId).ToArray();
@@ -64,9 +64,9 @@ public class Converter(IConfiguration config)
         }
     }
 
-    private TrainRun GetTrainRun(IEnumerable<TrainPathMessage> messages)
+    private TrainRun? GetTrainRun(IEnumerable<TrainPathMessage> messages)
     {
-        var result = default(TrainRun);
+        var result = default(TrainRun?);
 
         var positions = GetPositions(messages).ToArray();
 

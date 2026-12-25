@@ -29,16 +29,23 @@ public class Sender(ILogger<Sender> logger)
 
     private readonly ConcurrentQueue<IEnumerable<TrainRun>> importsQueue = new();
 
-    private Func<TrainPathImportWebFacadeChannel> channelProvider;
-    private TrainRun2ImportPaths converter;
-    private IEnumerable<string> ignoreTrainTypes;
+    private Func<TrainPathImportWebFacadeChannel>? channelProvider;
+    private TrainRun2ImportPaths? converter;
+    private IEnumerable<string>? ignoreTrainTypes;
     private bool logRequests;
-    private AsyncRetryPolicy retryPolicy;
-    private Task senderTask;
-    private (DateTime IVUDatum, string SessionKey)? session;
+    private AsyncRetryPolicy retryPolicy = Policy.Handle<Exception>().RetryAsync(0);
+    private Task? senderTask;
+    private (DateTime IVUDatum, string? SessionKey)? session;
     private int? timeoutInSecs;
 
     #endregion Private Fields
+
+    #region Private Properties
+
+    private TrainRun2ImportPaths Converter => converter
+        ?? throw new InvalidOperationException("The sender has not been initialized.");
+
+    #endregion Private Properties
 
     #region Public Methods
 
@@ -46,7 +53,7 @@ public class Sender(ILogger<Sender> logger)
     {
         var filtereds = trainRuns
             .Where(r => r != default
-                && (!ignoreTrainTypes.AnyItem() || !ignoreTrainTypes.Contains(r.Zuggattung))).ToArray();
+                && (ignoreTrainTypes?.Contains(r.Zuggattung) != true)).ToArray();
 
         if (filtereds.AnyItem())
         {
@@ -60,7 +67,7 @@ public class Sender(ILogger<Sender> logger)
         {
             cancellationToken.Register(StopTask);
 
-            senderTask = retryPolicy?.ExecuteAsync(
+            senderTask = retryPolicy.ExecuteAsync(
                 action: RunSenderAsync,
                 cancellationToken: cancellationToken);
         }
@@ -68,12 +75,14 @@ public class Sender(ILogger<Sender> logger)
         return senderTask;
     }
 
-    public void Initialize(string host, int port, bool isHttps, string username, string password, string path,
-        int? retryTime, int? timeoutInSecs, string infrastructureManager, string orderingTransportationCompany,
-        string stoppingReasonStop, string stoppingReasonPass, string trainPathStateRun, string trainPathStateAltered,
-        string trainPathStateCancelled, string importProfile, IEnumerable<string> ignoreTrainTypes,
-        IEnumerable<string> locationShortnames, bool logRequests)
+    public void Initialize(string? host, int port, bool isHttps, string? username, string? password, string? path,
+        int? retryTime, int? timeoutInSecs, string? infrastructureManager, string? orderingTransportationCompany,
+        string? stoppingReasonStop, string? stoppingReasonPass, string? trainPathStateRun, string? trainPathStateAltered,
+        string? trainPathStateCancelled, string? importProfile, IEnumerable<string>? ignoreTrainTypes,
+        bool logRequests)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(host);
+
         this.ignoreTrainTypes = ignoreTrainTypes;
         this.logRequests = logRequests;
         this.timeoutInSecs = timeoutInSecs;
@@ -86,8 +95,7 @@ public class Sender(ILogger<Sender> logger)
             trainPathStateRun: trainPathStateRun.GetTrainPathState(),
             trainPathStateAltered: trainPathStateAltered.GetTrainPathState(),
             trainPathStateCancelled: trainPathStateCancelled.GetTrainPathState(),
-            importProfile: importProfile,
-            locationShortnames: locationShortnames);
+            importProfile: importProfile);
 
         var endpoint = new WcfEndpoint(
             host: host,
@@ -133,7 +141,12 @@ public class Sender(ILogger<Sender> logger)
         }
     }
 
-    public void SetSession(DateTime ivuDatum, string sessionKey)
+    public void SetLocationShortnames(IEnumerable<string>? locationShortnames)
+    {
+        Converter.SetLocationShortnames(locationShortnames);
+    }
+
+    public void SetSession(DateTime ivuDatum, string? sessionKey)
     {
         var newSession = (ivuDatum, sessionKey);
 
@@ -145,7 +158,7 @@ public class Sender(ILogger<Sender> logger)
                 importsQueue.Clear();
             }
 
-            converter.Initialize(
+            Converter.Initialize(
                 ivuDatum: ivuDatum,
                 sessionKey: sessionKey);
 
@@ -196,9 +209,9 @@ public class Sender(ILogger<Sender> logger)
         {
             if (session.HasValue && !importsQueue.IsEmpty)
             {
-                importsQueue.TryPeek(out var currentImport);
-
-                var currentPaths = converter.Convert(currentImport);
+                var currentPaths = importsQueue.TryPeek(out var currentImport)
+                    ? Converter.Convert(currentImport)
+                    : default;
 
                 if (currentPaths != default)
                 {
@@ -220,7 +233,10 @@ public class Sender(ILogger<Sender> logger)
                         }
                     }
 
-                    using var channel = channelProvider();
+                    var provider = channelProvider
+                        ?? throw new InvalidOperationException("The sender has not been initialized.");
+
+                    using var channel = provider();
 
                     if (timeoutInSecs.HasValue)
                     {

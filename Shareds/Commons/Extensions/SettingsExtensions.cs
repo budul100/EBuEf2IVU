@@ -3,6 +3,7 @@ using System.IO;
 using System.Reflection;
 using EBuEf2IVU.Shareds.Commons.Enums;
 using EBuEf2IVU.Shareds.Commons.Settings;
+using Microsoft.Extensions.Configuration;
 using StringExtensions;
 
 namespace EBuEf2IVU.Shareds.Commons.Extensions;
@@ -17,9 +18,9 @@ public static class SettingsExtensions
 
     #region Public Methods
 
-    public static string GetDBConnectionString(this EBuEfDBConnectorSettings settings)
+    public static string? GetDBConnectionString(this EBuEfDBConnectorSettings? settings)
     {
-        var result = default(string);
+        var result = default(string?);
 
         if (!Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBHost).IsEmpty()
             && !Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBName).IsEmpty()
@@ -42,7 +43,7 @@ public static class SettingsExtensions
         return result;
     }
 
-    public static string GetIVUAppServerHost<T>(this T settings)
+    public static string? GetIVUAppServerHost<T>(this T? settings)
         where T : ConnectorIVUBase
     {
         var result = Environment.GetEnvironmentVariable(ConnectorIVUBase.EnvironmentHost);
@@ -55,7 +56,7 @@ public static class SettingsExtensions
         return result;
     }
 
-    public static int GetIVUAppServerPort<T>(this T settings)
+    public static int GetIVUAppServerPort<T>(this T? settings)
         where T : ConnectorIVUBase
     {
         var result = default(int?);
@@ -75,7 +76,7 @@ public static class SettingsExtensions
         return result ?? ConnectorIVUBase.IVUAppServerPortDefault;
     }
 
-    public static string GetIVUIFServerEndpoint(this RealtimeSenderSettings settings)
+    public static string? GetIVUIFServerEndpoint(this RealtimeSenderSettings? settings)
     {
         var result = Environment.GetEnvironmentVariable(RealtimeSenderSettings.EnvironmentIVUIFEndpoint);
 
@@ -87,7 +88,7 @@ public static class SettingsExtensions
         return result;
     }
 
-    public static string GetMCHost<T>(this T settings, string variableName)
+    public static string? GetMCHost<T>(this T? settings, string variableName)
         where T : ConnectorEBuEfBase
     {
         var result = Environment.GetEnvironmentVariable(variableName);
@@ -100,7 +101,7 @@ public static class SettingsExtensions
         return result;
     }
 
-    public static int GetMCPort<T>(this T settings, string variableName, int defaultPort)
+    public static int GetMCPort<T>(this T? settings, string variableName, int defaultPort)
         where T : ConnectorEBuEfBase
     {
         var result = default(int?);
@@ -120,7 +121,7 @@ public static class SettingsExtensions
         return result ?? defaultPort;
     }
 
-    public static string GetMQTTHost<T>(this T settings, string variableName)
+    public static string? GetMQTTHost<T>(this T? settings, string variableName)
         where T : ConnectorEBuEfBase
     {
         var result = Environment.GetEnvironmentVariable(variableName);
@@ -133,7 +134,7 @@ public static class SettingsExtensions
         return result;
     }
 
-    public static int? GetMQTTPort<T>(this T settings, string variableName)
+    public static int? GetMQTTPort<T>(this T? settings, string variableName)
         where T : ConnectorEBuEfBase
     {
         var result = default(int?);
@@ -153,7 +154,7 @@ public static class SettingsExtensions
         return result;
     }
 
-    public static string GetMQTTTopic<T>(this T settings, string variableName)
+    public static string? GetMQTTTopic<T>(this T? settings, string variableName)
         where T : ConnectorEBuEfBase
     {
         var result = Environment.GetEnvironmentVariable(variableName);
@@ -166,7 +167,16 @@ public static class SettingsExtensions
         return result;
     }
 
-    public static ServiceType? GetServiceType(this CommandLineArgs args)
+    public static T GetRequiredSettings<T>(this IConfiguration configuration, string sectionName)
+        where T : class
+    {
+        var result = configuration.GetSection(sectionName).Get<T>()
+            ?? throw new ApplicationException($"The settings section '{sectionName}' is missing.");
+
+        return result;
+    }
+
+    public static ServiceType? GetServiceType(this CommandLineArgs? args)
     {
         var result = default(ServiceType?);
 
@@ -195,7 +205,7 @@ public static class SettingsExtensions
         return result;
     }
 
-    public static string GetSettingsPath(this CommandLineArgs args)
+    public static string GetSettingsPath(this CommandLineArgs? args)
     {
         var path = default(string);
 
@@ -214,7 +224,7 @@ public static class SettingsExtensions
         if (!File.Exists(path))
         {
             var combinedPath = Path.Combine(
-                path1: Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location),
+                path1: Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? string.Empty,
                 path2: path);
 
             if (File.Exists(combinedPath))
@@ -233,7 +243,7 @@ public static class SettingsExtensions
         return result;
     }
 
-    public static bool IsIVUAppServerHttps<T>(this T settings)
+    public static bool IsIVUAppServerHttps<T>(this T? settings)
         where T : ConnectorIVUBase
     {
         var result = default(bool?);
@@ -253,7 +263,7 @@ public static class SettingsExtensions
         return result ?? false;
     }
 
-    public static bool UseMulticast<T>(this T settings, string variableName)
+    public static bool UseMulticast<T>(this T? settings, string variableName)
         where T : ConnectorEBuEfBase
     {
         var result = default(bool?);

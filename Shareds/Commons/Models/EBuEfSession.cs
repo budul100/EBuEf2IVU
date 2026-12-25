@@ -9,11 +9,11 @@ public class EBuEfSession
 
     public DateTime IVUDatum { get; set; }
 
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     public TimeSpan RealStart { get; set; }
 
-    public string SessionKey { get; set; }
+    public string? SessionKey { get; set; }
 
     public TimeSpan SessionStart { get; set; }
 

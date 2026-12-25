@@ -12,20 +12,20 @@ public abstract class ConnectorEBuEfBase
 
     #region Public Properties
 
-    public string Host { get; set; }
+    public string? Host { get; set; }
 
     public int? Port { get; set; }
 
     public int? RetryTime { get; set; }
 
     [Obsolete("This attribute has been replaced by the attribute " + nameof(Host) + ".")]
-    public string Server
+    public string? Server
     {
         get { return Host; }
         set { Host = value; }
     }
 
-    public string Topic { get; set; }
+    public string? Topic { get; set; }
 
     public bool UseMulticast { get; set; }
 

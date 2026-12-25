@@ -14,7 +14,7 @@ public class EBuEfDBConnectorSettings
 
     #region Public Properties
 
-    public string ConnectionString { get; set; }
+    public string? ConnectionString { get; set; }
 
     public int? RetryTime { get; set; }
 

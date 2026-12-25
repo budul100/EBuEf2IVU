@@ -27,9 +27,9 @@ public class Converter(IConfiguration config, ILogger<Converter> logger)
 
     #region Public Methods
 
-    public TrainLeg Convert(RealTimeMessage message)
+    public TrainLeg? Convert(RealTimeMessage message)
     {
-        var result = default(TrainLeg);
+        var result = default(TrainLeg?);
 
         if (message.SimulationsZeit.HasValue)
         {
@@ -58,7 +58,8 @@ public class Converter(IConfiguration config, ILogger<Converter> logger)
 
                 result = GetTrainLeg(
                     message: message,
-                    mapping: mapping);
+                    mapping: mapping,
+                    simulationTime: message.SimulationsZeit.Value);
             }
             else if (dateMin.HasValue)
             {
@@ -77,14 +78,15 @@ public class Converter(IConfiguration config, ILogger<Converter> logger)
 
     #region Private Methods
 
-    private static TrainLeg GetTrainLeg(RealTimeMessage message, InfrastructureMapping mapping)
+    private static TrainLeg GetTrainLeg(RealTimeMessage message, InfrastructureMapping? mapping,
+        DateTime simulationTime)
     {
         var ebuefZeitVon = mapping != default
             ? TimeSpan.FromSeconds(mapping.EBuEfVonVerschiebungSekunden.ToInt(provider: CultureInfo.InvariantCulture))
             : default;
 
         var ebuefZeitpunktVon = mapping != default
-            ? message.SimulationsZeit.Value.Add(ebuefZeitVon).TimeOfDay
+            ? simulationTime.Add(ebuefZeitVon).TimeOfDay
             : default;
 
         var ebuefZeitNach = mapping != default
@@ -92,7 +94,7 @@ public class Converter(IConfiguration config, ILogger<Converter> logger)
             : default;
 
         var ebuefZeitpunktNach = mapping != default
-            ? message.SimulationsZeit.Value.Add(ebuefZeitNach).TimeOfDay
+            ? simulationTime.Add(ebuefZeitNach).TimeOfDay
             : default;
 
         var ivuShift = mapping != default
@@ -100,10 +102,12 @@ public class Converter(IConfiguration config, ILogger<Converter> logger)
             : default;
 
         var ivuZeit = mapping != default
-            ? message.SimulationsZeit.Value.Add(ivuShift).TimeOfDay
-            : message.SimulationsZeit.Value.TimeOfDay;
+            ? simulationTime.Add(ivuShift).TimeOfDay
+            : simulationTime.TimeOfDay;
 
-        var fahrzeuge = new[] { message.Decoder?.ToString(CultureInfo.InvariantCulture) };
+        string[] fahrzeuge = message.Decoder is null
+            ? []
+            : [message.Decoder];
 
         var result = new TrainLeg
         {

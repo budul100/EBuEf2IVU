@@ -28,6 +28,60 @@ public class WorkerTests
     #region Public Methods
 
     [Fact]
+    public async Task ExecuteAsync_ReceiverFaults_StopsHost()
+    {
+        var stateHandlerMock = GetStateHandlerMock(StateType.IsRunning);
+        var databaseConnectorMock = GetDatabaseConnectorMock();
+
+        var failure = Task.FromException(new IOException("Connection lost."));
+
+        var multicastReceiverMock = new Mock<IMulticastReceiver>();
+        multicastReceiverMock
+            .Setup(m => m.ExecuteAsync(It.IsAny<CancellationToken>()))
+            .Returns(failure);
+        var mqttReceiverMock = new Mock<IMQTTReceiver>();
+        mqttReceiverMock
+            .Setup(m => m.ExecuteAsync(It.IsAny<CancellationToken>()))
+            .Returns(failure);
+
+        var settingsPath = Path.GetFullPath(SettingsPath);
+
+        using var host = Host
+            .CreateDefaultBuilder()
+            .GetHostBuilder()
+            .ConfigureAppConfiguration((_, config) => config.ConfigureAppConfiguration(settingsPath))
+            .ConfigureServices(services => ConfigureServices(services, databaseConnectorMock, stateHandlerMock, multicastReceiverMock.Object, mqttReceiverMock.Object))
+            .Build();
+
+        var lifetime = host.Services.GetRequiredService<IHostApplicationLifetime>();
+        var stopping = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        lifetime.ApplicationStopping.Register(() => stopping.TrySetResult());
+
+        var previousExitCode = Environment.ExitCode;
+
+        try
+        {
+            await host.StartAsync(TestContext.Current.CancellationToken);
+
+            await stopping.Task.WaitAsync(
+                timeout: TimeSpan.FromSeconds(5),
+                cancellationToken: TestContext.Current.CancellationToken);
+
+            Assert.Equal(1, Environment.ExitCode);
+
+            // The host rethrows the failure of the worker when stopping.
+            var exception = await Record.ExceptionAsync(() => host.StopAsync(TestContext.Current.CancellationToken));
+
+            Assert.IsType<IOException>(exception);
+        }
+        finally
+        {
+            // The failing worker sets the exit code of the test process.
+            Environment.ExitCode = previousExitCode;
+        }
+    }
+
+    [Fact]
     public void SessionChanged_RepeatedPreparation_ImportsOncePerSession()
     {
         var stateHandlerMock = GetStateHandlerMock();
@@ -150,6 +204,12 @@ public class WorkerTests
         trainPathSenderMock.Verify(
             s => s.SetSession(DateTime.Today, secondSessionKey),
             Times.AtLeastOnce);
+        databaseConnectorMock.Verify(
+            m => m.GetLocationShortnamesAsync(It.IsAny<IEnumerable<string>>()),
+            Times.Exactly(2));
+        trainPathSenderMock.Verify(
+            s => s.SetLocationShortnames(It.IsAny<IEnumerable<string>>()),
+            Times.Exactly(2));
 
         await host.StopAsync(TestContext.Current.CancellationToken);
     }

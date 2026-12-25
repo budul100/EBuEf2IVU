@@ -119,7 +119,7 @@ public class WorkerTests
         services.AddSingleton(crewCheckerMock.Object);
     }
 
-    private static Mock<ICrewChecker> GetCrewCheckerMock(Action getCrewingElements = default)
+    private static Mock<ICrewChecker> GetCrewCheckerMock(Action? getCrewingElements = default)
     {
         var crewingElementsMock = new List<CrewingElement> { Mock.Of<CrewingElement>() };
 
@@ -128,7 +128,7 @@ public class WorkerTests
         result
             .Setup(m => m.GetCrewingElementsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
             .Callback(() => getCrewingElements?.Invoke())
-            .Returns(Task.FromResult((IEnumerable<CrewingElement>)crewingElementsMock));
+            .ReturnsAsync(crewingElementsMock);
 
         return result;
     }

@@ -35,10 +35,10 @@ internal static class SerializerExtensions
 
     #region Private Methods
 
-    private static string Serialize<T>(this T content)
+    private static string? Serialize<T>(this T content)
         where T : class
     {
-        var result = default(string);
+        var result = default(string?);
 
         if (content != default)
         {

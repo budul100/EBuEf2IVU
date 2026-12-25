@@ -13,7 +13,7 @@ public interface IRealtimeSender
 
     void Add(IEnumerable<VehicleAllocation> trainAllocations);
 
-    void Add(TrainLeg trainLeg);
+    void Add(TrainLeg? trainLeg);
 
     Task ExecuteAsync(CancellationToken cancellationToken);
 

@@ -21,9 +21,9 @@ public class StatusReceiverSettings
 
     #region Public Properties
 
-    public string StartPattern { get; set; }
+    public string? StartPattern { get; set; }
 
-    public string StatusPattern { get; set; }
+    public string? StatusPattern { get; set; }
 
     #endregion Public Properties
 }

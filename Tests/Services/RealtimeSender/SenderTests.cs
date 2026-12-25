@@ -169,6 +169,8 @@ public class SenderTests
             TimeSpan.FromSeconds(5),
             TestContext.Current.CancellationToken);
 
+        Assert.NotNull(sentRequest);
+
         var message = Assert.Single(sentRequest.importRealTimeInfo1);
 
         Assert.Equal("123", message.tripNumber);

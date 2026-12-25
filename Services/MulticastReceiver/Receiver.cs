@@ -23,18 +23,18 @@ public class Receiver(ILogger<Receiver> logger)
 
     private readonly ILogger logger = logger;
 
-    private string address;
-    private string host;
-    private string messageType;
+    private string? address;
+    private string? host;
+    private string? messageType;
     private int port;
-    private Task receiverTask;
-    private AsyncRetryPolicy retryPolicy;
+    private Task? receiverTask;
+    private AsyncRetryPolicy retryPolicy = Policy.Handle<Exception>().RetryAsync(0);
 
     #endregion Private Fields
 
     #region Public Events
 
-    public event EventHandler<MessageReceivedArgs> MessageReceivedEvent;
+    public event EventHandler<MessageReceivedArgs>? MessageReceivedEvent;
 
     #endregion Public Events
 
@@ -54,8 +54,10 @@ public class Receiver(ILogger<Receiver> logger)
         return receiverTask;
     }
 
-    public void Initialize(string host, int port, int? retryTime, string messageType)
+    public void Initialize(string? host, int port, int? retryTime, string messageType)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(host);
+
         this.host = host;
         this.port = port;
 
@@ -84,10 +86,8 @@ public class Receiver(ILogger<Receiver> logger)
 
     private void OnRetry(Exception exception, TimeSpan reconnection)
     {
-        if (exception.GetType() == typeof(SocketException))
+        if (exception is SocketException socketException)
         {
-            var socketException = exception as SocketException;
-
             if (logger.IsEnabled(LogLevel.Error))
             {
                 logger.LogError(
@@ -130,7 +130,8 @@ public class Receiver(ILogger<Receiver> logger)
 
     private async Task RunReceiverAsync(CancellationToken cancellationToken)
     {
-        var multicastAddress = IPAddress.Parse(host);
+        // Set by Initialize, which validates it.
+        var multicastAddress = IPAddress.Parse(host!);
         var localEp = new IPEndPoint(
             address: IPAddress.Any,
             port: port);

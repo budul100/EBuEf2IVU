@@ -10,7 +10,7 @@ public interface IStateHandler
 {
     #region Public Events
 
-    event EventHandler<StateChangedArgs> SessionChangedEvent;
+    event EventHandler<StateChangedArgs>? SessionChangedEvent;
 
     #endregion Public Events
 
@@ -24,10 +24,10 @@ public interface IStateHandler
 
     Task ExecuteAsync(CancellationToken cancellationToken);
 
-    void Initialize(string host, int port, int? retryTime, string startPattern, string statusPattern);
+    void Initialize(string? host, int port, int? retryTime, string? startPattern, string? statusPattern);
 
-    void Initialize(string server, int? port, string topic, int? retryTime, string startPattern,
-        string statusPattern);
+    void Initialize(string? server, int? port, string? topic, int? retryTime, string? startPattern,
+        string? statusPattern);
 
     #endregion Public Methods
 }

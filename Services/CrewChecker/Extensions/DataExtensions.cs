@@ -10,7 +10,7 @@ internal static class DataExtensions
 {
     #region Public Methods
 
-    public static IEnumerable<CrewingElement> GetCrewingElements(this IEnumerable<tripAssignment> tripAssignments)
+    public static IEnumerable<CrewingElement> GetCrewingElements(this IEnumerable<tripAssignment>? tripAssignments)
     {
         var relevants = tripAssignments.IfAny()
             .Where(a => a?.employeeOrigin != default

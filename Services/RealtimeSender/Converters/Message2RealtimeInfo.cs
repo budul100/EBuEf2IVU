@@ -14,7 +14,7 @@ internal sealed class Message2RealtimeInfo(ILogger logger, string division)
 
     private const string EnvironmentComputer = "COMPUTERNAME";
 
-    private readonly string deviceID = Environment.GetEnvironmentVariable(EnvironmentComputer);
+    private readonly string? deviceID = Environment.GetEnvironmentVariable(EnvironmentComputer);
 
     private DateTime? ivuDatum;
     private TimeSpan sessionStart;
@@ -23,9 +23,9 @@ internal sealed class Message2RealtimeInfo(ILogger logger, string division)
 
     #region Public Methods
 
-    public RealtimeInfo Convert(VehicleAllocation allocation)
+    public RealtimeInfo? Convert(VehicleAllocation allocation)
     {
-        var result = default(RealtimeInfo);
+        var result = default(RealtimeInfo?);
 
         if (ivuDatum.HasValue)
         {
@@ -49,9 +49,9 @@ internal sealed class Message2RealtimeInfo(ILogger logger, string division)
         return result;
     }
 
-    public RealtimeInfo Convert(TrainLeg leg)
+    public RealtimeInfo? Convert(TrainLeg leg)
     {
-        var result = default(RealtimeInfo);
+        var result = default(RealtimeInfo?);
 
         if (ivuDatum.HasValue)
         {
@@ -85,10 +85,10 @@ internal sealed class Message2RealtimeInfo(ILogger logger, string division)
 
     #region Private Methods
 
-    private RealtimeInfo GetRealtimeInfo(int eventCode, int classifier, string tripNumber, DateTime timeStamp,
-        string stopArea, string track, IEnumerable<string> vehicles)
+    private RealtimeInfo? GetRealtimeInfo(int eventCode, int classifier, string? tripNumber, DateTime timeStamp,
+        string? stopArea, string? track, IEnumerable<string> vehicles)
     {
-        var result = default(RealtimeInfo);
+        var result = default(RealtimeInfo?);
 
         if (!string.IsNullOrWhiteSpace(stopArea))
         {

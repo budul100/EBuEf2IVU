@@ -98,7 +98,7 @@ public class SessionTests
         var databaseConnectorMock = new Mock<IDatabaseConnector>();
         databaseConnectorMock
             .Setup(c => c.GetEBuEfSessionAsync())
-            .Returns(Task.FromResult(new EBuEfSession { Status = StateType.IsRunning }));
+            .ReturnsAsync(new EBuEfSession { Status = StateType.IsRunning });
 
         var sessionStateHandler = new Services.StateHandler.Handler(
             logger: loggerMock.Object,

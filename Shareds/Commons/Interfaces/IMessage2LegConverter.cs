@@ -6,7 +6,7 @@ public interface IMessage2LegConverter
 {
     #region Public Methods
 
-    TrainLeg Convert(RealTimeMessage message);
+    TrainLeg? Convert(RealTimeMessage message);
 
     #endregion Public Methods
 }

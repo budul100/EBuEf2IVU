@@ -15,8 +15,8 @@ public abstract class Base
     #region Protected Methods
 
     protected static Mock<IDatabaseConnector> GetDatabaseConnectorMock(bool sendTrainRuns = false,
-        Action sessionCallback = default, Action trainRunsPlanCallback = default,
-        Action<TrainLeg> addRealtimeCallback = default, DateTime? ivuDatum = default)
+        Action? sessionCallback = default, Action? trainRunsPlanCallback = default,
+        Action<TrainLeg>? addRealtimeCallback = default, DateTime? ivuDatum = default)
     {
         var session = new EBuEfSession
         {
@@ -41,7 +41,7 @@ public abstract class Base
         result
             .Setup(m => m.GetEBuEfSessionAsync())
             .Callback(() => sessionCallback?.Invoke())
-            .Returns(Task.FromResult(session));
+            .ReturnsAsync(session);
 
         result
             .Setup(m => m.GetTrainRunsSessionAsync(
@@ -66,7 +66,7 @@ public abstract class Base
 
     // The Setup expressions below are never executed, they only describe calls for Moq (false positive of CA1873).
 #pragma warning disable CA1873
-    protected static Mock<ILogger<T>> GetLoggerMock<T>(Action errorCallback = default)
+    protected static Mock<ILogger<T>> GetLoggerMock<T>(Action? errorCallback = default)
     {
         var result = new Mock<ILogger<T>>();
 
@@ -81,7 +81,7 @@ public abstract class Base
                 It.IsAny<EventId>(),
                 It.IsAny<It.IsAnyType>(),
                 It.IsAny<SocketException>(),
-                (Func<It.IsAnyType, Exception, string>)It.IsAny<object>()))
+                (Func<It.IsAnyType, Exception?, string>)It.IsAny<object>()))
             .Callback(() => errorCallback?.Invoke());
 
         result
@@ -90,7 +90,7 @@ public abstract class Base
                 It.IsAny<EventId>(),
                 It.IsAny<It.IsAnyType>(),
                 It.IsAny<EntryPointNotFoundException>(),
-                (Func<It.IsAnyType, Exception, string>)It.IsAny<object>()))
+                (Func<It.IsAnyType, Exception?, string>)It.IsAny<object>()))
             .Callback(() => errorCallback?.Invoke());
 
         return result;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EBuEf2IVU.Services.Message2LegConverter.Settings;
+using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Settings;
 using Microsoft.Extensions.Configuration;
 
@@ -13,8 +14,7 @@ internal static class ConfigExtensions
     public static DateTime? GetDateMin(this IConfiguration configuration)
     {
         var result = configuration
-            .GetSection(RealtimeSenderSettings.SectionName)
-            .Get<RealtimeSenderSettings>().DateMin;
+            .GetRequiredSettings<RealtimeSenderSettings>(RealtimeSenderSettings.SectionName).DateMin;
 
         return result;
     }
@@ -22,8 +22,7 @@ internal static class ConfigExtensions
     public static IEnumerable<InfrastructureMapping> GetInfrastructureMappings(this IConfiguration configuration)
     {
         var result = configuration
-            .GetSection(nameof(InfrastructureMappings))
-            .Get<InfrastructureMappings>().InfrastructureMapping;
+            .GetRequiredSettings<InfrastructureMappings>(nameof(InfrastructureMappings)).InfrastructureMapping;
 
         return result;
     }

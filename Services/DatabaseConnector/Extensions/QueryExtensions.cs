@@ -20,8 +20,10 @@ internal static class QueryExtensions
         return result;
     }
 
-    public static DayOfWeek GetWochentag(this string bitmask)
+    public static DayOfWeek GetWochentag(this string? bitmask)
     {
+        ArgumentNullException.ThrowIfNull(bitmask);
+
         var bits = bitmask.ToCharArray();
 
         var index = 0;

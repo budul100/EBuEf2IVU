@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -25,6 +26,60 @@ public class WorkerTests
     #endregion Private Fields
 
     #region Public Methods
+
+    [Fact]
+    public async Task ExecuteAsync_ReceiverFaults_StopsHost()
+    {
+        var stateHandlerMock = GetStateHandlerMock(StateType.IsRunning);
+        var databaseConnectorMock = GetDatabaseConnectorMock();
+
+        var failure = Task.FromException(new IOException("Connection lost."));
+
+        var multicastReceiverMock = new Mock<IMulticastReceiver>();
+        multicastReceiverMock
+            .Setup(m => m.ExecuteAsync(It.IsAny<CancellationToken>()))
+            .Returns(failure);
+        var mqttReceiverMock = new Mock<IMQTTReceiver>();
+        mqttReceiverMock
+            .Setup(m => m.ExecuteAsync(It.IsAny<CancellationToken>()))
+            .Returns(failure);
+
+        var settingsPath = Path.GetFullPath(SettingsPath);
+
+        using var host = Host
+            .CreateDefaultBuilder()
+            .GetHostBuilder()
+            .ConfigureAppConfiguration((_, config) => config.ConfigureAppConfiguration(settingsPath))
+            .ConfigureServices(services => ConfigureServices(services, databaseConnectorMock, stateHandlerMock, multicastReceiverMock.Object, mqttReceiverMock.Object))
+            .Build();
+
+        var lifetime = host.Services.GetRequiredService<IHostApplicationLifetime>();
+        var stopping = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        lifetime.ApplicationStopping.Register(() => stopping.TrySetResult());
+
+        var previousExitCode = Environment.ExitCode;
+
+        try
+        {
+            await host.StartAsync(TestContext.Current.CancellationToken);
+
+            await stopping.Task.WaitAsync(
+                timeout: TimeSpan.FromSeconds(5),
+                cancellationToken: TestContext.Current.CancellationToken);
+
+            Assert.Equal(1, Environment.ExitCode);
+
+            // The host rethrows the failure of the worker when stopping.
+            var exception = await Record.ExceptionAsync(() => host.StopAsync(TestContext.Current.CancellationToken));
+
+            Assert.IsType<IOException>(exception);
+        }
+        finally
+        {
+            // The failing worker sets the exit code of the test process.
+            Environment.ExitCode = previousExitCode;
+        }
+    }
 
     [Fact]
     public async Task MessageReceived_ActualTime_AddsRealtimeToDatabase()
@@ -59,6 +114,8 @@ public class WorkerTests
             multicastReceiver.Raise(m => m.MessageReceivedEvent += null, new MessageReceivedArgs(messageContent));
 
             await Task.Delay(1000, CancellationToken.None);
+
+            Assert.NotNull(legReceived);
 
             Assert.Equal("1", legReceived.EBuEfGleisVon);
             Assert.Equal("2", legReceived.EBuEfGleisNach);
@@ -113,6 +170,61 @@ public class WorkerTests
             await host.StopAsync(CancellationToken.None);
             host.Dispose();
         }
+    }
+
+    [Theory]
+    [InlineData("OTHER", StateType.InPreparation)]
+    [InlineData("OTHER", StateType.IsRunning)]
+    [InlineData("SESSION", StateType.InPreparation)]
+    public async Task SessionChanged_RestartWithoutEnd_SendsAllocationsAgain(string secondSessionKey,
+        StateType secondState)
+    {
+        var stateHandlerMock = GetStateHandlerMock();
+        var databaseConnectorMock = GetDatabaseConnectorMock();
+        var realtimeSenderMock = new Mock<IRealtimeSender>();
+
+        var session = new EBuEfSession
+        {
+            IVUDatum = DateTime.Today,
+            SessionKey = "SESSION",
+        };
+        databaseConnectorMock
+            .Setup(m => m.GetEBuEfSessionAsync())
+            .ReturnsAsync(() => session);
+        databaseConnectorMock
+            .Setup(m => m.GetVehicleAllocationsAsync())
+            .ReturnsAsync([new VehicleAllocation()]);
+
+        var settingsPath = Path.GetFullPath(SettingsPath);
+
+        using var host = Host
+            .CreateDefaultBuilder()
+            .GetHostBuilder()
+            .ConfigureAppConfiguration((_, config) => config.ConfigureAppConfiguration(settingsPath))
+            .ConfigureServices(services =>
+            {
+                ConfigureServices(services, databaseConnectorMock, stateHandlerMock, Mock.Of<IMulticastReceiver>(), Mock.Of<IMQTTReceiver>());
+                services.AddSingleton(realtimeSenderMock.Object);
+            })
+            .Build();
+
+        await host.StartAsync(TestContext.Current.CancellationToken);
+        await Task.Delay(500, TestContext.Current.CancellationToken);
+
+        stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
+
+        session = new EBuEfSession
+        {
+            IVUDatum = DateTime.Today,
+            SessionKey = secondSessionKey,
+        };
+        stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(secondState));
+
+        realtimeSenderMock.Verify(
+            s => s.Add(It.IsAny<IEnumerable<VehicleAllocation>>()),
+            Times.Exactly(2));
+
+        await host.StopAsync(TestContext.Current.CancellationToken);
     }
 
     [Fact]

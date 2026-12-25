@@ -9,7 +9,7 @@ internal sealed record RealtimeInfo
 
     public required int Classifier { get; init; }
 
-    public required string DeviceId { get; init; }
+    public required string? DeviceId { get; init; }
 
     public required string Division { get; init; }
 
@@ -19,9 +19,9 @@ internal sealed record RealtimeInfo
 
     public required long TimeStamp { get; init; }
 
-    public required string Track { get; init; }
+    public required string? Track { get; init; }
 
-    public required string TripNumber { get; init; }
+    public required string? TripNumber { get; init; }
 
     public required IReadOnlyList<string> Vehicles { get; init; }
 

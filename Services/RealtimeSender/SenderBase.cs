@@ -27,11 +27,18 @@ public abstract class SenderBase(ILogger logger)
     private readonly ILogger logger = logger;
     private readonly ConcurrentQueue<RealtimeInfo> messagesQueue = new();
 
-    private Message2RealtimeInfo converter;
-    private AsyncRetryPolicy retryPolicy;
-    private Task senderTask;
+    private Message2RealtimeInfo? converter;
+    private AsyncRetryPolicy retryPolicy = Policy.Handle<Exception>().RetryAsync(0);
+    private Task? senderTask;
 
     #endregion Private Fields
+
+    #region Private Properties
+
+    private Message2RealtimeInfo Converter => converter
+        ?? throw new InvalidOperationException("The sender has not been initialized.");
+
+    #endregion Private Properties
 
     #region Public Methods
 
@@ -39,7 +46,7 @@ public abstract class SenderBase(ILogger logger)
     {
         foreach (var allocation in trainAllocations)
         {
-            var message = converter.Convert(
+            var message = Converter.Convert(
                 allocation: allocation);
 
             if (message != default)
@@ -49,11 +56,11 @@ public abstract class SenderBase(ILogger logger)
         }
     }
 
-    public void Add(TrainLeg trainLeg)
+    public void Add(TrainLeg? trainLeg)
     {
         if (trainLeg != default)
         {
-            var message = converter.Convert(
+            var message = Converter.Convert(
                 leg: trainLeg);
 
             if (message != default)
@@ -69,7 +76,7 @@ public abstract class SenderBase(ILogger logger)
         {
             cancellationToken.Register(StopTask);
 
-            senderTask = retryPolicy?.ExecuteAsync(
+            senderTask = retryPolicy.ExecuteAsync(
                 action: RunSenderAsync,
                 cancellationToken: cancellationToken);
         }
@@ -106,7 +113,7 @@ public abstract class SenderBase(ILogger logger)
 
     public void SetSession(DateTime ivuDatum, TimeSpan sessionStart)
     {
-        converter.Initialize(
+        Converter.Initialize(
             ivuDatum: ivuDatum,
             sessionStart: sessionStart);
     }
@@ -117,7 +124,7 @@ public abstract class SenderBase(ILogger logger)
 
     private protected abstract void InitializeTransport(RealtimeSenderSettings settings);
 
-    private protected abstract Task<IEnumerable<ImportError>> SendAsync(RealtimeInfo info);
+    private protected abstract Task<IEnumerable<ImportError>?> SendAsync(RealtimeInfo info);
 
     #endregion Private Protected Methods
 

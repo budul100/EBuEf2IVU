@@ -5,7 +5,7 @@ public interface IMulticastReceiver
 {
     #region Public Methods
 
-    void Initialize(string host, int port, int? retryTime, string messageType);
+    void Initialize(string? host, int port, int? retryTime, string messageType);
 
     #endregion Public Methods
 }

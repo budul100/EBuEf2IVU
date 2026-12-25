@@ -9,13 +9,13 @@ public class TrainRun
 
     public TimeSpan? Abfahrt { get; set; }
 
-    public string Bemerkungen { get; set; }
+    public string? Bemerkungen { get; set; }
 
     public bool IstGeaendert { get; set; }
 
-    public IEnumerable<TrainPosition> Positions { get; set; }
+    public IEnumerable<TrainPosition> Positions { get; set; } = [];
 
-    public string Zuggattung { get; set; }
+    public string? Zuggattung { get; set; }
 
     public int ZugId { get; set; }
 

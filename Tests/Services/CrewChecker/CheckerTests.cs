@@ -32,8 +32,9 @@ public class CheckerTests
 
         var checker = CreateChecker(channelMock);
 
+        // The null entry is intentional, the checker has to skip it.
         await Assert.ThrowsAsync<CommunicationException>(() => checker.GetCrewingElementsAsync(
-            tripNumbers: ["15521", "ABC", "", default, "15521"],
+            tripNumbers: ["15521", "ABC", "", default(string?)!, "15521"],
             date: new DateTime(2024, 01, 11),
             cancellationToken: TestContext.Current.CancellationToken));
     }
@@ -60,8 +61,9 @@ public class CheckerTests
         var checker = CreateChecker(new exportCrewAssignmentsResponse { tripAssignment = [] },
             out _, out var channelMock);
 
+        // The null entry is intentional, the checker has to skip it.
         var result = await checker.GetCrewingElementsAsync(
-            tripNumbers: ["", " ", default],
+            tripNumbers: ["", " ", default(string?)!],
             date: new DateTime(2024, 01, 11),
             cancellationToken: TestContext.Current.CancellationToken);
 
@@ -78,8 +80,9 @@ public class CheckerTests
         var checker = CreateChecker(new exportCrewAssignmentsResponse { tripAssignment = [] },
             out var sentRequests, out var channelMock);
 
+        // The null entry is intentional, the checker has to skip it.
         var result = await checker.GetCrewingElementsAsync(
-            tripNumbers: ["15521", "ABC", "", default, "15521"],
+            tripNumbers: ["15521", "ABC", "", default(string?)!, "15521"],
             date: new DateTime(2024, 01, 11),
             cancellationToken: TestContext.Current.CancellationToken);
 

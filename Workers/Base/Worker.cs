@@ -27,7 +27,7 @@ public abstract class Worker
     protected readonly ILogger logger;
     protected readonly IStateHandler sessionStateHandler;
 
-    protected EBuEfSession ebuefSession;
+    protected EBuEfSession? ebuefSession;
     protected DateTime ivuDatum = DateTime.Today;
     protected DateTime sessionStart = DateTime.Now;
 
@@ -35,7 +35,8 @@ public abstract class Worker
 
     #region Private Fields
 
-    private CancellationTokenSource sessionCancellationTokenSource;
+    private StateType previousStateType;
+    private CancellationTokenSource? sessionCancellationTokenSource;
 
     #endregion Private Fields
 
@@ -44,9 +45,10 @@ public abstract class Worker
     protected Worker(IConfiguration config, IStateHandler sessionStateHandler, IDatabaseConnector databaseConnector,
         ILogger logger)
     {
-        var assemblyInfo = Assembly.GetEntryAssembly().GetName();
+        var assembly = Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly();
+        var assemblyInfo = assembly.GetName();
 
-        var version = $"{assemblyInfo.Version.Major}.{assemblyInfo.Version.Minor}.{assemblyInfo.Version.Build}";
+        var version = assemblyInfo.Version?.ToString(3);
 
         if (logger.IsEnabled(LogLevel.Information))
         {
@@ -137,9 +139,8 @@ public abstract class Worker
         logger.LogInformation(
             "Die Datenbank-Verbindungen und der Session-State-Empfänger werden gestartet.");
 
-        var connectionSettings = config
-            .GetSection(EBuEfDBConnectorSettings.SectionName)
-            .Get<EBuEfDBConnectorSettings>();
+        var connectionSettings = config.GetRequiredSettings<EBuEfDBConnectorSettings>(
+            EBuEfDBConnectorSettings.SectionName);
 
         var connectionString = connectionSettings.GetDBConnectionString();
 
@@ -148,9 +149,8 @@ public abstract class Worker
             retryTime: connectionSettings.RetryTime,
             cancellationToken: cancellationToken);
 
-        var receiverSettings = config
-            .GetSection(StatusReceiverSettings.SectionName)
-            .Get<StatusReceiverSettings>();
+        var receiverSettings = config.GetRequiredSettings<StatusReceiverSettings>(
+            StatusReceiverSettings.SectionName);
 
         var useMulticast = receiverSettings.UseMulticast(StatusReceiverSettings.EnvironmentFormat);
 
@@ -211,6 +211,19 @@ public abstract class Worker
         }
     }
 
+    // Must be called exactly once for every session state. A preparation after a running or paused
+    // session is a restart, even without an "ended" telegram.
+    protected bool IsSessionReset(StateType stateType)
+    {
+        var result = stateType == StateType.IsEnded
+            || (stateType == StateType.InPreparation
+                && (previousStateType == StateType.IsRunning || previousStateType == StateType.IsPaused));
+
+        previousStateType = stateType;
+
+        return result;
+    }
+
     protected abstract Task RunWorkerAsync(CancellationToken workerCancellationToken);
 
     #endregion Protected Methods
@@ -231,7 +244,7 @@ public abstract class Worker
         }
     }
 
-    private async void OnSessionChanged(object sender, StateChangedArgs e)
+    private async void OnSessionChanged(object? sender, StateChangedArgs e)
     {
         // An exception in an async void event handler would terminate the process.
         try

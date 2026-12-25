@@ -9,32 +9,36 @@ using TrainPathImportService110;
 
 namespace EBuEf2IVU.Services.TrainPathSender.Converters;
 
-internal sealed class TrainRun2ImportPaths(string infrastructureManager, string orderingTransportationCompany,
-    string stoppingReasonStop, string stoppingReasonPass, State trainPathStateRun, State trainPathStateAltered,
-    State trainPathStateCancelled, string importProfile, IEnumerable<string> locationShortnames)
+internal sealed class TrainRun2ImportPaths(string? infrastructureManager, string? orderingTransportationCompany,
+    string? stoppingReasonStop, string? stoppingReasonPass, State trainPathStateRun, State trainPathStateAltered,
+    State trainPathStateCancelled, string? importProfile)
 {
     #region Private Fields
 
-    private readonly HashSet<string> locationShortnameSet = locationShortnames?.ToHashSet() ?? [];
-
-    private string sessionKey;
-    private TimetableVersion timetableVersion;
+    private HashSet<string> locationShortnameSet = [];
+    private string? sessionKey;
+    private TimetableVersion? timetableVersion;
 
     #endregion Private Fields
 
     #region Public Methods
 
-    public importTrainPathsRequest Convert(IEnumerable<TrainRun> trainRuns)
+    public importTrainPathsRequest? Convert(IEnumerable<TrainRun> trainRuns)
     {
-        var result = default(importTrainPathsRequest);
+        var result = default(importTrainPathsRequest?);
 
         if (trainRuns.AnyItem())
         {
+            // The set can be replaced meanwhile, one request has to use the same set throughout.
+            var locations = locationShortnameSet;
+
             var stopPoints = GetNetworkPointKeys(
-                trainRuns: trainRuns).ToArray();
+                trainRuns: trainRuns,
+                locations: locations).ToArray();
 
             var trainPaths = GetTrainPaths(
-                trainRuns: trainRuns).ToArray();
+                trainRuns: trainRuns,
+                locations: locations).ToArray();
 
             var request = new TrainPathImportRequest
             {
@@ -53,23 +57,30 @@ internal sealed class TrainRun2ImportPaths(string infrastructureManager, string 
         return result;
     }
 
-    public void Initialize(DateTime ivuDatum, string sessionKey)
+    public void Initialize(DateTime ivuDatum, string? sessionKey)
     {
         this.sessionKey = sessionKey;
 
         timetableVersion = ivuDatum.GetTimetableVersion();
     }
 
+    public void SetLocationShortnames(IEnumerable<string>? locationShortnames)
+    {
+        locationShortnameSet = locationShortnames?.ToHashSet() ?? [];
+    }
+
     #endregion Public Methods
 
     #region Private Methods
 
-    private IEnumerable<NetworkPointKey> GetNetworkPointKeys(IEnumerable<TrainRun> trainRuns)
+    private static IEnumerable<NetworkPointKey> GetNetworkPointKeys(IEnumerable<TrainRun> trainRuns,
+        HashSet<string> locations)
     {
         var networkPoints = trainRuns
             .SelectMany(r => r.Positions)
-            .Select(p => p.Betriebsstelle).Distinct()
-            .Where(b => locationShortnameSet.Count == 0 || locationShortnameSet.Contains(b)).ToArray();
+            .Select(p => p.Betriebsstelle)
+            .OfType<string>().Distinct()
+            .Where(b => locations.Count == 0 || locations.Contains(b)).ToArray();
 
         foreach (var networkPoint in networkPoints)
         {
@@ -84,7 +95,7 @@ internal sealed class TrainRun2ImportPaths(string infrastructureManager, string 
         }
     }
 
-    private IEnumerable<string> GetStoppingReasons(TrainPosition trainPosition)
+    private IEnumerable<string?> GetStoppingReasons(TrainPosition trainPosition)
     {
         var result = trainPosition.IstDurchfahrt
             ? stoppingReasonPass
@@ -119,7 +130,7 @@ internal sealed class TrainRun2ImportPaths(string infrastructureManager, string 
         return result;
     }
 
-    private IEnumerable<TrainPath> GetTrainPaths(IEnumerable<TrainRun> trainRuns)
+    private IEnumerable<TrainPath> GetTrainPaths(IEnumerable<TrainRun> trainRuns, HashSet<string> locations)
     {
         var timetableVersionKey = GetTimetableVersionKey();
 
@@ -133,7 +144,8 @@ internal sealed class TrainRun2ImportPaths(string infrastructureManager, string 
                 timetableVersionKey: timetableVersionKey);
 
             var trainPathVariants = GetTrainPathVariants(
-                trainRuns: trainGroup).ToArray();
+                trainRuns: trainGroup,
+                locations: locations).ToArray();
 
             var result = new TrainPath
             {
@@ -147,10 +159,11 @@ internal sealed class TrainRun2ImportPaths(string infrastructureManager, string 
         }
     }
 
-    private IEnumerable<TrainPathStop> GetTrainPathStops(TrainRun trainRun)
+    private IEnumerable<TrainPathStop> GetTrainPathStops(TrainRun trainRun, HashSet<string> locations)
     {
         var relevants = trainRun.Positions
-            .Where(p => locationShortnameSet.Count == 0 || locationShortnameSet.Contains(p.Betriebsstelle)).ToArray();
+            .Where(p => locations.Count == 0
+                || (p.Betriebsstelle is not null && locations.Contains(p.Betriebsstelle))).ToArray();
 
         var itinerarySegmentAttributes = trainRun.GetItinerarySegmentAttributes();
 
@@ -196,11 +209,14 @@ internal sealed class TrainRun2ImportPaths(string infrastructureManager, string 
         }
     }
 
-    private IEnumerable<TrainPathVariant> GetTrainPathVariants(IEnumerable<TrainRun> trainRuns)
+    private IEnumerable<TrainPathVariant> GetTrainPathVariants(IEnumerable<TrainRun> trainRuns,
+        HashSet<string> locations)
     {
         foreach (var trainRun in trainRuns)
         {
-            var trainPathItinerary = GetTrainPathStops(trainRun).ToArray();
+            var trainPathItinerary = GetTrainPathStops(
+                trainRun: trainRun,
+                locations: locations).ToArray();
 
             var state = trainPathItinerary.Any(i => i.running)
                 ? trainRun.IstGeaendert ? trainPathStateAltered : trainPathStateRun

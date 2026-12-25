@@ -1,4 +1,5 @@
 using System;
+using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Models;
 using EBuEf2IVU.Shareds.Commons.Settings;
 using Microsoft.Extensions.Configuration;
@@ -12,8 +13,7 @@ internal static class ConfigExtensions
     public static Func<TrainPathMessage, DateTime?> GetAbfahrtGetter(this IConfiguration config)
     {
         var senderSettings = config
-            .GetSection(TrainPathSenderSettings.SectionName)
-            .Get<TrainPathSenderSettings>();
+            .GetRequiredSettings<TrainPathSenderSettings>(TrainPathSenderSettings.SectionName);
 
         var result = senderSettings.PreferPrognosis
             ? (m => m.AbfahrtPrognose ?? m.AbfahrtSoll ?? m.AbfahrtPlan)
@@ -25,8 +25,7 @@ internal static class ConfigExtensions
     public static Func<TrainPathMessage, DateTime?> GetAnkunftGetter(this IConfiguration config)
     {
         var senderSettings = config
-            .GetSection(TrainPathSenderSettings.SectionName)
-            .Get<TrainPathSenderSettings>();
+            .GetRequiredSettings<TrainPathSenderSettings>(TrainPathSenderSettings.SectionName);
 
         var result = senderSettings.PreferPrognosis
             ? (m => m.AnkunftPrognose ?? m.AnkunftSoll ?? m.AnkunftPlan)

@@ -8,31 +8,31 @@ public class TrainLeg
 {
     #region Public Properties
 
-    public string EBuEfBetriebsstelleNach { get; set; }
+    public string? EBuEfBetriebsstelleNach { get; set; }
 
-    public string EBuEfBetriebsstelleVon { get; set; }
+    public string? EBuEfBetriebsstelleVon { get; set; }
 
-    public string EBuEfGleisNach { get; set; }
+    public string? EBuEfGleisNach { get; set; }
 
-    public string EBuEfGleisVon { get; set; }
+    public string? EBuEfGleisVon { get; set; }
 
     public TimeSpan EBuEfZeitpunktNach { get; set; }
 
     public TimeSpan EBuEfZeitpunktVon { get; set; }
 
-    public IEnumerable<string> Fahrzeuge { get; set; }
+    public IEnumerable<string> Fahrzeuge { get; set; } = [];
 
     public bool IstPrognose { get; set; }
 
-    public string IVUGleis { get; set; }
+    public string? IVUGleis { get; set; }
 
     public LegType IVULegTyp { get; set; }
 
-    public string IVUNetzpunkt { get; set; }
+    public string? IVUNetzpunkt { get; set; }
 
     public TimeSpan IVUZeit { get; set; }
 
-    public string Zugnummer { get; set; }
+    public string? Zugnummer { get; set; }
 
     #endregion Public Properties
 

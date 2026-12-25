@@ -16,9 +16,9 @@ public class RealtimeSenderSettings
 
     public DateTime? DateMin { get; set; }
 
-    public string Division { get; set; }
+    public string? Division { get; set; }
 
-    public string Endpoint { get; set; }
+    public string? Endpoint { get; set; }
 
     public bool IgnorePrognosis { get; set; }
 

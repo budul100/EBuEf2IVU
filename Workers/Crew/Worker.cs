@@ -61,7 +61,7 @@ public class Worker(IConfiguration config, IStateHandler sessionStateHandler, ID
             {
                 try
                 {
-                    if (sessionStateHandler?.StateType == StateType.IsRunning)
+                    if (sessionStateHandler.StateType == StateType.IsRunning)
                     {
                         await CheckCrewsAsync(
                             sessionCancellationToken: sessionCancellationToken);
@@ -132,7 +132,8 @@ public class Worker(IConfiguration config, IStateHandler sessionStateHandler, ID
                     crewingElements?.Merge());
             }
 
-            if (crewingElements.AnyItem()
+            if (crewingElements is not null
+                && crewingElements.AnyItem()
                 && !sessionCancellationToken.IsCancellationRequested)
             {
                 await databaseConnector.SetCrewingsAsync(
@@ -146,9 +147,7 @@ public class Worker(IConfiguration config, IStateHandler sessionStateHandler, ID
         base.logger.LogInformation(
             "IVU-Connector für EBuEf2IVUCrew wird gestartet.");
 
-        var settings = config
-            .GetSection(CrewCheckerSettings.SectionName)
-            .Get<CrewCheckerSettings>();
+        var settings = config.GetRequiredSettings<CrewCheckerSettings>(CrewCheckerSettings.SectionName);
 
         serviceInterval = new TimeSpan(
             hours: 0,

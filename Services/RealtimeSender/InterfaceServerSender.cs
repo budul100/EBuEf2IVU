@@ -18,7 +18,7 @@ public sealed class InterfaceServerSender(ILogger<InterfaceServerSender> logger)
 {
     #region Private Fields
 
-    private RealTimeInformationImportFacade client;
+    private RealTimeInformationImportFacade? client;
 
     #endregion Private Fields
 
@@ -46,9 +46,12 @@ public sealed class InterfaceServerSender(ILogger<InterfaceServerSender> logger)
         client = facadeClient;
     }
 
-    private protected override async Task<IEnumerable<ImportError>> SendAsync(RealtimeInfo info)
+    private protected override async Task<IEnumerable<ImportError>?> SendAsync(RealtimeInfo info)
     {
-        var response = await client.importRealTimeInfoAsync(new importRealTimeInfoRequest([info.ToInterfaceServerTO()]));
+        var facade = client
+            ?? throw new InvalidOperationException("The sender has not been initialized.");
+
+        var response = await facade.importRealTimeInfoAsync(new importRealTimeInfoRequest([info.ToInterfaceServerTO()]));
 
         var result = response.importRealTimeInfoResponse1?
             .Select(e => new ImportError(

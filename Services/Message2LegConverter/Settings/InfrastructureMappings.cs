@@ -4,7 +4,7 @@ internal sealed class InfrastructureMappings
 {
     #region Public Properties
 
-    public InfrastructureMapping[] InfrastructureMapping { get; set; }
+    public InfrastructureMapping[] InfrastructureMapping { get; set; } = [];
 
     #endregion Public Properties
 }

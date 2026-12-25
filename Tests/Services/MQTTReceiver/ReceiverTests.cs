@@ -1,4 +1,5 @@
 using System.IO;
+using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using EBuEf2IVU.Services.MQTTReceiver;
@@ -21,11 +22,73 @@ public class ReceiverTests
 
     private const string MqttServer = "localhost";
     private const string MqttTopic = "samples/tests";
+    // Own port, so that the reconnect test does not collide with a running broker.
+    private const int ReconnectPort = 18830;
     private const string SettingsPath = "../../../Tests.xml";
 
     #endregion Private Fields
 
     #region Public Methods
+
+    [Fact]
+    public async Task ExecuteAsync_BrokerRestarted_ReconnectsAndReceives()
+    {
+        const string host = "127.0.0.1";
+
+        var serverOptions = new MqttServerOptionsBuilder()
+            .WithDefaultEndpoint()
+            .WithDefaultEndpointPort(ReconnectPort)
+            .WithDefaultEndpointBoundIPV6Address(IPAddress.None)
+            .Build();
+
+        using var server = new MqttServerFactory().CreateMqttServer(serverOptions);
+
+        await server.StartAsync();
+
+        using var receiver = new Receiver(GetLoggerMock<Receiver>().Object);
+
+        var messageReceivedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        receiver.MessageReceivedEvent += (_, _) => messageReceivedTcs.TrySetResult();
+
+        receiver.Initialize(
+            host: host,
+            port: ReconnectPort,
+            topic: MqttTopic,
+            retryTime: 1,
+            messageType: string.Empty);
+
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var receiverTask = receiver.ExecuteAsync(cts.Token);
+
+        await Task.Delay(1000, TestContext.Current.CancellationToken);
+
+        await server.StopAsync();
+        await server.StartAsync();
+
+        using var client = new MqttClientFactory().CreateMqttClient();
+
+        await client.ConnectAsync(
+            options: new MqttClientOptionsBuilder().WithTcpServer(host, ReconnectPort).Build(),
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var applicationMessage = new MqttApplicationMessageBuilder()
+            .WithTopic(MqttTopic)
+            .WithPayload("testmessage")
+            .Build();
+
+        // The receiver reconnects after the retry time, messages published before that are lost.
+        for (var attempt = 0; attempt < 20 && !messageReceivedTcs.Task.IsCompleted; attempt++)
+        {
+            await client.PublishAsync(applicationMessage, TestContext.Current.CancellationToken);
+            await Task.Delay(500, TestContext.Current.CancellationToken);
+        }
+
+        Assert.True(messageReceivedTcs.Task.IsCompletedSuccessfully);
+        Assert.False(receiverTask.IsCompleted);
+
+        await cts.CancelAsync();
+        await server.StopAsync();
+    }
 
     [Fact]
     public async Task ExecuteAsync_MessagePublished_RaisesMessageReceivedEvent()
@@ -66,6 +129,8 @@ public class ReceiverTests
         var messageReceivedTcs = new TaskCompletionSource<bool>();
 
         var receiver = host.Services.GetService<IMQTTReceiver>();
+        Assert.NotNull(receiver);
+
         receiver.MessageReceivedEvent += (s, e) =>
         {
             if (e.Content == payload)
@@ -79,7 +144,7 @@ public class ReceiverTests
             port: default,
             topic: MqttTopic,
             retryTime: 30,
-            messageType: default);
+            messageType: string.Empty);
 
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var receiverTask = receiver.ExecuteAsync(cts.Token);

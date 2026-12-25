@@ -6,13 +6,13 @@ public class VehicleAllocation
 {
     #region Public Properties
 
-    public string Betriebsstelle { get; set; }
+    public string? Betriebsstelle { get; set; }
 
-    public IEnumerable<string> Fahrzeuge { get; set; }
+    public IEnumerable<string> Fahrzeuge { get; set; } = [];
 
-    public string Gleis { get; set; }
+    public string? Gleis { get; set; }
 
-    public string Zugnummer { get; set; }
+    public string? Zugnummer { get; set; }
 
     #endregion Public Properties
 

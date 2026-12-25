@@ -29,8 +29,7 @@ public class Worker
     private readonly IMulticastReceiver multicastReceiver;
     private readonly ITrainPathSender trainPathSender;
 
-    private (string SessionKey, DateTime IVUDatum, DayOfWeek Wochentag)? importedSession;
-    private StateType previousStateType;
+    private SessionId? importedSession;
 
     #endregion Private Fields
 
@@ -54,16 +53,23 @@ public class Worker
 
     #endregion Public Constructors
 
+    #region Public Methods
+
+    public override Task StartAsync(CancellationToken cancellationToken)
+    {
+        // Since .NET 10 ExecuteAsync runs in the background, the sender must be ready before any event arrives.
+        InitializePathSender();
+
+        return base.StartAsync(cancellationToken);
+    }
+
+    #endregion Public Methods
+
     #region Protected Methods
 
     protected override async Task HandleSessionStateAsync(StateType stateType)
     {
-        // A preparation after a running or paused session is a restart, even without an "ended" telegram.
-        var isRestart = stateType == StateType.InPreparation
-            && (previousStateType == StateType.IsRunning || previousStateType == StateType.IsPaused);
-        previousStateType = stateType;
-
-        if (stateType == StateType.IsEnded || isRestart)
+        if (IsSessionReset(stateType))
         {
             importedSession = default;
         }
@@ -83,8 +89,6 @@ public class Worker
     {
         var pathReceiver = GetPathReceiver();
 
-        await InitializePathSenderAsync();
-
         while (!workerCancellationToken.IsCancellationRequested)
         {
             _ = HandleSessionStateAsync(
@@ -101,8 +105,8 @@ public class Worker
                 try
                 {
                     if (ebuefSession != default
-                        && (sessionStateHandler?.StateType == StateType.InPreparation
-                        || sessionStateHandler?.StateType == StateType.IsRunning))
+                        && (sessionStateHandler.StateType == StateType.InPreparation
+                        || sessionStateHandler.StateType == StateType.IsRunning))
                     {
                         receiverTask ??= pathReceiver.ExecuteAsync(
                             cancellationToken: sessionCancellationToken);
@@ -110,7 +114,13 @@ public class Worker
                         senderTask ??= trainPathSender.ExecuteAsync(sessionCancellationToken);
                     }
 
-                    // Waiting on the tasks would spin, the MQTT receiver task completes after subscribing.
+                    // Without retry time, a lost connection has to stop the service instead of being ignored.
+                    if (receiverTask?.IsFaulted == true)
+                    {
+                        await receiverTask;
+                    }
+
+                    // Waiting on the tasks would spin or block, they can complete early or run until the session ends.
                     await Task.Delay(
                         delay: delay,
                         cancellationToken: sessionCancellationToken);
@@ -157,9 +167,8 @@ public class Worker
         logger.LogInformation(
             "Der Nachrichten-Empfänger von EBuEf2IVUPath wird gestartet.");
 
-        var receiverSettings = config
-            .GetSection(TrainPathReceiverSettings.SectionName)
-            .Get<TrainPathReceiverSettings>();
+        var receiverSettings = config.GetRequiredSettings<TrainPathReceiverSettings>(
+            TrainPathReceiverSettings.SectionName);
 
         var useMulticast = receiverSettings.UseMulticast(TrainPathReceiverSettings.EnvironmentFormat);
 
@@ -195,20 +204,40 @@ public class Worker
         }
     }
 
-    private async Task InitializePathSenderAsync()
+    private void ImportInitialPathes(EBuEfSession session, SessionId sessionId,
+        TrainPathSenderSettings senderSettings)
+    {
+        logger.LogInformation(
+            "Die initialen Zugtrassen werden importiert.");
+
+        var trainRuns = Task.Run(() => databaseConnector.GetTrainRunsSessionAsync(
+            weekday: session.Wochentag,
+            preferPrognosis: senderSettings.PreferPrognosis)).Result;
+
+        if (trainRuns.AnyItem())
+        {
+            trainPathSender.Add(
+                trainRuns: trainRuns);
+
+            importedSession = sessionId;
+        }
+        else
+        {
+            logger.LogInformation(
+                "In der Datenbank sind keine Züge eingetragen.");
+        }
+    }
+
+    private void InitializePathSender()
     {
         logger.LogInformation(
             "Der Trassen-Sender von EBuEf2IVUPath wird gestartet.");
 
-        var settings = config
-            .GetSection(TrainPathSenderSettings.SectionName)
-            .Get<TrainPathSenderSettings>();
+        var settings = config.GetRequiredSettings<TrainPathSenderSettings>(TrainPathSenderSettings.SectionName);
 
         var ignoreTrainTypes = settings.IgnoreTrainTypes?.Split(
             separator: TrainPathSenderSettings.SettingsSeparator,
             options: StringSplitOptions.RemoveEmptyEntries);
-
-        var locationShortnames = await GetLocationShortnamesAsync(settings);
 
         var host = settings.GetIVUAppServerHost();
         var port = settings.GetIVUAppServerPort();
@@ -232,11 +261,10 @@ public class Worker
             trainPathStateCancelled: settings.TrainPathStateCancelled,
             importProfile: settings.ImportProfile,
             ignoreTrainTypes: ignoreTrainTypes,
-            locationShortnames: locationShortnames,
             logRequests: settings.LogRequests);
     }
 
-    private void OnMessageReceived(object sender, MessageReceivedArgs e)
+    private void OnMessageReceived(object? sender, MessageReceivedArgs e)
     {
         if (logger.IsEnabled(LogLevel.Debug))
         {
@@ -286,47 +314,46 @@ public class Worker
 
     private void SendInitialPathes()
     {
-        if (ebuefSession == default)
+        var session = ebuefSession;
+
+        if (session == default)
         {
             logger.LogWarning(
                 "Das initiale Sitzungsupdate wurde bisher nicht empfangen. " +
                 "Daher können keine Zugtrassen importiert werden.");
+
+            return;
         }
-        else
+
+        var sessionId = new SessionId(
+            SessionKey: session.SessionKey,
+            IVUDatum: session.IVUDatum,
+            Wochentag: session.Wochentag);
+
+        var isNewSession = importedSession != sessionId;
+
+        var senderSettings = config.GetRequiredSettings<TrainPathSenderSettings>(
+            TrainPathSenderSettings.SectionName);
+
+        if (isNewSession)
         {
-            // The sender needs the current session before any train run of this session is added.
-            trainPathSender.SetSession(
-                ivuDatum: ebuefSession.IVUDatum,
-                sessionKey: ebuefSession.SessionKey);
+            // The locations can change between sessions, so they are reloaded for every import.
+            var locationShortnames = Task.Run(() => GetLocationShortnamesAsync(senderSettings)).Result;
 
-            var currentSession = (ebuefSession.SessionKey, ebuefSession.IVUDatum, ebuefSession.Wochentag);
+            trainPathSender.SetLocationShortnames(locationShortnames);
+        }
 
-            if (importedSession != currentSession)
-            {
-                logger.LogInformation(
-                    "Die initialen Zugtrassen werden importiert.");
+        // The sender needs the current session before any train run of this session is added.
+        trainPathSender.SetSession(
+            ivuDatum: session.IVUDatum,
+            sessionKey: session.SessionKey);
 
-                var senderSettings = config
-                    .GetSection(TrainPathSenderSettings.SectionName)
-                    .Get<TrainPathSenderSettings>();
-
-                var trainRuns = Task.Run(() => databaseConnector.GetTrainRunsSessionAsync(
-                    weekday: ebuefSession.Wochentag,
-                    preferPrognosis: senderSettings.PreferPrognosis)).Result;
-
-                if (trainRuns.AnyItem())
-                {
-                    trainPathSender.Add(
-                        trainRuns: trainRuns);
-
-                    importedSession = currentSession;
-                }
-                else
-                {
-                    logger.LogInformation(
-                        "In der Datenbank sind keine Züge eingetragen.");
-                }
-            }
+        if (isNewSession)
+        {
+            ImportInitialPathes(
+                session: session,
+                sessionId: sessionId,
+                senderSettings: senderSettings);
         }
     }
 

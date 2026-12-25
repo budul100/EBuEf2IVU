@@ -23,9 +23,9 @@ public class Handler
     private readonly IMQTTReceiver mqttReceiver;
     private readonly IMulticastReceiver multicastReceiver;
 
-    private IMessageReceiver messageReceiver;
-    private Regex sessionStartRegex;
-    private Regex sessionStatusRegex;
+    private IMessageReceiver? messageReceiver;
+    private Regex? sessionStartRegex;
+    private Regex? sessionStatusRegex;
 
     #endregion Private Fields
 
@@ -48,7 +48,7 @@ public class Handler
 
     #region Public Events
 
-    public event EventHandler<StateChangedArgs> SessionChangedEvent;
+    public event EventHandler<StateChangedArgs>? SessionChangedEvent;
 
     #endregion Public Events
 
@@ -70,9 +70,12 @@ public class Handler
         }
     }
 
-    public void Initialize(string server, int? port, string topic, int? retryTime, string sessionStartPattern,
-        string sessionStatusPattern)
+    public void Initialize(string? server, int? port, string? topic, int? retryTime, string? sessionStartPattern,
+        string? sessionStatusPattern)
     {
+        ArgumentNullException.ThrowIfNull(sessionStartPattern);
+        ArgumentNullException.ThrowIfNull(sessionStatusPattern);
+
         mqttReceiver.Initialize(
             server: server,
             port: port,
@@ -86,9 +89,12 @@ public class Handler
         sessionStatusRegex = sessionStatusPattern.GetSessionStatusRegex();
     }
 
-    public void Initialize(string host, int port, int? retryTime, string sessionStartPattern,
-        string sessionStatusPattern)
+    public void Initialize(string? host, int port, int? retryTime, string? sessionStartPattern,
+        string? sessionStatusPattern)
     {
+        ArgumentNullException.ThrowIfNull(sessionStartPattern);
+        ArgumentNullException.ThrowIfNull(sessionStatusPattern);
+
         multicastReceiver.Initialize(
             host: host,
             port: port,
@@ -107,7 +113,7 @@ public class Handler
 
     private StateType? GetSessionStatus(string message)
     {
-        var sessionStatusText = sessionStatusRegex.IsMatch(message)
+        var sessionStatusText = sessionStatusRegex?.IsMatch(message) == true
             ? sessionStatusRegex.Match(message).Groups[PatternExtensions.StatusRegexGroupName].Value
             : default;
 
@@ -116,7 +122,7 @@ public class Handler
         return sessionStatus;
     }
 
-    private void OnStatusReceived(object sender, MessageReceivedArgs e)
+    private void OnStatusReceived(object? sender, MessageReceivedArgs e)
     {
         if (logger.IsEnabled(LogLevel.Debug))
         {
@@ -127,7 +133,7 @@ public class Handler
 
         try
         {
-            if (sessionStartRegex.IsMatch(e.Content))
+            if (sessionStartRegex?.IsMatch(e.Content) == true)
             {
                 SetSessionStatus(StateType.IsRunning);
             }
@@ -135,7 +141,7 @@ public class Handler
             {
                 var sessionStatus = GetSessionStatus(e.Content);
 
-                if (sessionStatus == default)
+                if (!sessionStatus.HasValue)
                 {
                     if (logger.IsEnabled(LogLevel.Information))
                     {

@@ -49,6 +49,8 @@ public class SenderTests
             .GetSection(TrainPathSenderSettings.SectionName)
             .Get<TrainPathSenderSettings>();
 
+        Assert.NotNull(senderSettings);
+
         var ignoreTrainTypes = senderSettings.IgnoreTrainTypes?.Split(
             separator: TrainPathSenderSettings.SettingsSeparator,
             options: StringSplitOptions.RemoveEmptyEntries);
@@ -73,7 +75,6 @@ public class SenderTests
             trainPathStateCancelled: senderSettings.TrainPathStateCancelled,
             importProfile: senderSettings.ImportProfile,
             ignoreTrainTypes: ignoreTrainTypes,
-            locationShortnames: default,
             logRequests: senderSettings.LogRequests);
     }
 
@@ -87,6 +88,7 @@ public class SenderTests
         var content = File.ReadAllText(MessagesPath);
         var messages = JsonConvert.DeserializeObject<TrainPathMessage[]>(content);
 
+        Assert.NotNull(messages);
         Assert.NotEmpty(messages);
     }
 
@@ -162,6 +164,8 @@ public class SenderTests
         await task.WaitAsync(
             TimeSpan.FromSeconds(5),
             TestContext.Current.CancellationToken);
+
+        Assert.NotNull(sentRequest);
 
         var request = sentRequest.trainPathImportRequest;
         var trainPath = Assert.Single(request.trainPaths);

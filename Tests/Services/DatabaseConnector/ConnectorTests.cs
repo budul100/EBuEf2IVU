@@ -78,6 +78,8 @@ public class ConnectorTests
 
         var connectionString = connectorSettings.GetDBConnectionString();
 
+        Assert.NotNull(connector);
+
         connector.Initialize(
             connectionString: connectionString,
             // Without retries an unreachable database fails the test with its error instead of hanging.

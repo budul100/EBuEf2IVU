@@ -14,9 +14,9 @@ public interface IDatabaseConnector
 
     Task<bool> GetEBuEfSessionActiveAsync();
 
-    Task<EBuEfSession> GetEBuEfSessionAsync();
+    Task<EBuEfSession?> GetEBuEfSessionAsync();
 
-    Task<IEnumerable<string>> GetLocationShortnamesAsync(IEnumerable<string> locationTypes);
+    Task<IEnumerable<string>> GetLocationShortnamesAsync(IEnumerable<string>? locationTypes);
 
     Task<IEnumerable<TrainRun>> GetTrainRunsDispoAsync(int trainId, bool preferPrognosis = false);
 
@@ -28,7 +28,7 @@ public interface IDatabaseConnector
 
     Task<IEnumerable<VehicleAllocation>> GetVehicleAllocationsAsync();
 
-    void Initialize(string connectionString, int? retryTime, CancellationToken cancellationToken);
+    void Initialize(string? connectionString, int? retryTime, CancellationToken cancellationToken);
 
     Task SetCrewingsAsync(IEnumerable<CrewingElement> crewingElements);
 

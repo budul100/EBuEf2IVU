@@ -88,15 +88,18 @@ internal static class HaltExtensions
 
                 var relevant = ordered[0];
 
+                var zug = relevant.Zug
+                    ?? throw new InvalidOperationException($"The train with ID {relevant.ZugID} does not exist.");
+
                 var result = new TrainRun
                 {
                     Abfahrt = relevant.GetAbfahrt(),
-                    Bemerkungen = relevant.Zug.Bemerkungen,
+                    Bemerkungen = zug.Bemerkungen,
                     IstGeaendert = false,
                     Positions = positions,
-                    Zuggattung = relevant.Zug.Zuggattung.Kurzname,
+                    Zuggattung = zug.Zuggattung?.Kurzname,
                     ZugId = relevant.ZugID,
-                    Zugnummer = relevant.Zug.Zugnummer,
+                    Zugnummer = zug.Zugnummer,
                 };
 
                 yield return result;

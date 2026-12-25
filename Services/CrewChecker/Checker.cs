@@ -25,16 +25,16 @@ public class Checker(ILogger<Checker> logger)
 
     private readonly ILogger logger = logger;
 
-    private Func<CrewOnTripPortTypeChannel> channelProvider;
-    private string division;
-    private string planningLevel;
-    private AsyncRetryPolicy retryPolicy;
+    private Func<CrewOnTripPortTypeChannel>? channelProvider;
+    private string? division;
+    private string? planningLevel;
+    private AsyncRetryPolicy retryPolicy = Policy.Handle<Exception>().RetryAsync(0);
 
     #endregion Private Fields
 
     #region Public Methods
 
-    public Task<IEnumerable<CrewingElement>> GetCrewingElementsAsync(IEnumerable<string> tripNumbers,
+    public Task<IEnumerable<CrewingElement>?> GetCrewingElementsAsync(IEnumerable<string> tripNumbers,
         DateTime date, CancellationToken cancellationToken)
     {
         var result = retryPolicy.ExecuteAsync(
@@ -46,8 +46,8 @@ public class Checker(ILogger<Checker> logger)
         return result;
     }
 
-    public void Initialize(string host, int port, bool isHttps, string username, string password, string path,
-        string division, string planningLevel, int? retryTime)
+    public void Initialize(string? host, int port, bool isHttps, string? username, string? password, string? path,
+        string? division, string? planningLevel, int? retryTime)
     {
         if (string.IsNullOrWhiteSpace(host))
         {
@@ -143,9 +143,9 @@ public class Checker(ILogger<Checker> logger)
 
     #region Private Methods
 
-    private async Task<IEnumerable<CrewingElement>> GetCrewsForTrips(IEnumerable<string> tripNumbers, DateTime date)
+    private async Task<IEnumerable<CrewingElement>?> GetCrewsForTrips(IEnumerable<string> tripNumbers, DateTime date)
     {
-        var result = default(IEnumerable<CrewingElement>);
+        var result = default(IEnumerable<CrewingElement>?);
 
         var relevants = tripNumbers.IfAny()
             .Where(t => !string.IsNullOrWhiteSpace(t)).ToArray();
@@ -156,7 +156,10 @@ public class Checker(ILogger<Checker> logger)
                 tripNumbers: relevants,
                 date: date);
 
-            using var channel = channelProvider();
+            var provider = channelProvider
+                ?? throw new InvalidOperationException("The checker has not been initialized.");
+
+            using var channel = provider();
 
             var response = await channel.exportCrewAssignmentsForTripsAsync(request);
 

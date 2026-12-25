@@ -28,8 +28,8 @@ public class Worker
     private readonly IMulticastReceiver multicastReceiver;
     private readonly IRealtimeSender realtimeSender;
 
+    private SessionId? allocatedSession;
     private bool ignorePrognosis;
-    private bool initalAllocationsSent;
 
     #endregion Private Fields
 
@@ -67,56 +67,14 @@ public class Worker
 
     #region Protected Methods
 
-    protected override async Task RunWorkerAsync(CancellationToken workerCancellationToken)
-    {
-        var positionReceiver = GetPositionReceiver();
-
-        while (!workerCancellationToken.IsCancellationRequested)
-        {
-            _ = HandleSessionStateAsync(
-                stateType: sessionStateHandler.StateType);
-
-            var sessionCancellationToken = GetSessionCancellationToken(
-                workerCancellationToken: workerCancellationToken);
-
-            _ = positionReceiver.ExecuteAsync(
-                cancellationToken: sessionCancellationToken);
-            var senderTask = default(Task);
-
-            while (!sessionCancellationToken.IsCancellationRequested)
-            {
-                try
-                {
-                    if (ebuefSession != default
-                        && (sessionStateHandler?.StateType == StateType.InPreparation
-                        || sessionStateHandler?.StateType == StateType.IsRunning))
-                    {
-                        senderTask ??= realtimeSender.ExecuteAsync(sessionCancellationToken);
-                    }
-
-                    // Waiting on the tasks would spin, the MQTT receiver task completes after subscribing.
-                    await Task.Delay(
-                        delay: delay,
-                        cancellationToken: sessionCancellationToken);
-                }
-                catch (TaskCanceledException)
-                { }
-            }
-
-            initalAllocationsSent = false;
-
-            logger.LogInformation(
-                "EBuEf2IVUVehicle wird gestoppt.");
-        }
-    }
-
     protected override async Task HandleSessionStateAsync(StateType stateType)
     {
-        if (stateType == StateType.IsEnded)
+        if (IsSessionReset(stateType))
         {
-            initalAllocationsSent = false;
+            allocatedSession = default;
         }
-        else if (stateType == StateType.InPreparation || stateType == StateType.IsRunning)
+
+        if (stateType == StateType.InPreparation || stateType == StateType.IsRunning)
         {
             await InitializeSessionAsync();
 
@@ -135,6 +93,55 @@ public class Worker
         }
     }
 
+    protected override async Task RunWorkerAsync(CancellationToken workerCancellationToken)
+    {
+        var positionReceiver = GetPositionReceiver();
+
+        while (!workerCancellationToken.IsCancellationRequested)
+        {
+            _ = HandleSessionStateAsync(
+                stateType: sessionStateHandler.StateType);
+
+            var sessionCancellationToken = GetSessionCancellationToken(
+                workerCancellationToken: workerCancellationToken);
+
+            var receiverTask = positionReceiver.ExecuteAsync(
+                cancellationToken: sessionCancellationToken);
+            var senderTask = default(Task);
+
+            while (!sessionCancellationToken.IsCancellationRequested)
+            {
+                try
+                {
+                    if (ebuefSession != default
+                        && (sessionStateHandler.StateType == StateType.InPreparation
+                        || sessionStateHandler.StateType == StateType.IsRunning))
+                    {
+                        senderTask ??= realtimeSender.ExecuteAsync(sessionCancellationToken);
+                    }
+
+                    // Without retry time, a lost connection has to stop the service instead of being ignored.
+                    if (receiverTask?.IsFaulted == true)
+                    {
+                        await receiverTask;
+                    }
+
+                    // Waiting on the tasks would spin or block, they can complete early or run until the session ends.
+                    await Task.Delay(
+                        delay: delay,
+                        cancellationToken: sessionCancellationToken);
+                }
+                catch (TaskCanceledException)
+                { }
+            }
+
+            allocatedSession = default;
+
+            logger.LogInformation(
+                "EBuEf2IVUVehicle wird gestoppt.");
+        }
+    }
+
     #endregion Protected Methods
 
     #region Private Methods
@@ -144,9 +151,8 @@ public class Worker
         logger.LogInformation(
             "Der Nachrichten-Empfänger von EBuEf2IVUVehicle wird gestartet.");
 
-        var receiverSettings = config
-            .GetSection(PositionsReceiverSettings.SectionName)
-            .Get<PositionsReceiverSettings>();
+        var receiverSettings = config.GetRequiredSettings<PositionsReceiverSettings>(
+            PositionsReceiverSettings.SectionName);
 
         var useMulticast = receiverSettings.UseMulticast(PositionsReceiverSettings.EnvironmentFormat);
 
@@ -187,16 +193,15 @@ public class Worker
         logger.LogInformation(
             "Der Ist-Daten-Sender von EBuEf2IVUVehicle wird gestartet.");
 
-        var settings = config
-            .GetSection(RealtimeSenderSettings.SectionName)
-            .Get<RealtimeSenderSettings>();
+        var settings = config.GetRequiredSettings<RealtimeSenderSettings>(
+            RealtimeSenderSettings.SectionName);
 
         ignorePrognosis = settings.IgnorePrognosis;
 
         realtimeSender.Initialize(settings);
     }
 
-    private async void OnMessageReceivedAsync(object sender, MessageReceivedArgs e)
+    private async void OnMessageReceivedAsync(object? sender, MessageReceivedArgs e)
     {
         if (logger.IsEnabled(LogLevel.Debug))
         {
@@ -266,13 +271,23 @@ public class Worker
 
     private void SendInitialAllocations()
     {
-        if (ebuefSession == default)
+        var session = ebuefSession;
+
+        if (session == default)
         {
             logger.LogWarning(
                 "Das initiale Sitzungsupdate wurde bisher nicht empfangen. " +
                 "Daher kann keine Fahrzeug-Grundaufstellung gesendet werden.");
+
+            return;
         }
-        else if (!initalAllocationsSent)
+
+        var sessionId = new SessionId(
+            SessionKey: session.SessionKey,
+            IVUDatum: session.IVUDatum,
+            Wochentag: session.Wochentag);
+
+        if (allocatedSession != sessionId)
         {
             logger.LogDebug(
                 "Die initiale Fahrzeug-Grundaufstellung wird gesendet.");
@@ -283,7 +298,7 @@ public class Worker
             {
                 realtimeSender.Add(allocations);
 
-                initalAllocationsSent = true;
+                allocatedSession = sessionId;
             }
             else
             {
@@ -292,6 +307,6 @@ public class Worker
             }
         }
     }
-}
 
-#endregion Private Methods
+    #endregion Private Methods
+}

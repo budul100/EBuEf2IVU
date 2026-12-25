@@ -9,10 +9,10 @@ public class RealTimeMessage
     #region Public Properties
 
     [JsonProperty("betriebsstelle")]
-    public string Betriebsstelle { get; set; }
+    public string? Betriebsstelle { get; set; }
 
     [JsonProperty("decoder")]
-    public string Decoder { get; set; }
+    public string? Decoder { get; set; }
 
     [JsonProperty("modus")]
     public MessageType? Modus { get; set; }
@@ -24,13 +24,13 @@ public class RealTimeMessage
     public DateTime? SimulationsZeit { get; set; }
 
     [JsonProperty("start_gleis")]
-    public string StartGleis { get; set; }
+    public string? StartGleis { get; set; }
 
     [JsonProperty("ziel_gleis")]
-    public string ZielGleis { get; set; }
+    public string? ZielGleis { get; set; }
 
     [JsonProperty("zugnummer")]
-    public string Zugnummer { get; set; }
+    public string? Zugnummer { get; set; }
 
     #endregion Public Properties
 

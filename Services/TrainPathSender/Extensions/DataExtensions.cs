@@ -56,7 +56,7 @@ internal static class DataExtensions
         return result;
     }
 
-    public static State GetTrainPathState(this string value)
+    public static State GetTrainPathState(this string? value)
     {
         foreach (State state in Enum.GetValues<State>())
         {

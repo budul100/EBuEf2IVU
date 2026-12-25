@@ -8,7 +8,7 @@ public static class SessionExtensions
 {
     #region Public Methods
 
-    public static StateType? GetSessionStatusType(this string sessionStatus)
+    public static StateType? GetSessionStatusType(this string? sessionStatus)
     {
         if (sessionStatus == StateType.InPreparation.ToString("D"))
         {
@@ -32,7 +32,7 @@ public static class SessionExtensions
         }
     }
 
-    public static DateTime GetSimTime(this EBuEfSession ebuefSession)
+    public static DateTime GetSimTime(this EBuEfSession? ebuefSession)
     {
         var sessionShift = ebuefSession?.Verschiebung;
 

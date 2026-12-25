@@ -51,10 +51,17 @@ public class Connector(ILogger<Connector> logger)
     private readonly ILogger logger = logger;
 
     private CancellationToken cancellationToken;
-    private string connectionString;
-    private AsyncRetryPolicy retryPolicy;
+    private string? connectionString;
+    private AsyncRetryPolicy retryPolicy = Policy.Handle<Exception>().RetryAsync(0);
 
     #endregion Private Fields
+
+    #region Private Properties
+
+    private string ConnectionString => connectionString
+        ?? throw new InvalidOperationException("The connection string of the EBuEf database is missing.");
+
+    #endregion Private Properties
 
     #region Public Methods
 
@@ -78,7 +85,7 @@ public class Connector(ILogger<Connector> logger)
         return result;
     }
 
-    public Task<EBuEfSession> GetEBuEfSessionAsync()
+    public Task<EBuEfSession?> GetEBuEfSessionAsync()
     {
         var result = retryPolicy.ExecuteAsync(
             action: QueryEBuEfSessionAsync,
@@ -87,7 +94,7 @@ public class Connector(ILogger<Connector> logger)
         return result;
     }
 
-    public Task<IEnumerable<string>> GetLocationShortnamesAsync(IEnumerable<string> locationTypes)
+    public Task<IEnumerable<string>> GetLocationShortnamesAsync(IEnumerable<string>? locationTypes)
     {
         var result = retryPolicy.ExecuteAsync(
             action: (queryCancellationToken) => QueryLocationShortnames(
@@ -154,7 +161,7 @@ public class Connector(ILogger<Connector> logger)
         return result;
     }
 
-    public void Initialize(string connectionString, int? retryTime, CancellationToken cancellationToken)
+    public void Initialize(string? connectionString, int? retryTime, CancellationToken cancellationToken)
     {
         this.connectionString = connectionString;
         this.cancellationToken = cancellationToken;
@@ -197,7 +204,7 @@ public class Connector(ILogger<Connector> logger)
 
     #region Private Methods
 
-    private static int? GetTrainId(IReadOnlyDictionary<int, int> trainIds, string zugnummer)
+    private static int? GetTrainId(IReadOnlyDictionary<int, int> trainIds, string? zugnummer)
     {
         var result = default(int?);
 
@@ -264,7 +271,7 @@ public class Connector(ILogger<Connector> logger)
         if (aufstellungen.Any())
         {
             var aufstellungenGroups = aufstellungen
-                .GroupBy(a => (a.Feld.Betriebsstelle, a.Feld.Gleis, a.Decoder, a.Zugnummer)).ToArray();
+                .GroupBy(a => (a.Feld?.Betriebsstelle, a.Feld?.Gleis, a.Decoder, a.Zugnummer)).ToArray();
 
             if (logger.IsEnabled(LogLevel.Debug))
             {
@@ -330,7 +337,7 @@ public class Connector(ILogger<Connector> logger)
             logger.LogDebug(
                 "Suche in der EBuEf-DB nach dem Status der aktuellen Fahrplan-Session.");
 
-            await using var context = new SitzungContext(connectionString);
+            await using var context = new SitzungContext(ConnectionString);
 
             result = await context.Sitzungen
                 .AsNoTracking()
@@ -341,16 +348,16 @@ public class Connector(ILogger<Connector> logger)
         return result;
     }
 
-    private async Task<EBuEfSession> QueryEBuEfSessionAsync(CancellationToken queryCancellationToken)
+    private async Task<EBuEfSession?> QueryEBuEfSessionAsync(CancellationToken queryCancellationToken)
     {
-        var result = default(EBuEfSession);
+        var result = default(EBuEfSession?);
 
         if (!queryCancellationToken.IsCancellationRequested)
         {
             logger.LogDebug(
                 "Suche in der EBuEf-DB nach der aktuellen Fahrplan-Session.");
 
-            await using var context = new SitzungContext(connectionString);
+            await using var context = new SitzungContext(ConnectionString);
 
             var sitzung = await context.Sitzungen
                 .AsNoTracking()
@@ -403,10 +410,10 @@ public class Connector(ILogger<Connector> logger)
         return result;
     }
 
-    private async Task<IEnumerable<string>> QueryLocationShortnames(IEnumerable<string> locationTypes,
+    private async Task<IEnumerable<string>> QueryLocationShortnames(IEnumerable<string>? locationTypes,
         CancellationToken queryCancellationToken)
     {
-        await using var context = new FahrplanpunktContext(connectionString);
+        await using var context = new FahrplanpunktContext(ConnectionString);
 
         var types = locationTypes?.ToArray() ?? [];
 
@@ -423,7 +430,7 @@ public class Connector(ILogger<Connector> logger)
             .Select(b => b.Kurzname)
             .ToArrayAsync(queryCancellationToken);
 
-        return result;
+        return result.OfType<string>().ToArray();
     }
 
     private async Task<IReadOnlyDictionary<int, int>> QueryTrainIdsAsync(IEnumerable<CrewingElement> crewingElements,
@@ -435,7 +442,7 @@ public class Connector(ILogger<Connector> logger)
         .Select(n => n.ToInt(provider: CultureInfo.InvariantCulture))
             .Distinct().ToArray();
 
-        await using var context = new ZugDispoContext(connectionString);
+        await using var context = new ZugDispoContext(ConnectionString);
 
         var trains = await context.Zuege
             .AsNoTracking()
@@ -462,7 +469,7 @@ public class Connector(ILogger<Connector> logger)
             logger.LogDebug(
                 "Suche nach aktuellen Fahrplaneinträgen.");
 
-            await using var context = new HaltDispoContext(connectionString);
+            await using var context = new HaltDispoContext(ConnectionString);
 
             IEnumerable<HaltDispo> halte;
 
@@ -470,7 +477,7 @@ public class Connector(ILogger<Connector> logger)
             {
                 halte = await context.Halte
                     .AsNoTrackingWithIdentityResolution()
-                    .Include(h => h.Zug).ThenInclude(z => z.Zuggattung)
+                    .Include(h => h.Zug).ThenInclude(z => z!.Zuggattung) // Navigation expression, EF Core handles null.
                     .Where(h => h.AbfahrtIst.HasValue || h.AbfahrtSoll.HasValue || h.AbfahrtPlan.HasValue)
                     .Where(h => (h.AbfahrtIst ?? h.AbfahrtSoll ?? h.AbfahrtPlan) >= minTime
                         && (h.AbfahrtIst ?? h.AbfahrtSoll ?? h.AbfahrtPlan) <= maxTime)
@@ -480,7 +487,7 @@ public class Connector(ILogger<Connector> logger)
             {
                 halte = await context.Halte
                     .AsNoTrackingWithIdentityResolution()
-                    .Include(h => h.Zug).ThenInclude(z => z.Zuggattung)
+                    .Include(h => h.Zug).ThenInclude(z => z!.Zuggattung) // Navigation expression, EF Core handles null.
                     .Where(h => h.AbfahrtIst.HasValue || h.AbfahrtSoll.HasValue || h.AbfahrtPlan.HasValue)
                     .Where(h => (h.AbfahrtIst ?? h.AbfahrtSoll ?? h.AbfahrtPlan) >= minTime
                         || (h.AbfahrtIst ?? h.AbfahrtSoll ?? h.AbfahrtPlan) <= maxTime)
@@ -508,11 +515,11 @@ public class Connector(ILogger<Connector> logger)
                 trainId);
             }
 
-            await using var context = new HaltDispoContext(connectionString);
+            await using var context = new HaltDispoContext(ConnectionString);
 
             var halte = await context.Halte
                 .AsNoTrackingWithIdentityResolution()
-                .Include(h => h.Zug).ThenInclude(z => z.Zuggattung)
+                .Include(h => h.Zug).ThenInclude(z => z!.Zuggattung) // Navigation expression, EF Core handles null.
                 .Where(h => h.ZugID == trainId)
                 .ToArrayAsync(queryCancellationToken);
 
@@ -533,19 +540,20 @@ public class Connector(ILogger<Connector> logger)
             logger.LogDebug(
                 "Suche nach allen Zügen.");
 
-            await using var context = new HaltDispoContext(connectionString);
+            await using var context = new HaltDispoContext(ConnectionString);
 
             var weekdayId = weekday != DayOfWeek.Sunday
                 ? (int)weekday - 1
                 : IdSunday;
 
+            // The query is translated to SQL, therefore the navigations cannot be null here.
             // Trains without bitmask are kept, the session tables only hold trains of the current session.
             var halte = await context.Halte
                 .AsNoTrackingWithIdentityResolution()
-                .Include(h => h.Zug).ThenInclude(z => z.Zuggattung)
-                .Where(h => h.Zug.Bitmask == null
-                    || h.Zug.Bitmask == string.Empty
-                    || h.Zug.Bitmask.Substring(weekdayId, 1) == QueryExtensions.PositiveValue)
+                .Include(h => h.Zug).ThenInclude(z => z!.Zuggattung) // Navigation expression, EF Core handles null.
+                .Where(h => h.Zug!.Bitmask == null
+                    || h.Zug!.Bitmask == string.Empty
+                    || h.Zug!.Bitmask.Substring(weekdayId, 1) == QueryExtensions.PositiveValue)
                 .ToArrayAsync(queryCancellationToken);
 
             result = halte.GetTrainRuns(
@@ -561,7 +569,7 @@ public class Connector(ILogger<Connector> logger)
 
         if (!zuggattung.IsEmpty())
         {
-            await using var context = new ZugGattungContext(connectionString);
+            await using var context = new ZugGattungContext(ConnectionString);
 
             result = await context.Zuggattungen.AsNoTracking().FirstOrDefaultAsync(
                 predicate: g => g.Kurzname == zuggattung,
@@ -580,12 +588,12 @@ public class Connector(ILogger<Connector> logger)
             logger.LogDebug(
                 "Suche nach allen Fahrzeugen der Grundaufstellung.");
 
-            await using var context = new AufstellungContext(connectionString);
+            await using var context = new AufstellungContext(ConnectionString);
 
             var aufstellungen = await context.Aufstellungen
                 .AsNoTrackingWithIdentityResolution()
                 .Include(a => a.Feld)
-                .ThenInclude(f => f.AbschnittZuFeld)
+                .ThenInclude(f => f!.AbschnittZuFeld!) // Navigation expressions, EF Core handles null.
                 .ThenInclude(z => z.Abschnitt).ToArrayAsync(queryCancellationToken);
 
             result = GetVehicleAllocations(aufstellungen).ToArray();
@@ -598,7 +606,7 @@ public class Connector(ILogger<Connector> logger)
     {
         if (crewingElements?.Any() ?? false)
         {
-            await using var context = new BesatzungContext(connectionString);
+            await using var context = new BesatzungContext(ConnectionString);
 
             context.Database.OpenConnection();
 
@@ -650,7 +658,7 @@ public class Connector(ILogger<Connector> logger)
                         betriebsstelle);
                 }
 
-                await using var context = new HaltDispoContext(connectionString);
+                await using var context = new HaltDispoContext(ConnectionString);
 
                 var halt = default(HaltDispo);
 
@@ -660,7 +668,7 @@ public class Connector(ILogger<Connector> logger)
                         .Where(h => h.Betriebsstelle == betriebsstelle)
                         .Include(h => h.Zug)
                         .FirstOrDefaultAsync(
-                            predicate: h => h.Zug.Zugnummer == trainNumber,
+                            predicate: h => h.Zug!.Zugnummer == trainNumber, // Translated to SQL.
                             cancellationToken: queryCancellationToken);
                 }
 
