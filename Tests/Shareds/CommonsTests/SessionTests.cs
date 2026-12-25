@@ -129,7 +129,8 @@ public class SessionTests
 
         databaseConnector.Initialize(
             connectionString: connectionString,
-            retryTime: connectorSettings.RetryTime,
+            // Without retries an unreachable database fails the test with its error instead of hanging.
+            retryTime: null,
             cancellationToken: new CancellationToken());
 
         var query = await databaseConnector.GetEBuEfSessionAsync();

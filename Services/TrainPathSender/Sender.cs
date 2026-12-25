@@ -35,6 +35,7 @@ public class Sender(ILogger<Sender> logger)
     private bool logRequests;
     private AsyncRetryPolicy retryPolicy;
     private Task senderTask;
+    private (DateTime IVUDatum, string SessionKey)? session;
     private int? timeoutInSecs;
 
     #endregion Private Fields
@@ -53,14 +54,10 @@ public class Sender(ILogger<Sender> logger)
         }
     }
 
-    public Task ExecuteAsync(DateTime ivuDatum, string sessionKey, CancellationToken cancellationToken)
+    public Task ExecuteAsync(CancellationToken cancellationToken)
     {
         if (senderTask == default)
         {
-            converter.Initialize(
-                ivuDatum: ivuDatum,
-                sessionKey: sessionKey);
-
             cancellationToken.Register(StopTask);
 
             senderTask = retryPolicy?.ExecuteAsync(
@@ -136,6 +133,26 @@ public class Sender(ILogger<Sender> logger)
         }
     }
 
+    public void SetSession(DateTime ivuDatum, string sessionKey)
+    {
+        var newSession = (ivuDatum, sessionKey);
+
+        if (session != newSession)
+        {
+            // Queued train runs of a previous session are obsolete.
+            if (session.HasValue)
+            {
+                importsQueue.Clear();
+            }
+
+            converter.Initialize(
+                ivuDatum: ivuDatum,
+                sessionKey: sessionKey);
+
+            session = newSession;
+        }
+    }
+
     #endregion Public Methods
 
     #region Internal Methods
@@ -162,7 +179,7 @@ public class Sender(ILogger<Sender> logger)
             logger.LogError(
                 exception,
                 "Fehler beim Senden der Trassendaten an IVU.rail: {message}\r\n" +
-                "Die Verbindung wird in {reconection} Sekunden wieder versucht.",
+                "Die Verbindung wird in {reconnection} Sekunden wieder versucht.",
                 exception.Message,
                 reconnection.TotalSeconds);
         }
@@ -177,7 +194,7 @@ public class Sender(ILogger<Sender> logger)
     {
         while (!cancellationToken.IsCancellationRequested)
         {
-            if (!importsQueue.IsEmpty)
+            if (session.HasValue && !importsQueue.IsEmpty)
             {
                 importsQueue.TryPeek(out var currentImport);
 
@@ -243,6 +260,7 @@ public class Sender(ILogger<Sender> logger)
     private void StopTask()
     {
         senderTask = default;
+        session = default;
 
         importsQueue.Clear();
     }

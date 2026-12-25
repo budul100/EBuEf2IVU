@@ -10,62 +10,45 @@ namespace EBuEf2IVU.Services.DatabaseConnector.Extensions;
 
 internal static class HaltExtensions
 {
-    #region Public Fields
-
-    public const char PositiveBit = '1';
-
-    #endregion Public Fields
-
     #region Public Methods
 
-    public static TimeSpan? GetAbfahrt<T>(this Halt<T> halt)
-        where T : Zug
+    public static TimeSpan? GetAbfahrt(this HaltDispo halt)
     {
-        var result = halt.AbfahrtPlan;
-
-        if (halt is HaltDispo dispoHalt)
-        {
-            result = dispoHalt.AbfahrtIst
-                ?? dispoHalt.AbfahrtSoll
-                ?? dispoHalt.AbfahrtPlan;
-        }
+        var result = halt.AbfahrtIst
+            ?? halt.AbfahrtSoll
+            ?? halt.AbfahrtPlan;
 
         return result;
     }
 
-    public static DateTime? GetAbfahrtPath<T>(this Halt<T> halt, bool preferPrognosis)
-        where T : Zug
+    public static DateTime? GetAbfahrtPath(this HaltDispo halt, bool preferPrognosis)
     {
-        var result = halt.AbfahrtPlan;
+        var prognosis = preferPrognosis
+            ? halt.AbfahrtPrognose
+            : default;
 
-        if (halt is HaltDispo dispoHalt)
-        {
-            result = preferPrognosis
-                ? (dispoHalt.AbfahrtPrognose ?? dispoHalt.AbfahrtSoll)
-                : dispoHalt.AbfahrtSoll;
-        }
+        var result = prognosis
+            ?? halt.AbfahrtSoll
+            ?? halt.AbfahrtPlan;
 
         return result.ToDateTime();
     }
 
-    public static DateTime? GetAnkunftPath<T>(this Halt<T> halt, bool preferPrognosis)
-        where T : Zug
+    public static DateTime? GetAnkunftPath(this HaltDispo halt, bool preferPrognosis)
     {
-        var result = halt.AnkunftPlan;
+        var prognosis = preferPrognosis
+            ? halt.AnkunftPrognose
+            : default;
 
-        if (halt is HaltDispo dispoHalt)
-        {
-            result = preferPrognosis
-                ? (dispoHalt.AnkunftPrognose ?? dispoHalt.AnkunftSoll)
-                : dispoHalt.AnkunftSoll;
-        }
+        var result = prognosis
+            ?? halt.AnkunftSoll
+            ?? halt.AnkunftPlan;
 
         return result.ToDateTime();
     }
 
-    public static IEnumerable<TrainPosition> GetTrainPositions<T>(this IEnumerable<Halt<T>> halte,
+    public static IEnumerable<TrainPosition> GetTrainPositions(this IEnumerable<HaltDispo> halte,
         bool preferPrognosis)
-        where T : Zug
     {
         if (halte.AnyItem())
         {
@@ -77,7 +60,7 @@ internal static class HaltExtensions
                     Ankunft = halt.GetAnkunftPath(preferPrognosis),
                     Bemerkungen = halt.Bemerkungen,
                     Betriebsstelle = halt.Betriebsstelle,
-                    Gleis = halt.GleisPlan?.ToString(CultureInfo.InvariantCulture),
+                    Gleis = (halt.GleisSoll ?? halt.GleisPlan)?.ToString(CultureInfo.InvariantCulture),
                     IstDurchfahrt = halt.IstDurchfahrt,
                     VerkehrNicht = false,
                 };
@@ -87,9 +70,8 @@ internal static class HaltExtensions
         }
     }
 
-    public static IEnumerable<TrainRun> GetTrainRuns<T>(this IEnumerable<Halt<T>> halte,
+    public static IEnumerable<TrainRun> GetTrainRuns(this IEnumerable<HaltDispo> halte,
         bool preferPrognosis)
-        where T : Zug
     {
         if (halte.AnyItem())
         {

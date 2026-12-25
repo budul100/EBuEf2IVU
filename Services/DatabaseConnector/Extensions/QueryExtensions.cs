@@ -7,6 +7,7 @@ internal static class QueryExtensions
     #region Public Fields
 
     public const char PositiveBit = '1';
+    public const string PositiveValue = "1";
 
     #endregion Public Fields
 

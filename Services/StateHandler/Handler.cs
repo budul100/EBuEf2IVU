@@ -125,27 +125,37 @@ public class Handler
                 e.Content);
         }
 
-        if (sessionStartRegex.IsMatch(e.Content))
+        try
         {
-            SetSessionStatus(StateType.IsRunning);
-        }
-        else
-        {
-            var sessionStatus = GetSessionStatus(e.Content);
-
-            if (sessionStatus == default)
+            if (sessionStartRegex.IsMatch(e.Content))
             {
-                if (logger.IsEnabled(LogLevel.Information))
-                {
-                    logger.LogInformation(
-                        "Unbekannte Status-Nachricht empfangen: {content}",
-                        e.Content);
-                }
+                SetSessionStatus(StateType.IsRunning);
             }
             else
             {
-                SetSessionStatus(sessionStatus.Value);
+                var sessionStatus = GetSessionStatus(e.Content);
+
+                if (sessionStatus == default)
+                {
+                    if (logger.IsEnabled(LogLevel.Information))
+                    {
+                        logger.LogInformation(
+                            "Unbekannte Status-Nachricht empfangen: {content}",
+                            e.Content);
+                    }
+                }
+                else
+                {
+                    SetSessionStatus(sessionStatus.Value);
+                }
             }
+        }
+        catch (RegexMatchTimeoutException exception)
+        {
+            logger.LogError(
+                exception: exception,
+                message: "Matching the status pattern timed out for message: {content}",
+                e.Content);
         }
     }
 

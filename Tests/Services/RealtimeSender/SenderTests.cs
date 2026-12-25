@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using EBuEf2IVU.Services.RealtimeSender;
 using EBuEf2IVU.Shareds.Commons.Enums;
 using EBuEf2IVU.Shareds.Commons.Models;
+using EBuEf2IVU.Shareds.Commons.Settings;
 using EBuEf2IVU.Shareds.TestsBase;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -20,7 +21,7 @@ public class SenderTests
     [Fact]
     public async Task ExecuteAsync_ChannelThrowsCommunicationException_ThrowsCommunicationException()
     {
-        var loggerMock = GetLoggerMock<Sender>();
+        var loggerMock = GetLoggerMock<AppServerSender>();
 
         var channelMock = new Mock<RealTimeInformationImportFacadeChannel>();
 
@@ -32,10 +33,7 @@ public class SenderTests
 
         using var cancellationTokenSource = new CancellationTokenSource();
 
-        var task = sender.ExecuteAsync(
-            ivuDatum: new DateTime(2024, 01, 11),
-            sessionStart: TimeSpan.FromHours(10),
-            cancellationToken: cancellationTokenSource.Token);
+        var task = sender.ExecuteAsync(cancellationTokenSource.Token);
 
         sender.Add(GetTrainLeg());
 
@@ -52,7 +50,7 @@ public class SenderTests
         var errorLogged = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var sent = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        var loggerMock = GetLoggerMock<Sender>(() => errorLogged.TrySetResult());
+        var loggerMock = GetLoggerMock<AppServerSender>(() => errorLogged.TrySetResult());
 
         var channelMock = new Mock<RealTimeInformationImportFacadeChannel>();
 
@@ -68,10 +66,7 @@ public class SenderTests
 
         using var cancellationTokenSource = new CancellationTokenSource();
 
-        var task = sender.ExecuteAsync(
-            ivuDatum: new DateTime(2024, 01, 11),
-            sessionStart: TimeSpan.FromHours(10),
-            cancellationToken: cancellationTokenSource.Token);
+        var task = sender.ExecuteAsync(cancellationTokenSource.Token);
 
         sender.Add(GetTrainLeg());
 
@@ -99,7 +94,7 @@ public class SenderTests
         var errorLogged = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var sent = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        var loggerMock = GetLoggerMock<Sender>(() => errorLogged.TrySetResult());
+        var loggerMock = GetLoggerMock<AppServerSender>(() => errorLogged.TrySetResult());
 
         var channelMock = new Mock<RealTimeInformationImportFacadeChannel>();
 
@@ -116,10 +111,7 @@ public class SenderTests
 
         using var cancellationTokenSource = new CancellationTokenSource();
 
-        var task = sender.ExecuteAsync(
-            ivuDatum: new DateTime(2024, 01, 11),
-            sessionStart: TimeSpan.FromHours(10),
-            cancellationToken: cancellationTokenSource.Token);
+        var task = sender.ExecuteAsync(cancellationTokenSource.Token);
 
         sender.Add(GetTrainLeg());
 
@@ -147,26 +139,80 @@ public class SenderTests
         channelMock.Verify(c => c.Dispose(), Times.Once);
     }
 
+    [Fact]
+    public async Task ExecuteAsync_InterfaceServer_SendsRealtimeInfoToClient()
+    {
+        var sent = new TaskCompletionSource<RealtimeSenderIS.importRealTimeInfoRequest>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+
+        var clientMock = new Mock<RealtimeSenderIS.RealTimeInformationImportFacade>();
+
+        clientMock
+            .Setup(c => c.importRealTimeInfoAsync(It.IsAny<RealtimeSenderIS.importRealTimeInfoRequest>()))
+            .Callback<RealtimeSenderIS.importRealTimeInfoRequest>(r => sent.TrySetResult(r))
+            .ReturnsAsync(new RealtimeSenderIS.importRealTimeInfoResponse([]));
+
+        var sender = new InterfaceServerSender(GetLoggerMock<InterfaceServerSender>().Object);
+        sender.Initialize(GetSettings());
+        sender.SetClient(clientMock.Object);
+        sender.SetSession(
+            ivuDatum: new DateTime(2024, 01, 11),
+            sessionStart: TimeSpan.FromHours(10));
+
+        using var cancellationTokenSource = new CancellationTokenSource();
+
+        var task = sender.ExecuteAsync(cancellationTokenSource.Token);
+
+        sender.Add(GetTrainLeg());
+
+        var request = await sent.Task.WaitAsync(
+            TimeSpan.FromSeconds(5),
+            TestContext.Current.CancellationToken);
+
+        await cancellationTokenSource.CancelAsync();
+
+        await task.WaitAsync(
+            TimeSpan.FromSeconds(5),
+            TestContext.Current.CancellationToken);
+
+        var message = Assert.Single(request.importRealTimeInfo);
+
+        Assert.Equal("123", message.tripNumber);
+        Assert.Equal("1234", Assert.Single(message.vehicles).number);
+    }
+
     #endregion Public Methods
 
     #region Private Methods
 
-    private static Sender CreateSender(Mock<ILogger<Sender>> loggerMock,
+    private static AppServerSender CreateSender(Mock<ILogger<AppServerSender>> loggerMock,
         Mock<RealTimeInformationImportFacadeChannel> channelMock)
     {
-        var result = new Sender(loggerMock.Object);
+        var result = new AppServerSender(loggerMock.Object);
 
-        result.Initialize(
-            host: "localhost",
-            port: 80,
-            isHttps: false,
-            username: "user",
-            password: "password",
-            path: "intf.realtime.standardimport.impl/RealtimeImportWebFacadeBean",
-            division: "DIV",
-            retryTime: default);
+        result.Initialize(GetSettings());
+
+        result.SetSession(
+            ivuDatum: new DateTime(2024, 01, 11),
+            sessionStart: TimeSpan.FromHours(10));
 
         result.SetChannelProvider(() => channelMock.Object);
+
+        return result;
+    }
+
+    private static RealtimeSenderSettings GetSettings()
+    {
+        var result = new RealtimeSenderSettings
+        {
+            Division = "DIV",
+            Endpoint = "http://localhost/realtime",
+            Host = "localhost",
+            Password = "password",
+            Path = "intf.realtime.standardimport.impl/RealtimeImportWebFacadeBean",
+            Port = 80,
+            Username = "user",
+        };
 
         return result;
     }

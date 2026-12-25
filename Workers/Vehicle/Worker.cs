@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using EBuEf2IVU.Shareds.Commons.Enums;
@@ -26,11 +27,9 @@ public class Worker
     private readonly IMQTTReceiver mqttReceiver;
     private readonly IMulticastReceiver multicastReceiver;
     private readonly IRealtimeSender realtimeSender;
-    private readonly IRealtimeSenderIS realtimeSenderIS;
 
     private bool ignorePrognosis;
     private bool initalAllocationsSent;
-    private bool useInterfaceServer;
 
     #endregion Private Fields
 
@@ -38,7 +37,7 @@ public class Worker
 
     public Worker(IConfiguration config, IStateHandler sessionStateHandler, IDatabaseConnector databaseConnector,
         IMulticastReceiver multicastReceiver, IMQTTReceiver mqttReceiver, IMessage2LegConverter messageConverter,
-        IRealtimeSender realtimeSender, IRealtimeSenderIS realtimeSenderIS, ILogger<Worker> logger)
+        IRealtimeSender realtimeSender, ILogger<Worker> logger)
         : base(config: config, sessionStateHandler: sessionStateHandler, databaseConnector: databaseConnector,
               logger: logger)
     {
@@ -49,21 +48,28 @@ public class Worker
         this.mqttReceiver.MessageReceivedEvent += OnMessageReceivedAsync;
 
         this.messageConverter = messageConverter;
-        this.realtimeSenderIS = realtimeSenderIS;
         this.realtimeSender = realtimeSender;
     }
 
     #endregion Public Constructors
 
+    #region Public Methods
+
+    public override Task StartAsync(CancellationToken cancellationToken)
+    {
+        // Since .NET 10 ExecuteAsync runs in the background, the sender must be ready before any event arrives.
+        InitializeRealtimeSender();
+
+        return base.StartAsync(cancellationToken);
+    }
+
+    #endregion Public Methods
+
     #region Protected Methods
 
-    protected override async Task ExecuteAsync(CancellationToken workerCancellationToken)
+    protected override async Task RunWorkerAsync(CancellationToken workerCancellationToken)
     {
-        _ = RunConnectionAsync(workerCancellationToken);
-
         var positionReceiver = GetPositionReceiver();
-
-        InitializeRealtimeSender();
 
         while (!workerCancellationToken.IsCancellationRequested)
         {
@@ -73,7 +79,7 @@ public class Worker
             var sessionCancellationToken = GetSessionCancellationToken(
                 workerCancellationToken: workerCancellationToken);
 
-            var receiverTask = positionReceiver.ExecuteAsync(
+            _ = positionReceiver.ExecuteAsync(
                 cancellationToken: sessionCancellationToken);
             var senderTask = default(Task);
 
@@ -85,32 +91,13 @@ public class Worker
                         && (sessionStateHandler?.StateType == StateType.InPreparation
                         || sessionStateHandler?.StateType == StateType.IsRunning))
                     {
-                        if (useInterfaceServer)
-                        {
-                            senderTask ??= realtimeSenderIS.ExecuteAsync(
-                                ivuDatum: ebuefSession.IVUDatum,
-                                sessionStart: ebuefSession.SessionStart,
-                                cancellationToken: sessionCancellationToken);
-                        }
-                        else
-                        {
-                            senderTask ??= realtimeSender.ExecuteAsync(
-                                ivuDatum: ebuefSession.IVUDatum,
-                                sessionStart: ebuefSession.SessionStart,
-                                cancellationToken: sessionCancellationToken);
-                        }
+                        senderTask ??= realtimeSender.ExecuteAsync(sessionCancellationToken);
+                    }
 
-                        await Task.WhenAny(
-                            receiverTask,
-                            senderTask);
-                    }
-                    else
-                    {
-                        // Allow other tasks to run
-                        await Task.Delay(
-                            delay: delay,
-                            cancellationToken: sessionCancellationToken);
-                    }
+                    // Waiting on the tasks would spin, the MQTT receiver task completes after subscribing.
+                    await Task.Delay(
+                        delay: delay,
+                        cancellationToken: sessionCancellationToken);
                 }
                 catch (TaskCanceledException)
                 { }
@@ -135,6 +122,14 @@ public class Worker
 
             lock (initializationLock)
             {
+                if (ebuefSession != default)
+                {
+                    // The sender needs the current session before any message of this session is added.
+                    realtimeSender.SetSession(
+                        ivuDatum: ebuefSession.IVUDatum,
+                        sessionStart: ebuefSession.SessionStart);
+                }
+
                 SendInitialAllocations();
             }
         }
@@ -197,33 +192,8 @@ public class Worker
             .Get<RealtimeSenderSettings>();
 
         ignorePrognosis = settings.IgnorePrognosis;
-        useInterfaceServer = settings.UseInterfaceServer;
 
-        if (useInterfaceServer)
-        {
-            var endpoint = settings.GetIVUIFServerEndpoint();
-
-            realtimeSenderIS.Initialize(
-                endpoint: endpoint,
-                division: settings.Division,
-                retryTime: settings.RetryTime);
-        }
-        else
-        {
-            var host = settings.GetIVUAppServerHost();
-            var port = settings.GetIVUAppServerPort();
-            var isHttps = settings.IsIVUAppServerHttps();
-
-            realtimeSender.Initialize(
-                host: host,
-                port: port,
-                isHttps: isHttps,
-                username: settings.Username,
-                password: settings.Password,
-                path: settings.Path,
-                division: settings.Division,
-                retryTime: settings.RetryTime);
-        }
+        realtimeSender.Initialize(settings);
     }
 
     private async void OnMessageReceivedAsync(object sender, MessageReceivedArgs e)
@@ -255,16 +225,8 @@ public class Worker
 
                 if (trainLeg != default)
                 {
-                    if (useInterfaceServer)
-                    {
-                        realtimeSenderIS.Add(
-                            trainLeg: trainLeg);
-                    }
-                    else
-                    {
-                        realtimeSender.Add(
-                            trainLeg: trainLeg);
-                    }
+                    realtimeSender.Add(
+                        trainLeg: trainLeg);
 
                     if (!trainLeg.IstPrognose)
                     {
@@ -278,6 +240,13 @@ public class Worker
                         "Zur Positions-Nachricht konnte in der aktuellen Sitzung keine Fahrt gefunden werden.");
                 }
             }
+        }
+        catch (RegexMatchTimeoutException timeoutException)
+        {
+            logger.LogError(
+                exception: timeoutException,
+                message: "Matching a mapping pattern timed out for message: {content}",
+                e.Content);
         }
         catch (JsonReaderException readerException)
         {
@@ -312,14 +281,7 @@ public class Worker
 
             if (allocations.AnyItem())
             {
-                if (useInterfaceServer)
-                {
-                    realtimeSenderIS.Add(allocations);
-                }
-                else
-                {
-                    realtimeSender.Add(allocations);
-                }
+                realtimeSender.Add(allocations);
 
                 initalAllocationsSent = true;
             }

@@ -1,4 +1,5 @@
-﻿using System.Text.RegularExpressions;
+﻿using System;
+using System.Text.RegularExpressions;
 
 namespace EBuEf2IVU.Services.StateHandler.Extensions;
 
@@ -14,13 +15,18 @@ internal static class PatternExtensions
 
     private const string StatusRegexGroupWildcard = "$";
 
+    private static readonly TimeSpan matchTimeout = TimeSpan.FromSeconds(1);
+
     #endregion Private Fields
 
     #region Public Methods
 
     public static Regex GetSessionStartRegex(this string startPattern)
     {
-        return new Regex(startPattern);
+        return new Regex(
+            pattern: startPattern,
+            options: RegexOptions.None,
+            matchTimeout: matchTimeout);
     }
 
     public static Regex GetSessionStatusRegex(this string statusPattern)
@@ -30,7 +36,10 @@ internal static class PatternExtensions
             oldValue: StatusRegexGroupWildcard,
             newValue: $"(?<{StatusRegexGroupName}>[0-9])");
 
-        var result = new Regex(correctedPattern);
+        var result = new Regex(
+            pattern: correctedPattern,
+            options: RegexOptions.None,
+            matchTimeout: matchTimeout);
 
         return result;
     }

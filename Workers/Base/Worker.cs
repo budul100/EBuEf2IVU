@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -79,6 +80,53 @@ public abstract class Worker
         return sessionCancellationTokenSource.Token;
     }
 
+    // Runs connection setup and worker loop side by side, a failure in either one stops the host.
+    protected override sealed async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        using var failureSource = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+
+        try
+        {
+            var connectionTask = InitializeConnectionAsync(failureSource.Token);
+
+            // The worker loop depends on the initialized connector, so do not start it after an early failure.
+            if (connectionTask.IsFaulted)
+            {
+                await connectionTask;
+            }
+
+            var pendingTasks = new List<Task>
+            {
+                connectionTask,
+                RunWorkerAsync(failureSource.Token),
+            };
+
+            while (pendingTasks.Count > 0)
+            {
+                var completedTask = await Task.WhenAny(pendingTasks);
+                pendingTasks.Remove(completedTask);
+
+                await completedTask;
+            }
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        { }
+        catch (Exception exception)
+        {
+            logger.LogCritical(
+                exception: exception,
+                message: "The worker failed and the service is stopped: {message}",
+                exception.Message);
+
+            // A non-zero exit code marks the container as failed.
+            Environment.ExitCode = 1;
+
+            await failureSource.CancelAsync();
+
+            throw;
+        }
+    }
+
     protected abstract Task HandleSessionStateAsync(StateType stateType);
 
     protected async Task InitializeConnectionAsync(CancellationToken cancellationToken)
@@ -145,39 +193,22 @@ public abstract class Worker
 
         ebuefSession = await databaseConnector.GetEBuEfSessionAsync();
 
-        if (ebuefSession != default
-            && logger.IsEnabled(LogLevel.Debug))
+        if (ebuefSession != default)
         {
             ivuDatum = ebuefSession.IVUDatum;
             sessionStart = ivuDatum.Add(ebuefSession.SessionStart);
 
-            logger.LogDebug(
-                "Die IVU-Sitzung läuft am {sessionDate:yyyy-MM-dd} um {sessionTime:HH:mm}.",
-                ivuDatum,
-                sessionStart);
-        }
-    }
-
-    // Runs the connection initialization in the background and makes sure that its exceptions are observed and logged.
-    protected async Task RunConnectionAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            await InitializeConnectionAsync(cancellationToken);
-        }
-        catch (OperationCanceledException)
-        { }
-        catch (Exception exception)
-        {
-            if (logger.IsEnabled(LogLevel.Critical))
+            if (logger.IsEnabled(LogLevel.Debug))
             {
-                logger.LogCritical(
-                    exception,
-                    "Die Datenbank-Verbindungen und der Session-State-Empfänger konnten nicht gestartet werden: {message}",
-                    exception.Message);
+                logger.LogDebug(
+                    "Die IVU-Sitzung läuft am {sessionDate:yyyy-MM-dd} um {sessionTime:HH:mm}.",
+                    ivuDatum,
+                    sessionStart);
             }
         }
     }
+
+    protected abstract Task RunWorkerAsync(CancellationToken workerCancellationToken);
 
     #endregion Protected Methods
 

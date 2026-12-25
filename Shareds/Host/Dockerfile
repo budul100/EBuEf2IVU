@@ -32,7 +32,6 @@ COPY ["Services/Message2TrainRunConverter/Message2TrainRunConverter.csproj", "Se
 COPY ["Services/MQTTReceiver/MQTTReceiver.csproj", "Services/MQTTReceiver/"]
 COPY ["Services/MulticastReceiver/MulticastReceiver.csproj", "Services/MulticastReceiver/"]
 COPY ["Services/RealtimeSender/RealtimeSender.csproj", "Services/RealtimeSender/"]
-COPY ["Services/RealtimeSenderIS/RealtimeSenderIS.csproj", "Services/RealtimeSenderIS/"]
 COPY ["Services/StateHandler/StateHandler.csproj", "Services/StateHandler/"]
 COPY ["Services/TrainPathSender/TrainPathSender.csproj", "Services/TrainPathSender/"]
 

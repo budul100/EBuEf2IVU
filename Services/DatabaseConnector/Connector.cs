@@ -122,11 +122,10 @@ public class Connector(ILogger<Connector> logger)
         return result;
     }
 
-    public Task<IEnumerable<TrainRun>> GetTrainRunsPlanAsync(int timetableId, DayOfWeek weekday, bool preferPrognosis = false)
+    public Task<IEnumerable<TrainRun>> GetTrainRunsSessionAsync(DayOfWeek weekday, bool preferPrognosis = false)
     {
         var result = retryPolicy.ExecuteAsync(
-            action: (queryCancellationToken) => QueryTrainRunsPlanAsync(
-                timetableId: timetableId,
+            action: (queryCancellationToken) => QueryTrainRunsSessionAsync(
                 weekday: weekday,
                 preferPrognosis: preferPrognosis,
                 queryCancellationToken: queryCancellationToken),
@@ -377,7 +376,6 @@ public class Connector(ILogger<Connector> logger)
 
                 result = new EBuEfSession
                 {
-                    FahrplanId = sitzung.FahrplanId,
                     IVUDatum = sitzung.IvuDatum ?? DateTime.Today,
                     Name = sitzung.Name,
                     RealStart = realStart,
@@ -525,8 +523,8 @@ public class Connector(ILogger<Connector> logger)
         return result;
     }
 
-    private async Task<IEnumerable<TrainRun>> QueryTrainRunsPlanAsync(int timetableId, DayOfWeek weekday,
-        bool preferPrognosis, CancellationToken queryCancellationToken)
+    private async Task<IEnumerable<TrainRun>> QueryTrainRunsSessionAsync(DayOfWeek weekday, bool preferPrognosis,
+        CancellationToken queryCancellationToken)
     {
         var result = Enumerable.Empty<TrainRun>();
 
@@ -535,23 +533,22 @@ public class Connector(ILogger<Connector> logger)
             logger.LogDebug(
                 "Suche nach allen Zügen.");
 
-            await using var context = new HaltPlanContext(connectionString);
+            await using var context = new HaltDispoContext(connectionString);
 
             var weekdayId = weekday != DayOfWeek.Sunday
                 ? (int)weekday - 1
                 : IdSunday;
 
-            var allHalte = await context.Halte
+            // Trains without bitmask are kept, the session tables only hold trains of the current session.
+            var halte = await context.Halte
                 .AsNoTrackingWithIdentityResolution()
                 .Include(h => h.Zug).ThenInclude(z => z.Zuggattung)
-                .Where(h => h.Zug.FahrplanId == timetableId)
-                .Where(h => h.Zug.Bitmask.Length > weekdayId)
+                .Where(h => h.Zug.Bitmask == null
+                    || h.Zug.Bitmask == string.Empty
+                    || h.Zug.Bitmask.Substring(weekdayId, 1) == QueryExtensions.PositiveValue)
                 .ToArrayAsync(queryCancellationToken);
 
-            var currentHalte = allHalte
-                .Where(h => h.Zug.Bitmask[weekdayId] == QueryExtensions.PositiveBit).ToArray();
-
-            result = currentHalte.GetTrainRuns(
+            result = halte.GetTrainRuns(
                 preferPrognosis: preferPrognosis).ToArray();
         }
 

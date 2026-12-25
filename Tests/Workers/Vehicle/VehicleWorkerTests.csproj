@@ -15,7 +15,6 @@
 	
 	<ItemGroup>
 	  <ProjectReference Include="..\..\..\Services\Message2LegConverter\Message2LegConverter.csproj" />
-	  <ProjectReference Include="..\..\..\Services\RealtimeSenderIS\RealtimeSenderIS.csproj" />
 	  <ProjectReference Include="..\..\..\Services\RealtimeSender\RealtimeSender.csproj" />
 	  <ProjectReference Include="..\..\..\Workers\Vehicle\Vehicle.csproj" />
 	  <ProjectReference Include="..\..\Shareds\TestsBase\TestsBase.csproj" />

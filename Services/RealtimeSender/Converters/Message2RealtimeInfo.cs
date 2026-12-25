@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using EBuEf2IVU.Services.RealtimeSender.Extensions;
+using EBuEf2IVU.Services.RealtimeSender.Models;
 using EBuEf2IVU.Shareds.Commons.Models;
 using Microsoft.Extensions.Logging;
-using RealtimeSender;
 
 namespace EBuEf2IVU.Services.RealtimeSender.Converters;
 
@@ -23,9 +23,9 @@ internal sealed class Message2RealtimeInfo(ILogger logger, string division)
 
     #region Public Methods
 
-    public RealTimeInfoTO Convert(VehicleAllocation allocation)
+    public RealtimeInfo Convert(VehicleAllocation allocation)
     {
-        var result = default(RealTimeInfoTO);
+        var result = default(RealtimeInfo);
 
         if (ivuDatum.HasValue)
         {
@@ -49,9 +49,9 @@ internal sealed class Message2RealtimeInfo(ILogger logger, string division)
         return result;
     }
 
-    public RealTimeInfoTO Convert(TrainLeg leg)
+    public RealtimeInfo Convert(TrainLeg leg)
     {
-        var result = default(RealTimeInfoTO);
+        var result = default(RealtimeInfo);
 
         if (ivuDatum.HasValue)
         {
@@ -85,10 +85,10 @@ internal sealed class Message2RealtimeInfo(ILogger logger, string division)
 
     #region Private Methods
 
-    private RealTimeInfoTO GetRealtimeInfo(int eventCode, int classifier, string tripNumber, DateTime timeStamp,
+    private RealtimeInfo GetRealtimeInfo(int eventCode, int classifier, string tripNumber, DateTime timeStamp,
         string stopArea, string track, IEnumerable<string> vehicles)
     {
-        var result = default(RealTimeInfoTO);
+        var result = default(RealtimeInfo);
 
         if (!string.IsNullOrWhiteSpace(stopArea))
         {
@@ -96,33 +96,18 @@ internal sealed class Message2RealtimeInfo(ILogger logger, string division)
             {
                 var unixTimeStamp = timeStamp.ToUnixTimestamp();
 
-                result = new RealTimeInfoTO
+                result = new RealtimeInfo
                 {
-                    classifier = classifier,
-                    classifierSpecified = true,
-                    deviceId = deviceID,
-                    division = division,
-                    //employeeId = this.config.User,
-                    eventCode = eventCode,
-                    stopArea = stopArea,
-                    timeStamp = unixTimeStamp,
-                    trainCombinationCompleteSpecified = true,
-                    tripIdentificationDate = unixTimeStamp,
-                    tripIdentificationDateSpecified = true,
-                    tripNumber = tripNumber,
+                    Classifier = classifier,
+                    DeviceId = deviceID,
+                    Division = division,
+                    EventCode = eventCode,
+                    StopArea = stopArea,
+                    TimeStamp = unixTimeStamp,
+                    Track = track,
+                    TripNumber = tripNumber,
+                    Vehicles = vehicles?.Where(v => !string.IsNullOrEmpty(v)).ToArray() ?? [],
                 };
-
-                if (!string.IsNullOrEmpty(track))
-                {
-                    result.track = track;
-                    result.trackposition = RealtimeInfoConstants.TrackPosition;
-                    result.trackpositionSpecified = true;
-                    result.shuntingTrip = RealtimeInfoConstants.ShuntingTrip;
-                    result.shuntingTripSpecified = true;
-                }
-
-                result.vehicles = vehicles.GetVehicleTOs().ToArray();
-                result.trainCombinationComplete = result.vehicles.GetTrainCombinationComplete();
 
                 return result;
             }

@@ -27,10 +27,8 @@ public class Worker(IConfiguration config, IStateHandler sessionStateHandler, ID
 
     #region Protected Methods
 
-    protected override async Task ExecuteAsync(CancellationToken workerCancellationToken)
+    protected override async Task RunWorkerAsync(CancellationToken workerCancellationToken)
     {
-        _ = RunConnectionAsync(workerCancellationToken);
-
         InitializeCrewChecker();
 
         while (!workerCancellationToken.IsCancellationRequested)

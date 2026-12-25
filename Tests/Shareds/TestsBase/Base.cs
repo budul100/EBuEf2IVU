@@ -44,8 +44,7 @@ public abstract class Base
             .Returns(Task.FromResult(session));
 
         result
-            .Setup(m => m.GetTrainRunsPlanAsync(
-                It.IsAny<int>(),
+            .Setup(m => m.GetTrainRunsSessionAsync(
                 It.IsAny<DayOfWeek>(),
                 It.IsAny<bool>()))
             .Callback(() => trainRunsPlanCallback?.Invoke())

@@ -8,7 +8,7 @@ EBuEf2IVU überträgt Daten aus dem Eisenbahnbetriebs- und Experimentierfeld EBu
 | --- | --- |
 | `crew` | Crew-Daten (CrewChecker) |
 | `path` | Übertragung der Zugläufe (Message2TrainRunConverter, TrainPathSender) |
-| `vehicle` | Übertragung der Echtzeitdaten (Message2LegConverter, RealtimeSender, RealtimeSenderIS) |
+| `vehicle` | Übertragung der Echtzeitdaten (Message2LegConverter, RealtimeSender) |
 
 Alle Worker laufen im selben Image (`ebuef2ivu`), der Worker wird über die Umgebungsvariable `EBUEF2IVU_SERVICE` gewählt.
 

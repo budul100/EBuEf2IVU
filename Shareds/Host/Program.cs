@@ -1,8 +1,10 @@
-﻿using CommandLine;
+﻿using System;
+using CommandLine;
 using EBuEf2IVU.Shareds.Commons.Enums;
 using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Interfaces;
 using EBuEf2IVU.Shareds.Commons.Settings;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
@@ -15,6 +17,12 @@ internal static class Program
 
     public static void Main(string[] args)
     {
+        // Default for all regular expressions without own timeout, including those inside packages.
+        // It has to be set before the first Regex is used.
+        AppDomain.CurrentDomain.SetData(
+            name: "REGEX_DEFAULT_MATCH_TIMEOUT",
+            data: TimeSpan.FromSeconds(1));
+
         CreateHostBuilder(args).Build().Run();
     }
 
@@ -47,12 +55,25 @@ internal static class Program
 
             case ServiceType.Vehicle:
                 services.AddSingleton<IMessage2LegConverter, Services.Message2LegConverter.Converter>();
-                services.AddSingleton<IRealtimeSender, Services.RealtimeSender.Sender>();
-                services.AddSingleton<IRealtimeSenderIS, Services.RealtimeSenderIS.Sender>();
+                services.AddSingleton(CreateRealtimeSender);
 
                 services.AddHostedService<Workers.Vehicle.Worker>();
                 break;
         }
+    }
+
+    private static IRealtimeSender CreateRealtimeSender(IServiceProvider provider)
+    {
+        var settings = provider
+            .GetRequiredService<IConfiguration>()
+            .GetSection(RealtimeSenderSettings.SectionName)
+            .Get<RealtimeSenderSettings>();
+
+        IRealtimeSender result = settings?.UseInterfaceServer == true
+            ? ActivatorUtilities.CreateInstance<Services.RealtimeSender.InterfaceServerSender>(provider)
+            : ActivatorUtilities.CreateInstance<Services.RealtimeSender.AppServerSender>(provider);
+
+        return result;
     }
 
     private static IHostBuilder CreateHostBuilder(string[] args)

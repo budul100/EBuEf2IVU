@@ -18,7 +18,6 @@
     <ProjectReference Include="..\..\Services\Message2TrainRunConverter\Message2TrainRunConverter.csproj" />
     <ProjectReference Include="..\..\Services\MQTTReceiver\MQTTReceiver.csproj" />
     <ProjectReference Include="..\..\Services\MulticastReceiver\MulticastReceiver.csproj" />
-    <ProjectReference Include="..\..\Services\RealtimeSenderIS\RealtimeSenderIS.csproj" />
     <ProjectReference Include="..\..\Services\RealtimeSender\RealtimeSender.csproj" />
     <ProjectReference Include="..\..\Services\StateHandler\StateHandler.csproj" />
     <ProjectReference Include="..\..\Services\TrainPathSender\TrainPathSender.csproj" />

@@ -159,9 +159,13 @@ public class Receiver
 
     private async Task RunReceiverAsync(CancellationToken cancellationToken)
     {
-        await mqttClient.ConnectAsync(
-            options: mqttClientOptions,
-            cancellationToken: cancellationToken);
+        // The client stays connected across sessions, a second connect would fail forever.
+        if (!mqttClient.IsConnected)
+        {
+            await mqttClient.ConnectAsync(
+                options: mqttClientOptions,
+                cancellationToken: cancellationToken);
+        }
 
         var mqttSubscribeOptions = mqttFactory.CreateSubscribeOptionsBuilder()
             .WithTopicFilter(f => f.WithTopic(topic))

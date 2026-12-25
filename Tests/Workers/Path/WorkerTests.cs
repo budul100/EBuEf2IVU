@@ -1,9 +1,13 @@
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
+using System.Threading.Tasks;
 using EBuEf2IVU.Shareds.Commons.Enums;
 using EBuEf2IVU.Shareds.Commons.EventsArgs;
 using EBuEf2IVU.Shareds.Commons.Extensions;
 using EBuEf2IVU.Shareds.Commons.Interfaces;
+using EBuEf2IVU.Shareds.Commons.Models;
 using EBuEf2IVU.Shareds.TestsBase;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -94,6 +98,60 @@ public class WorkerTests
 
         stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
         Assert.Equal(3, eventCount);
+    }
+
+    [Theory]
+    [InlineData("OTHER", StateType.InPreparation)]
+    [InlineData("OTHER", StateType.IsRunning)]
+    [InlineData("SESSION", StateType.InPreparation)]
+    public async Task SessionChanged_RestartWithoutEnd_ImportsAgain(string secondSessionKey, StateType secondState)
+    {
+        var stateHandlerMock = GetStateHandlerMock();
+        var databaseConnectorMock = GetDatabaseConnectorMock(sendTrainRuns: true);
+        var trainPathSenderMock = new Mock<ITrainPathSender>();
+
+        var session = new EBuEfSession
+        {
+            IVUDatum = DateTime.Today,
+            SessionKey = "SESSION",
+        };
+        databaseConnectorMock
+            .Setup(m => m.GetEBuEfSessionAsync())
+            .ReturnsAsync(() => session);
+
+        var settingsPath = Path.GetFullPath(SettingsPath);
+
+        using var host = Host
+            .CreateDefaultBuilder()
+            .GetHostBuilder()
+            .ConfigureAppConfiguration((_, config) => config.ConfigureAppConfiguration(settingsPath))
+            .ConfigureServices(services =>
+            {
+                ConfigureServices(services, databaseConnectorMock, stateHandlerMock, Mock.Of<IMulticastReceiver>(), Mock.Of<IMQTTReceiver>());
+                services.AddSingleton(trainPathSenderMock.Object);
+            })
+            .Build();
+
+        await host.StartAsync(TestContext.Current.CancellationToken);
+        await Task.Delay(500, TestContext.Current.CancellationToken);
+
+        stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(StateType.IsRunning));
+
+        session = new EBuEfSession
+        {
+            IVUDatum = DateTime.Today,
+            SessionKey = secondSessionKey,
+        };
+        stateHandlerMock.Raise(s => s.SessionChangedEvent += default, new StateChangedArgs(secondState));
+
+        trainPathSenderMock.Verify(
+            s => s.Add(It.IsAny<IEnumerable<TrainRun>>()),
+            Times.Exactly(2));
+        trainPathSenderMock.Verify(
+            s => s.SetSession(DateTime.Today, secondSessionKey),
+            Times.AtLeastOnce);
+
+        await host.StopAsync(TestContext.Current.CancellationToken);
     }
 
     [Fact]

@@ -29,7 +29,8 @@ public class Worker
     private readonly IMulticastReceiver multicastReceiver;
     private readonly ITrainPathSender trainPathSender;
 
-    private bool initalPathsSent;
+    private (string SessionKey, DateTime IVUDatum, DayOfWeek Wochentag)? importedSession;
+    private StateType previousStateType;
 
     #endregion Private Fields
 
@@ -55,10 +56,8 @@ public class Worker
 
     #region Protected Methods
 
-    protected override async Task ExecuteAsync(CancellationToken workerCancellationToken)
+    protected override async Task RunWorkerAsync(CancellationToken workerCancellationToken)
     {
-        _ = RunConnectionAsync(workerCancellationToken);
-
         var pathReceiver = GetPathReceiver();
 
         await InitializePathSenderAsync();
@@ -85,28 +84,19 @@ public class Worker
                         receiverTask ??= pathReceiver.ExecuteAsync(
                             cancellationToken: sessionCancellationToken);
 
-                        senderTask ??= trainPathSender.ExecuteAsync(
-                            ivuDatum: ebuefSession.IVUDatum,
-                            sessionKey: ebuefSession.SessionKey,
-                            cancellationToken: sessionCancellationToken);
+                        senderTask ??= trainPathSender.ExecuteAsync(sessionCancellationToken);
+                    }
 
-                        await Task.WhenAny(
-                            receiverTask,
-                            senderTask);
-                    }
-                    else
-                    {
-                        // Allow other tasks to run
-                        await Task.Delay(
-                            delay: delay,
-                            cancellationToken: sessionCancellationToken);
-                    }
+                    // Waiting on the tasks would spin, the MQTT receiver task completes after subscribing.
+                    await Task.Delay(
+                        delay: delay,
+                        cancellationToken: sessionCancellationToken);
                 }
                 catch (TaskCanceledException)
                 { }
             }
 
-            initalPathsSent = false;
+            importedSession = default;
 
             logger.LogInformation(
                 "EBuEf2IVUPath wird gestoppt.");
@@ -115,11 +105,17 @@ public class Worker
 
     protected override async Task HandleSessionStateAsync(StateType stateType)
     {
-        if (stateType == StateType.IsEnded)
+        // A preparation after a running or paused session is a restart, even without an "ended" telegram.
+        var isRestart = stateType == StateType.InPreparation
+            && (previousStateType == StateType.IsRunning || previousStateType == StateType.IsPaused);
+        previousStateType = stateType;
+
+        if (stateType == StateType.IsEnded || isRestart)
         {
-            initalPathsSent = false;
+            importedSession = default;
         }
-        else if (stateType == StateType.InPreparation || stateType == StateType.IsRunning)
+
+        if (stateType == StateType.InPreparation || stateType == StateType.IsRunning)
         {
             await InitializeSessionAsync();
 
@@ -296,31 +292,40 @@ public class Worker
                 "Das initiale Sitzungsupdate wurde bisher nicht empfangen. " +
                 "Daher können keine Zugtrassen importiert werden.");
         }
-        else if (!initalPathsSent)
+        else
         {
-            logger.LogInformation(
-                "Die initialen Zugtrassen werden importiert.");
+            // The sender needs the current session before any train run of this session is added.
+            trainPathSender.SetSession(
+                ivuDatum: ebuefSession.IVUDatum,
+                sessionKey: ebuefSession.SessionKey);
 
-            var senderSettings = config
-                .GetSection(TrainPathSenderSettings.SectionName)
-                .Get<TrainPathSenderSettings>();
+            var currentSession = (ebuefSession.SessionKey, ebuefSession.IVUDatum, ebuefSession.Wochentag);
 
-            var trainRuns = Task.Run(() => databaseConnector.GetTrainRunsPlanAsync(
-                timetableId: ebuefSession.FahrplanId,
-                weekday: ebuefSession.Wochentag,
-                preferPrognosis: senderSettings.PreferPrognosis)).Result;
-
-            if (trainRuns.AnyItem())
-            {
-                trainPathSender.Add(
-                    trainRuns: trainRuns);
-
-                initalPathsSent = true;
-            }
-            else
+            if (importedSession != currentSession)
             {
                 logger.LogInformation(
-                    "In der Datenbank sind keine Züge eingetragen.");
+                    "Die initialen Zugtrassen werden importiert.");
+
+                var senderSettings = config
+                    .GetSection(TrainPathSenderSettings.SectionName)
+                    .Get<TrainPathSenderSettings>();
+
+                var trainRuns = Task.Run(() => databaseConnector.GetTrainRunsSessionAsync(
+                    weekday: ebuefSession.Wochentag,
+                    preferPrognosis: senderSettings.PreferPrognosis)).Result;
+
+                if (trainRuns.AnyItem())
+                {
+                    trainPathSender.Add(
+                        trainRuns: trainRuns);
+
+                    importedSession = currentSession;
+                }
+                else
+                {
+                    logger.LogInformation(
+                        "In der Datenbank sind keine Züge eingetragen.");
+                }
             }
         }
     }

@@ -12,13 +12,15 @@ public interface ITrainPathSender
 
     void Add(IEnumerable<TrainRun> trainRuns);
 
-    Task ExecuteAsync(DateTime ivuDatum, string sessionKey, CancellationToken cancellationToken);
+    Task ExecuteAsync(CancellationToken cancellationToken);
 
     void Initialize(string host, int port, bool isHttps, string username, string password, string path,
         int? retryTime, int? timeoutInSecs, string infrastructureManager, string orderingTransportationCompany,
         string stoppingReasonStop, string stoppingReasonPass, string trainPathStateRun, string trainPathStateAltered,
         string trainPathStateCancelled, string importProfile, IEnumerable<string> ignoreTrainTypes,
         IEnumerable<string> locationShortnames, bool logRequests);
+
+    void SetSession(DateTime ivuDatum, string sessionKey);
 
     #endregion Public Methods
 }

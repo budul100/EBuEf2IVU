@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using EBuEf2IVU.Shareds.Commons.Models;
+using EBuEf2IVU.Shareds.Commons.Settings;
 
 namespace EBuEf2IVU.Shareds.Commons.Interfaces;
 
@@ -14,10 +15,11 @@ public interface IRealtimeSender
 
     void Add(TrainLeg trainLeg);
 
-    Task ExecuteAsync(DateTime ivuDatum, TimeSpan sessionStart, CancellationToken cancellationToken);
+    Task ExecuteAsync(CancellationToken cancellationToken);
 
-    void Initialize(string host, int port, bool isHttps, string username, string password, string path,
-        string division, int? retryTime);
+    void Initialize(RealtimeSenderSettings settings);
+
+    void SetSession(DateTime ivuDatum, TimeSpan sessionStart);
 
     #endregion Public Methods
 }

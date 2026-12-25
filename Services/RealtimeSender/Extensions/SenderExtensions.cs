@@ -1,9 +1,6 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using EBuEf2IVU.Shareds.Commons.Enums;
 using EBuEf2IVU.Shareds.Commons.Models;
-using RealtimeSender;
 
 namespace EBuEf2IVU.Services.RealtimeSender.Extensions;
 
@@ -28,37 +25,6 @@ internal static class SenderExtensions
             LegType.Ankunft => RealtimeInfoConstants.EventCodeArrival,
             _ => RealtimeInfoConstants.EventCodeDeparture,
         };
-    }
-
-    public static int GetTrainCombinationComplete(this IEnumerable<VehicleTO> vehicles)
-    {
-        return vehicles.Any()
-            ? RealtimeInfoConstants.TrainCombinationUnknown
-            : RealtimeInfoConstants.TrainCombinationComplete;
-    }
-
-    public static IEnumerable<VehicleTO> GetVehicleTOs(this IEnumerable<string> vehicles)
-    {
-        if (vehicles?.Any() ?? false)
-        {
-            var position = 0;
-
-            foreach (var vehicle in vehicles)
-            {
-                if (!string.IsNullOrEmpty(vehicle))
-                {
-                    var result = new VehicleTO
-                    {
-                        orientation = 0,
-                        position = ++position,
-                        positionSpecified = true,
-                        number = vehicle
-                    };
-
-                    yield return result;
-                }
-            }
-        }
     }
 
     public static long ToUnixTimestamp(this DateTime originalDate)

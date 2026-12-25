@@ -25,7 +25,6 @@
     <Project Path="Services/MQTTReceiver/MQTTReceiver.csproj" />
     <Project Path="Services/MulticastReceiver/MulticastReceiver.csproj" />
     <Project Path="Services/RealtimeSender/RealtimeSender.csproj" />
-    <Project Path="Services/RealtimeSenderIS/RealtimeSenderIS.csproj" />
     <Project Path="Services/StateHandler/StateHandler.csproj" />
     <Project Path="Services/TrainPathSender/TrainPathSender.csproj" />
   </Folder>

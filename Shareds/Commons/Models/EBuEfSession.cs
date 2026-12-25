@@ -7,8 +7,6 @@ public class EBuEfSession
 {
     #region Public Properties
 
-    public int FahrplanId { get; set; }
-
     public DateTime IVUDatum { get; set; }
 
     public string Name { get; set; }
@@ -33,7 +31,7 @@ public class EBuEfSession
     {
         var verschiebungVorzeichen = Verschiebung >= TimeSpan.Zero ? string.Empty : "-";
 
-        return $"EBuEf-Session '{Name}' | Status: {Status} | Key: {SessionKey} | Fahrplan-Id: {FahrplanId} | " +
+        return $"EBuEf-Session '{Name}' | Status: {Status} | Key: {SessionKey} | " +
             @$"IVU-Datum: {IVUDatum:yyyy-MM-dd} | Wochentag: {Wochentag} | Start (real): {RealStart:hh\:mm\:ss} | " +
             @$"Verschiebung: {verschiebungVorzeichen}{Verschiebung:d\.hh\:mm\:ss} | Start (Sim): {SessionStart:hh\:mm\:ss}";
     }

@@ -106,14 +106,16 @@ public class SenderTests
             .ThrowsAsync(new CommunicationException("No server available."));
 
         sender.SetChannelProvider(() => channelMock.Object);
-        sender.Add([GetTrainRun()]);
 
         using var cancellationTokenSource = new CancellationTokenSource();
 
-        var task = sender.ExecuteAsync(
+        sender.SetSession(
             ivuDatum: new DateTime(2024, 01, 11),
-            sessionKey: "SESSION",
-            cancellationToken: cancellationTokenSource.Token);
+            sessionKey: "SESSION");
+
+        sender.Add([GetTrainRun()]);
+
+        var task = sender.ExecuteAsync(cancellationTokenSource.Token);
 
         await Assert.ThrowsAsync<CommunicationException>(() => task.WaitAsync(
             TimeSpan.FromSeconds(5),
@@ -141,14 +143,15 @@ public class SenderTests
 
         sender.SetChannelProvider(() => channelMock.Object);
 
-        sender.Add([GetTrainRun()]);
-
         using var cancellationTokenSource = new CancellationTokenSource();
 
-        var task = sender.ExecuteAsync(
+        sender.SetSession(
             ivuDatum: new DateTime(2024, 01, 11),
-            sessionKey: "SESSION",
-            cancellationToken: cancellationTokenSource.Token);
+            sessionKey: "SESSION");
+
+        sender.Add([GetTrainRun()]);
+
+        var task = sender.ExecuteAsync(cancellationTokenSource.Token);
 
         await sent.Task.WaitAsync(
             TimeSpan.FromSeconds(5),

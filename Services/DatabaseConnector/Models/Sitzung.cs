@@ -8,9 +8,6 @@ internal sealed class Sitzung
 {
     #region Public Properties
 
-    [Column("fahrplan_id")]
-    public int FahrplanId { get; set; }
-
     [Column("id")]
     public int Id { get; set; }
 

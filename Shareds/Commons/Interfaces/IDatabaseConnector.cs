@@ -22,8 +22,7 @@ public interface IDatabaseConnector
 
     Task<IEnumerable<TrainRun>> GetTrainRunsDispoAsync(TimeSpan minTime, TimeSpan maxTime);
 
-    Task<IEnumerable<TrainRun>> GetTrainRunsPlanAsync(int timetableId, DayOfWeek weekday,
-        bool preferPrognosis = false);
+    Task<IEnumerable<TrainRun>> GetTrainRunsSessionAsync(DayOfWeek weekday, bool preferPrognosis = false);
 
     Task<int?> GetTrainTypeIdAsync(string zuggattung);
 

@@ -178,8 +178,7 @@ public class WorkerTests
         services.AddSingleton(mQTTReceiver);
         services.AddSingleton<IMessage2LegConverter, Services.Message2LegConverter.Converter>();
 
-        services.AddSingleton<IRealtimeSenderIS, Services.RealtimeSenderIS.Sender>();
-        services.AddSingleton<IRealtimeSender, Services.RealtimeSender.Sender>();
+        services.AddSingleton<IRealtimeSender, Services.RealtimeSender.AppServerSender>();
     }
 
     #endregion Private Methods

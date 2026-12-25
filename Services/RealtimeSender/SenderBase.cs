@@ -3,31 +3,30 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
-using EBuEf2IVU.Services.RealtimeSenderIS.Converters;
+using EBuEf2IVU.Services.RealtimeSender.Converters;
+using EBuEf2IVU.Services.RealtimeSender.Models;
 using EBuEf2IVU.Shareds.Commons.Interfaces;
 using EBuEf2IVU.Shareds.Commons.Models;
+using EBuEf2IVU.Shareds.Commons.Settings;
 using EnumerableExtensions;
 using Microsoft.Extensions.Logging;
 using Polly;
 using Polly.Retry;
-using RealtimeSenderIS;
 
-namespace EBuEf2IVU.Services.RealtimeSenderIS;
+namespace EBuEf2IVU.Services.RealtimeSender;
 
-public class Sender(ILogger<Sender> logger)
-    : IRealtimeSenderIS
+public abstract class SenderBase(ILogger logger)
+    : IRealtimeSender
 {
     #region Private Fields
 
     private static readonly TimeSpan idleDelay = TimeSpan.FromMilliseconds(10);
 
     private readonly ILogger logger = logger;
-    private readonly ConcurrentQueue<RealTimeInfoTO> messagesQueue = new();
+    private readonly ConcurrentQueue<RealtimeInfo> messagesQueue = new();
 
-    private RealTimeInformationImportFacadeClient client;
     private Message2RealtimeInfo converter;
     private AsyncRetryPolicy retryPolicy;
     private Task senderTask;
@@ -64,14 +63,10 @@ public class Sender(ILogger<Sender> logger)
         }
     }
 
-    public Task ExecuteAsync(DateTime ivuDatum, TimeSpan sessionStart, CancellationToken cancellationToken)
+    public Task ExecuteAsync(CancellationToken cancellationToken)
     {
         if (senderTask == default)
         {
-            converter.Initialize(
-                ivuDatum: ivuDatum,
-                sessionStart: sessionStart);
-
             cancellationToken.Register(StopTask);
 
             senderTask = retryPolicy?.ExecuteAsync(
@@ -82,35 +77,23 @@ public class Sender(ILogger<Sender> logger)
         return senderTask;
     }
 
-    public void Initialize(string endpoint, string division, int? retryTime)
+    public void Initialize(RealtimeSenderSettings settings)
     {
-        if (string.IsNullOrWhiteSpace(endpoint))
-        {
-            throw new ArgumentException(
-                $"\"{nameof(endpoint)}\" darf nicht NULL oder ein Leerraumzeichen sein.",
-                nameof(endpoint));
-        }
-
-        if (string.IsNullOrWhiteSpace(division))
-        {
-            throw new ArgumentException(
-                $"\"{nameof(division)}\" darf nicht NULL oder ein Leerraumzeichen sein.",
-                nameof(division));
-        }
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentException.ThrowIfNullOrWhiteSpace(settings.Division);
 
         converter = new Message2RealtimeInfo(
             logger: logger,
-            division: division);
+            division: settings.Division);
 
-        client = new RealTimeInformationImportFacadeClient();
-        client.Endpoint.Address = new EndpointAddress(endpoint);
+        InitializeTransport(settings);
 
-        if (retryTime.HasValue)
+        if (settings.RetryTime.HasValue)
         {
             retryPolicy = Policy
                 .Handle<Exception>()
                 .WaitAndRetryForeverAsync(
-                    sleepDurationProvider: _ => TimeSpan.FromSeconds(retryTime.Value),
+                    sleepDurationProvider: _ => TimeSpan.FromSeconds(settings.RetryTime.Value),
                     onRetry: OnRetry);
         }
         else
@@ -121,7 +104,22 @@ public class Sender(ILogger<Sender> logger)
         }
     }
 
+    public void SetSession(DateTime ivuDatum, TimeSpan sessionStart)
+    {
+        converter.Initialize(
+            ivuDatum: ivuDatum,
+            sessionStart: sessionStart);
+    }
+
     #endregion Public Methods
+
+    #region Private Protected Methods
+
+    private protected abstract void InitializeTransport(RealtimeSenderSettings settings);
+
+    private protected abstract Task<IEnumerable<ImportError>> SendAsync(RealtimeInfo info);
+
+    #endregion Private Protected Methods
 
     #region Private Methods
 
@@ -149,48 +147,33 @@ public class Sender(ILogger<Sender> logger)
     {
         while (!cancellationToken.IsCancellationRequested)
         {
-            if (!messagesQueue.IsEmpty)
+            if (messagesQueue.TryPeek(out var currentMessage))
             {
-                messagesQueue.TryPeek(out var currentMessage);
+                var errors = await SendAsync(currentMessage);
+                var relevants = errors?
+                    .Where(e => e.Code != 0).ToArray();
 
-                if (currentMessage != default)
+                if (relevants?.Length > 0)
                 {
-                    var importInfo = new RealTimeInfoTO[1] { currentMessage };
-
-                    var response = await client.importRealTimeInfoAsync(importInfo);
-                    var result = response.importRealTimeInfoResponse1?.ToArray();
-
-                    if (result.AnyItem())
+                    if (logger.IsEnabled(LogLevel.Error))
                     {
-                        var relevantValiditation = result[0];
-                        var relevantMessage = currentMessage;
-
-                        if (relevantValiditation.code == 0)
-                        {
-                            if (logger.IsEnabled(LogLevel.Debug))
-                            {
-                                logger.LogDebug(
-                                    "Ist-Zeit-Nachricht wurde erfolgreich an IVU.rail gesendet " +
-                                    "(Zug: {trainNumber}, Betriebsstelle: {location}, Decoder: {decoder}).",
-                                    relevantMessage.tripNumber,
-                                    relevantMessage.stopArea,
-                                    relevantMessage.vehicles.FirstOrDefault()?.number);
-                            }
-                        }
-                        else
-                        {
-                            if (logger.IsEnabled(LogLevel.Error))
-                            {
-                                logger.LogError(
-                                    "Fehlermeldung zur Ist-Zeit-Nachricht von IVU.rail empfangen " +
-                                    "(Zug: {trainNumber}, Betriebsstelle: {location}, Decoder: {decoder}): {message}.",
-                                    relevantMessage.tripNumber,
-                                    relevantMessage.stopArea,
-                                    relevantMessage.vehicles.FirstOrDefault()?.number,
-                                    relevantValiditation.message);
-                            }
-                        }
+                        logger.LogError(
+                            "Fehlermeldung zur Ist-Zeit-Nachricht von IVU.rail empfangen " +
+                            "(Zug: {trainNumber}, Betriebsstelle: {location}, Decoder: {decoder}): {message}.",
+                            currentMessage.TripNumber,
+                            currentMessage.StopArea,
+                            currentMessage.Vehicles.FirstOrDefault(),
+                            relevants.Select(e => e.Message).Merge());
                     }
+                }
+                else if (logger.IsEnabled(LogLevel.Debug))
+                {
+                    logger.LogDebug(
+                        "Ist-Zeit-Nachricht wurde erfolgreich an IVU.rail gesendet " +
+                        "(Zug: {trainNumber}, Betriebsstelle: {location}, Decoder: {decoder}).",
+                        currentMessage.TripNumber,
+                        currentMessage.StopArea,
+                        currentMessage.Vehicles.FirstOrDefault());
                 }
 
                 messagesQueue.TryDequeue(out _);

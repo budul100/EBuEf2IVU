@@ -4,7 +4,7 @@ Stand: 02.12.2026, Grundlage ist der aktuelle Quellcode (EF Core gegen MySQL/Mar
 
 ## Zusammenfassung
 
-* **Lesezugriff:** 11 Tabellen
+* **Lesezugriff:** 9 Tabellen
 * **Schreibzugriff:** 2 Tabellen
   * `fahrplan_sessionfahrplan`: UPDATE auf 3 Spalten
   * `fahrplan_sessioncrewing`: komplettes DELETE und INSERT
@@ -16,12 +16,10 @@ Stand: 02.12.2026, Grundlage ist der aktuelle Quellcode (EF Core gegen MySQL/Mar
 
 | Tabelle | Zugriff | Spalten |
 |---|---|---|
-| `fahrplan_session` | Lesen | `id`, `status`, `fahrplan_id`, `sim_ivutag`, `name`, `sessionkey`, `real_startzeit`, `sim_startzeit`, `sim_wochentag`, `timeshift` |
+| `fahrplan_session` | Lesen | `id`, `status`, `sim_ivutag`, `name`, `sessionkey`, `real_startzeit`, `sim_startzeit`, `sim_wochentag`, `timeshift` |
 | `fahrplan_sessionfahrplan` | Lesen und Schreiben | Lesen: `id`, `zug_id`, `betriebsstelle`, `sortierzeit`, `bemerkungen`, `ist_Durchfahrt`, `gleis_plan`, `gleis_soll`, `gleis_ist`, `abfahrt_plan`/`_soll`/`_prognose`/`_ist`, `ankunft_plan`/`_soll`/`_prognose`/`_ist`. **Schreiben (UPDATE):** `gleis_ist`, `abfahrt_ist`, `ankunft_ist` |
 | `fahrplan_sessionzuege` | Lesen | `id`, `zugnummer`, `bemerkungen`, `verkehrstage_bin`, `zuggattung_id` |
 | `fahrplan_sessioncrewing` | Lesen und Schreiben | Lesen: alle Zeilen, nur zum Löschen. **Schreiben (DELETE, INSERT):** `betriebsstelle_anfang`, `betriebsstelle_ende`, `dienst`, `personalnachname`, `personalnummer`, `vorgaenger_zug_id`, `zug_id`. `id` wird von der DB vergeben. |
-| `fahrplan_ffz` | Lesen | `id`, `zug_id`, `betriebsstelle`, `sortierzeit`, `bemerkungen`, `ist_Durchfahrt`, `gleis_plan`, `abfahrt_plan`, `ankunft_plan` |
-| `fahrplan_zuege` | Lesen | `id`, `zugnummer`, `bemerkungen`, `verkehrstage_bin`, `zuggattung_id`, `fahrplanversion_id` |
 | `zuege_zuggattungen` | Lesen | `id`, `zuggattung`, `bezeichnung`, `fzs`, `verkehrsart` |
 | `fahrplanpunkt` | Lesen | `id`, `art`, `kuerzel`, `name` |
 | `fahrplan_grundaufstellung` | Lesen | `gbt_id`, `fahrzeug_adresse`, `zugnummer` |
@@ -34,7 +32,7 @@ Stand: 02.12.2026, Grundlage ist der aktuelle Quellcode (EF Core gegen MySQL/Mar
 | Funktion | Worker | Auslöser | Tabellen | Logik |
 |---|---|---|---|---|
 | Session ermitteln | alle Worker | beim Start und bei jedem Statuswechsel auf Vorbereitung oder Läuft | `fahrplan_session` | `id <> 0` und `status` in (1, 2, 5). Priorität: Läuft, dann Pausiert, dann Vorbereitung. Ergebnis ist genau eine Session. |
-| Trassen initial importieren | Path | bei Vorbereitung oder Läuft, einmal pro Session | `fahrplan_ffz`, `fahrplan_zuege`, `zuege_zuggattungen` | Filter `fahrplanversion_id = session.fahrplan_id` und Verkehrstag. Der Verkehrstag ergibt sich aus `verkehrstage_bin` an der Wochentagsposition. Die Position wird aus `sim_wochentag` abgeleitet. |
+| Trassen initial importieren | Path | bei Vorbereitung oder Läuft, einmal pro Session | `fahrplan_sessionfahrplan`, `fahrplan_sessionzuege`, `zuege_zuggattungen` | Filter in SQL auf den Verkehrstag (Züge ohne Bitmaske werden übernommen). Zeiten: Soll, sonst Plan (mit `PreferPrognosis` zuerst Prognose). Der Verkehrstag ergibt sich aus `verkehrstage_bin` an der Wochentagsposition. Die Position wird aus `sim_wochentag` abgeleitet. |
 | Netzpunkt-Whitelist | Path | einmal beim Start | `fahrplanpunkt` | `kuerzel` WHERE `art` IN (Setting `LocationTypes`) |
 | Grundaufstellung senden | Vehicle | bei Vorbereitung oder Läuft, einmal pro Session | `fahrplan_grundaufstellung`, `zn_feld`, `gbt_fma`, `fma` | Genutzt werden `fahrzeug_adresse`, `zugnummer`, `betriebsstelle` und `gleis`. |
 | Ist-Zeiten zurückschreiben | Vehicle | bei jeder Echtzeit-Nachricht ohne Prognose | `fahrplan_sessionfahrplan`, `fahrplan_sessionzuege` | Sucht den ersten Halt mit `betriebsstelle = X` und `zugnummer = Y`. Schreibt dann `gleis_ist` und `abfahrt_ist` (Von) bzw. `ankunft_ist` (Nach). |
@@ -52,7 +50,7 @@ Stand: 02.12.2026, Grundlage ist der aktuelle Quellcode (EF Core gegen MySQL/Mar
    * `sim_ivutag` ist ein Datum. Bei NULL fällt der Adapter auf "heute" zurück.
    * `sim_wochentag` ist eine Bitmaske als String. Die Position des ersten Zeichens `'1'` ergibt den Wochentag, Index 0 = Montag.
    * `sessionkey` wird als Schlüssel beim Trassenimport an IVU verwendet.
-5. **Format `verkehrstage_bin`:** 7 Zeichen, Position 0 = Montag, `'1'` = verkehrt. Das Zeichen wird im Speicher geprüft, im SQL nur die Länge.
+5. **Format `verkehrstage_bin`:** 7 Zeichen, Position 0 = Montag, `'1'` = verkehrt. Das Zeichen wird in der SQL-Abfrage geprüft.
 6. **Zeitspalten:** `abfahrt_*`, `ankunft_*` und `sortierzeit` sind TIME-Spalten (TimeSpan) ohne Datum.
 7. **Spalte `ist_Durchfahrt`:** wird als Boolean ohne spezielle MySQL-Typzuordnung gelesen (tinyint).
 8. **Spalte `gleis_ist`:** Von und Nach schreiben in dieselbe Spalte. Haben beide Legs denselben Halt, überschreibt der später verarbeitete Wert den anderen.
@@ -63,6 +61,6 @@ Stand: 02.12.2026, Grundlage ist der aktuelle Quellcode (EF Core gegen MySQL/Mar
 
 * **Status per MQTT/Multicast:** Der laufende Status kommt per Telegramm. Die DB wird beim Start und bei jedem Statuswechsel gelesen, nicht gepollt. Ändert sich die Session in der DB ohne Telegramm, merkt der Adapter es nicht.
 * **Ungenutzte Joins:** Die Tabellen `gbt_fma` und `fma` werden mitgeladen, aber fachlich nicht verwendet. Die Fahrzeugadresse stammt aus `fahrplan_grundaufstellung.fahrzeug_adresse`. Die Spalten `fma.decoder_adresse` und `fma.timestamp` wären also entbehrlich. Die Tabellen müssen aber existieren, solange der Join im Code steht.
-* **Ungenutzte Spalten:** `gleis_soll` und `ankunft_ist` werden mitgelesen, aber nicht ausgewertet. `fahrplan_session.name` wird nur fürs Logging genutzt.
+* **Ungenutzte Spalten:** `ankunft_ist` wird mitgelesen, aber nicht ausgewertet. `fahrplan_session.name` wird nur fürs Logging genutzt.
 * **Ungenutzte Methoden:** Im Connector sind `GetEBuEfSessionActiveAsync` (Status = 2), `GetTrainRunsDispoAsync(trainId)` und `GetTrainTypeIdAsync` vorhanden, werden von den Workern aber nicht aufgerufen.
 * **Wiederholungsversuche:** Bei DB-Fehlern wiederholt der Adapter je nach Setting `RetryTime` endlos im Intervall oder gar nicht.
