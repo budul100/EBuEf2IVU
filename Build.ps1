@@ -87,6 +87,67 @@ function Test-CommandExists {
     return $null -ne (Get-Command $Command -ErrorAction SilentlyContinue)
 }
 
+function Get-UserSecrets {
+    param([string]$ProjectPath)
+
+    try {
+        $output = dotnet user-secrets list --project $ProjectPath --json 2>$null
+
+        # The JSON output is wrapped in //BEGIN and //END
+        $json = ($output | Where-Object { $_ -notmatch '^//' }) -join "`n"
+
+        return $json | ConvertFrom-Json
+    }
+    catch {
+        Write-Warn "User Secrets konnten nicht gelesen werden"
+        return $null
+    }
+}
+
+function Get-TestCredentials {
+    param(
+        [string]$Service,
+        [object]$Secrets
+    )
+
+    $sections = @{ crew = "CrewChecker"; path = "TrainPathSender"; vehicle = "RealtimeSender" }
+    $section = $sections[$Service]
+    $prefix = "IVU_$($Service.ToUpperInvariant())"
+
+    $database = New-Object System.Data.Common.DbConnectionStringBuilder
+    # Method call, a property assignment would add a key named ConnectionString
+    $database.set_ConnectionString([string]$Secrets."EBuEfDBConnector:ConnectionString")
+
+    $secretValues = @{
+        MYSQL_STD_USER         = if ($database.ContainsKey("UID")) { $database["UID"] }
+        MYSQL_STD_PASSWORD     = if ($database.ContainsKey("PASSWORD")) { $database["PASSWORD"] }
+        IVU_APPSERVER_USER     = $Secrets."${section}:Username"
+        IVU_APPSERVER_PASSWORD = $Secrets."${section}:Password"
+    }
+
+    $environmentNames = @{
+        MYSQL_STD_USER         = "MYSQL_STD_USER"
+        MYSQL_STD_PASSWORD     = "MYSQL_STD_PASSWORD"
+        IVU_APPSERVER_USER     = "${prefix}_USER"
+        IVU_APPSERVER_PASSWORD = "${prefix}_PASSWORD"
+    }
+
+    $result = @{}
+
+    # Environment variables of the session take precedence over user secrets
+    foreach ($name in $environmentNames.Keys) {
+        $value = [Environment]::GetEnvironmentVariable($environmentNames[$name])
+
+        if ([string]::IsNullOrEmpty($value)) {
+            $value = $secretValues[$name]
+        }
+
+        $result[$name] = $value
+    }
+
+    return $result
+}
+
 function Get-ProjectVersion {
     param([string]$ProjectPath)
 
@@ -476,6 +537,7 @@ if (-not $MultiPlatform -or -not $Push) {
     Write-Step "Teste Services im Image"
 
     $allServicesOk = $true
+    $secrets = Get-UserSecrets -ProjectPath $hostProjectPath
 
     foreach ($service in $Services) {
         Write-Host "`n> Teste Service: $service" -ForegroundColor Yellow
@@ -489,16 +551,38 @@ if (-not $MultiPlatform -or -not $Push) {
                 "run", "-d",
                 "--name", "test_$service",
                 "-e", "EBUEF2IVU_SERVICE=$service",
-                "-e", "EBUEF2IVU_SETTINGS=/app/Settings/settings.$service.docker.xml",
-                # Credentials are passed through from the environment of the host, unset values are ignored
-                "-e", "MYSQL_STD_USER",
-                "-e", "MYSQL_STD_PASSWORD",
-                "-e", "IVU_APPSERVER_USER=$([Environment]::GetEnvironmentVariable("IVU_$($service.ToUpperInvariant())_USER"))",
-                "-e", "IVU_APPSERVER_PASSWORD=$([Environment]::GetEnvironmentVariable("IVU_$($service.ToUpperInvariant())_PASSWORD"))",
-                $fullImageName
+                "-e", "EBUEF2IVU_SETTINGS=/app/Settings/settings.$service.docker.xml"
             )
 
-            $containerId = docker @runArgs
+            $credentials = Get-TestCredentials -Service $service -Secrets $secrets
+
+            foreach ($name in @("MYSQL_STD_PASSWORD", "IVU_APPSERVER_PASSWORD")) {
+                if ([string]::IsNullOrEmpty($credentials[$name])) {
+                    Write-Warn "Kein Wert für $name (weder Umgebungsvariable noch User Secrets)"
+                }
+            }
+
+            # Hand over the values via environment, so they do not appear on the command line
+            $previousValues = @{}
+
+            foreach ($name in $credentials.Keys) {
+                $previousValues[$name] = [Environment]::GetEnvironmentVariable($name)
+                [Environment]::SetEnvironmentVariable($name, $credentials[$name])
+
+                # Docker ignores unset variables
+                $runArgs += @("-e", $name)
+            }
+
+            $runArgs += $fullImageName
+
+            try {
+                $containerId = docker @runArgs
+            }
+            finally {
+                foreach ($name in $previousValues.Keys) {
+                    [Environment]::SetEnvironmentVariable($name, $previousValues[$name])
+                }
+            }
 
             if ($LASTEXITCODE -ne 0) {
                 Write-Warn "Service '$service' konnte nicht gestartet werden"

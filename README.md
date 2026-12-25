@@ -59,7 +59,7 @@ Die Zugangsdaten werden über Umgebungsvariablen gesetzt, sie haben Vorrang vor 
 | `IVU_APPSERVER_USER` | IVU-Benutzer (optional) | `IVU_<WORKER>_USER` |
 | `IVU_APPSERVER_PASSWORD` | IVU-Passwort | `IVU_<WORKER>_PASSWORD` |
 
-`<WORKER>` ist `CREW`, `PATH` oder `VEHICLE`. Für Docker Compose `.env.example` nach `.env` kopieren und ausfüllen. Der Service-Test von `Build.ps1` liest `.env` nicht, er übernimmt `MYSQL_STD_*` und `IVU_<WORKER>_*` aus der Umgebung der PowerShell-Sitzung. `dotnet test` liest die Variablen mit den Container-Namen aus der Umgebung, die Datenbanktests zusätzlich die User Secrets (siehe unten).
+`<WORKER>` ist `CREW`, `PATH` oder `VEHICLE`. Für Docker Compose `.env.example` nach `.env` kopieren und ausfüllen. Der Service-Test von `Build.ps1` liest `.env` nicht. Er übernimmt `MYSQL_STD_*` und `IVU_<WORKER>_*` aus der Umgebung der PowerShell-Sitzung, fehlende Werte aus den User Secrets. `dotnet test` liest die Variablen mit den Container-Namen aus der Umgebung, die Datenbanktests zusätzlich die User Secrets (siehe unten).
 
 Lokal (Visual Studio, `dotnet run`) eignen sich User Secrets des Projekts `Host` ("Benutzergeheimnisse verwalten"). Sie überschreiben die Settings-Datei, Umgebungsvariablen haben weiterhin Vorrang:
 

@@ -82,6 +82,8 @@ public class Sender(ILogger<Sender> logger)
         bool logRequests)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(host);
+        ArgumentException.ThrowIfNullOrEmpty(username);
+        ArgumentException.ThrowIfNullOrWhiteSpace(password);
 
         this.ignoreTrainTypes = ignoreTrainTypes;
         this.logRequests = logRequests;
