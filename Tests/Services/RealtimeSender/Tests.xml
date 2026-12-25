@@ -15,7 +15,7 @@
 		</WriteTo>
 	</Serilog>
 	<EBuEfDBConnector>
-		<ConnectionString>SERVER=db.ebuef;DATABASE=ebuef_fahrplan;UID=ebuef2ivucore;PASSWORD=uKQAx5hS2RxDs7oU;SslMode=none;</ConnectionString>
+		<ConnectionString>SERVER=db.ebuef;DATABASE=ebuef_fahrplan;UID=ebuef2ivucore;SslMode=none;</ConnectionString>
 	</EBuEfDBConnector>
 	<StatusReceiver>
 		<UseMulticast>false</UseMulticast>
@@ -45,7 +45,7 @@
 		<IsHttps>false</IsHttps>
 		<Path>intf.realtime.standardimport.impl/RealtimeImportWebFacadeBean</Path>
 		<Username>ivu</Username>
-		<Password>ivu$admin</Password>
+		<Password>dummy</Password>
 
 		<Division>EBUEF</Division>
 		<IgnorePrognosis>false</IgnorePrognosis>

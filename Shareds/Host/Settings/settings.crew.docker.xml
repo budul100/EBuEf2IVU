@@ -17,7 +17,8 @@
 	<EBuEfDBConnector>
 		<!--The connection string can also be defined by the environment variables. The environment variable value is used preferably.-->
 		<!--The variables are MYSQL_STD_HOST, MYSQL_STD_DBNAME, MYSQL_STD_USER, and MYSQL_STD_PASSWORD.-->
-		<ConnectionString>SERVER=host.docker.internal;PORT=3306;DATABASE=ebuef_fahrplan;UID=ebuef2ivucore;PASSWORD=uKQAx5hS2RxDs7oU;SslMode=none;</ConnectionString>
+		<!--Do not add the password here, set the environment variable MYSQL_STD_PASSWORD instead.-->
+		<ConnectionString>SERVER=host.docker.internal;PORT=3306;DATABASE=ebuef_fahrplan;UID=ebuef2ivucore;SslMode=none;</ConnectionString>
 		<RetryTime>30</RetryTime>
 	</EBuEfDBConnector>
 	<StatusReceiver>
@@ -43,8 +44,9 @@
 		<!--The value can also be defined by the environment variable IVU_APPSERVER_ISHTTPS. The environment variable value is used preferably.-->
 		<IsHttps>false</IsHttps>
 		<Path>intf.crewontrip.impl/CrewOnTripWebFacadeBean</Path>
+		<!--The user can also be defined by the environment variable IVU_APPSERVER_USER. The environment variable value is used preferably.-->
 		<Username>crewontrip</Username>
-		<Password>crewontrip</Password>
+		<!--The password is defined by the environment variable IVU_APPSERVER_PASSWORD.-->
 		<!--Timeout is by default 60 secs-->
 		<!--<TimeoutInSecs>180</TimeoutInSecs>-->
 		<RetryTime>30</RetryTime>

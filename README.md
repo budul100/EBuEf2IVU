@@ -46,7 +46,22 @@ Die Einstellungen liegen in `Shareds\Host\Settings` und werden pro Worker gelade
 | `settings.<worker>.docker.xml` | Betrieb im Container |
 | `settings.<worker>.local.xml` | lokale Entwicklung |
 
-Welche Datei geladen wird, bestimmt `EBUEF2IVU_SETTINGS`, der Worker kommt aus `EBUEF2IVU_SERVICE`. Der Settings-Ordner wird im Container als Volume (`:ro`) eingehängt. Zugangsdaten gehören nicht ins Repository, sondern in lokale Kopien der Settings-Dateien.
+Welche Datei geladen wird, bestimmt `EBUEF2IVU_SETTINGS`, der Worker kommt aus `EBUEF2IVU_SERVICE`. Der Settings-Ordner wird im Container als Volume (`:ro`) eingehängt. Die Settings-Dateien enthalten keine Passwörter.
+
+### Zugangsdaten
+
+Die Zugangsdaten werden über Umgebungsvariablen gesetzt, sie haben Vorrang vor den Werten der Settings-Dateien:
+
+| Variable im Container | Inhalt | Variable in `.env` |
+| --- | --- | --- |
+| `MYSQL_STD_USER` | Datenbankbenutzer (optional) | `MYSQL_STD_USER` |
+| `MYSQL_STD_PASSWORD` | Datenbankpasswort | `MYSQL_STD_PASSWORD` |
+| `IVU_APPSERVER_USER` | IVU-Benutzer (optional) | `IVU_<WORKER>_USER` |
+| `IVU_APPSERVER_PASSWORD` | IVU-Passwort | `IVU_<WORKER>_PASSWORD` |
+
+`<WORKER>` ist `CREW`, `PATH` oder `VEHICLE`. Für Docker Compose `.env.example` nach `.env` kopieren und ausfüllen. Der Service-Test von `Build.ps1` liest `.env` nicht, er übernimmt `MYSQL_STD_*` und `IVU_<WORKER>_*` aus der Umgebung der PowerShell-Sitzung. Ohne Docker (Visual Studio, `dotnet run`, `dotnet test`) die Variablen im Container-Namen als Umgebungsvariablen des Benutzers setzen.
+
+Sind zusätzlich `MYSQL_STD_HOST` und `MYSQL_STD_DBNAME` sowie Benutzer und Passwort gesetzt, wird der Connection-String vollständig aus den vier Variablen gebildet.
 
 ## Verwendung
 
@@ -108,7 +123,7 @@ Das Skript liest und schreibt `<Version>` in `Shareds\Host\Host.csproj`. Die Ver
 | `.slnx` statt `.sln` | `EBuEf2IVU.slnx` in Visual Studio 2026 öffnen |
 | Compose-Image | `ebuef2ivu:3.0.0` |
 
-Die Settings-Dateien und Umgebungsvariablen sind unverändert.
+Die Umstellung auf .NET 10 ändert die Settings-Dateien und Umgebungsvariablen nicht. Passwörter müssen inzwischen über Umgebungsvariablen gesetzt werden, siehe [Zugangsdaten](#zugangsdaten).
 
 ## Build und Test
 
@@ -117,7 +132,7 @@ dotnet build EBuEf2IVU.slnx
 dotnet test --solution EBuEf2IVU.slnx
 ```
 
-Die Tests laufen mit xUnit v3 auf Microsoft.Testing.Platform (Runner in `global.json`). Tests mit Datenbank oder MQTT-Broker lesen ihre Einstellungen aus der jeweiligen `Tests.xml` im Testprojekt.
+Die Tests laufen mit xUnit v3 auf Microsoft.Testing.Platform (Runner in `global.json`). Tests mit Datenbank oder MQTT-Broker lesen ihre Einstellungen aus der jeweiligen `Tests.xml` im Testprojekt. Das Datenbankpasswort kommt aus `MYSQL_STD_PASSWORD`, ohne Passwort werden die Datenbanktests übersprungen.
 Tests, die eine laufende Fahrplan-Session in der Test-Datenbank voraussetzen (Status in Vorbereitung, laufend oder pausiert), werden übersprungen, wenn keine vorhanden ist.
 
 ## License

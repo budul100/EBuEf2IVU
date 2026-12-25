@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using ConverterExtensions;
@@ -17,6 +16,7 @@ using EnumerableExtensions;
 using Epoch.net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using MySqlConnector;
 using Polly;
 using Polly.Retry;
 using StringExtensions;
@@ -42,11 +42,6 @@ public class Connector(ILogger<Connector> logger)
     private static readonly byte isRunning = Convert.ToByte(
         value: StateType.IsRunning,
         provider: CultureInfo.InvariantCulture);
-
-    private static readonly Regex passwordRegex = new(
-        pattern: @"(?<key>\b(?:password|pwd)\s*=)[^;]*",
-        options: RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
-        matchTimeout: TimeSpan.FromSeconds(1));
 
     private readonly ILogger logger = logger;
 
@@ -168,9 +163,13 @@ public class Connector(ILogger<Connector> logger)
 
         if (logger.IsEnabled(LogLevel.Debug))
         {
+            // Only log non-sensitive parts, the connection string contains the password.
+            var builder = new MySqlConnectionStringBuilder(connectionString ?? string.Empty);
+
             logger.LogDebug(
-                "Die Datenbank wird wie folgt aufgerufen: {connectionString}",
-                passwordRegex.Replace(connectionString ?? string.Empty, "${key}***"));
+                "Die Datenbank wird wie folgt aufgerufen: Server {server}, Datenbank {database}",
+                builder.Server,
+                builder.Database);
         }
 
         if (retryTime.HasValue)

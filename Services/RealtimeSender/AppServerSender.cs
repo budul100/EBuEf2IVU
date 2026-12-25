@@ -39,11 +39,13 @@ public sealed class AppServerSender(ILogger<AppServerSender> logger)
     private protected override void InitializeTransport(RealtimeSenderSettings settings)
     {
         var host = settings.GetIVUAppServerHost();
+        var userName = settings.GetIVUAppServerUser();
+        var password = settings.GetIVUAppServerPassword();
 
         ArgumentException.ThrowIfNullOrWhiteSpace(host);
         ArgumentException.ThrowIfNullOrEmpty(settings.Path);
-        ArgumentException.ThrowIfNullOrEmpty(settings.Username);
-        ArgumentException.ThrowIfNullOrWhiteSpace(settings.Password);
+        ArgumentException.ThrowIfNullOrEmpty(userName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(password);
 
         var endpoint = new WcfEndpoint(
             host: host,
@@ -58,8 +60,8 @@ public sealed class AppServerSender(ILogger<AppServerSender> logger)
 
         var channelFactory = new Factory<RealTimeInformationImportFacadeChannel>(
             endpoint: endpoint,
-            userName: settings.Username,
-            password: settings.Password,
+            userName: userName,
+            password: password,
             configuration: configuration);
 
         channelProvider = channelFactory.Get;

@@ -1,4 +1,5 @@
 using System;
+using System.Data.Common;
 using System.IO;
 using System.Reflection;
 using EBuEf2IVU.Shareds.Commons.Enums;
@@ -16,28 +17,58 @@ public static class SettingsExtensions
 
     #endregion Public Fields
 
+    #region Private Fields
+
+    private static readonly string[] passwordSynonyms = ["Pwd"];
+    private static readonly string[] userSynonyms = ["User ID", "Username", "User", "User Name"];
+
+    #endregion Private Fields
+
     #region Public Methods
 
     public static string? GetDBConnectionString(this EBuEfDBConnectorSettings? settings)
     {
-        var result = default(string?);
+        var server = Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBHost);
+        var database = Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBName);
+        var uid = Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBUser);
+        var password = Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBPassword);
 
-        if (!Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBHost).IsEmpty()
-            && !Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBName).IsEmpty()
-            && !Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBUser).IsEmpty()
-            && !Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBPassword).IsEmpty())
+        var result = settings?.ConnectionString;
+
+        if (!server.IsEmpty()
+            && !database.IsEmpty()
+            && !uid.IsEmpty()
+            && !password.IsEmpty())
         {
-            var server = Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBHost);
-            var database = Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBName);
-            var uid = Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBUser);
-            var password = Environment.GetEnvironmentVariable(EBuEfDBConnectorSettings.EnvironmentDBPassword);
+            var builder = new DbConnectionStringBuilder
+            {
+                { "SERVER", server },
+                { "DATABASE", database },
+                { "UID", uid },
+                { "PASSWORD", password },
+                { "SslMode", "none" },
+            };
 
-            result = $"SERVER={server};DATABASE={database};UID={uid};PASSWORD={password};SslMode=none";
+            result = builder.ConnectionString;
         }
-
-        if (result.IsEmpty())
+        else if (!uid.IsEmpty()
+            || !password.IsEmpty())
         {
-            result = settings?.ConnectionString;
+            var builder = new DbConnectionStringBuilder
+            {
+                ConnectionString = result,
+            };
+
+            builder.SetCredential(
+                value: uid,
+                key: "UID",
+                synonyms: userSynonyms);
+            builder.SetCredential(
+                value: password,
+                key: "PASSWORD",
+                synonyms: passwordSynonyms);
+
+            result = builder.ConnectionString;
         }
 
         return result;
@@ -51,6 +82,19 @@ public static class SettingsExtensions
         if (result.IsEmpty())
         {
             result = settings?.Host;
+        }
+
+        return result;
+    }
+
+    public static string? GetIVUAppServerPassword<T>(this T? settings)
+        where T : ConnectorIVUBase
+    {
+        var result = Environment.GetEnvironmentVariable(ConnectorIVUBase.EnvironmentPassword);
+
+        if (result.IsEmpty())
+        {
+            result = settings?.Password;
         }
 
         return result;
@@ -74,6 +118,19 @@ public static class SettingsExtensions
         }
 
         return result ?? ConnectorIVUBase.IVUAppServerPortDefault;
+    }
+
+    public static string? GetIVUAppServerUser<T>(this T? settings)
+        where T : ConnectorIVUBase
+    {
+        var result = Environment.GetEnvironmentVariable(ConnectorIVUBase.EnvironmentUser);
+
+        if (result.IsEmpty())
+        {
+            result = settings?.Username;
+        }
+
+        return result;
     }
 
     public static string? GetIVUIFServerEndpoint(this RealtimeSenderSettings? settings)
@@ -283,4 +340,22 @@ public static class SettingsExtensions
     }
 
     #endregion Public Methods
+
+    #region Private Methods
+
+    private static void SetCredential(this DbConnectionStringBuilder builder, string? value, string key,
+        string[] synonyms)
+    {
+        if (!value.IsEmpty())
+        {
+            foreach (var synonym in synonyms)
+            {
+                builder.Remove(synonym);
+            }
+
+            builder[key] = value;
+        }
+    }
+
+    #endregion Private Methods
 }

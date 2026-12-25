@@ -490,6 +490,11 @@ if (-not $MultiPlatform -or -not $Push) {
                 "--name", "test_$service",
                 "-e", "EBUEF2IVU_SERVICE=$service",
                 "-e", "EBUEF2IVU_SETTINGS=/app/Settings/settings.$service.docker.xml",
+                # Credentials are passed through from the environment of the host, unset values are ignored
+                "-e", "MYSQL_STD_USER",
+                "-e", "MYSQL_STD_PASSWORD",
+                "-e", "IVU_APPSERVER_USER=$([Environment]::GetEnvironmentVariable("IVU_$($service.ToUpperInvariant())_USER"))",
+                "-e", "IVU_APPSERVER_PASSWORD=$([Environment]::GetEnvironmentVariable("IVU_$($service.ToUpperInvariant())_PASSWORD"))",
                 $fullImageName
             )
 

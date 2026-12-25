@@ -13,6 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Moq;
+using MySqlConnector;
 
 namespace EBuEf2IVU.DatabaseConnectorTests;
 
@@ -21,6 +22,7 @@ public class ConnectorTests
 {
     #region Private Fields
 
+    private const string NoPasswordMessage = "No database password, set MYSQL_STD_PASSWORD.";
     private const string SettingsPath = "../../../Tests.xml";
 
     private readonly CancellationTokenSource cancellationTokenSource;
@@ -77,6 +79,10 @@ public class ConnectorTests
             .Get<EBuEfDBConnectorSettings>();
 
         var connectionString = connectorSettings.GetDBConnectionString();
+
+        Assert.SkipWhen(
+            condition: string.IsNullOrEmpty(new MySqlConnectionStringBuilder(connectionString ?? string.Empty).Password),
+            reason: NoPasswordMessage);
 
         Assert.NotNull(connector);
 

@@ -15,7 +15,7 @@
 		</WriteTo>
 	</Serilog>
 	<EBuEfDBConnector>
-		<ConnectionString>SERVER=db.ebuef;DATABASE=ebuef_fahrplan;UID=ebuef2ivucore;PASSWORD=uKQAx5hS2RxDs7oU;SslMode=none;</ConnectionString>
+		<ConnectionString>SERVER=db.ebuef;DATABASE=ebuef_fahrplan;UID=ebuef2ivucore;SslMode=none;</ConnectionString>
 	</EBuEfDBConnector>
 	<StatusReceiver>
 		<UseMulticast>false</UseMulticast>
@@ -39,7 +39,7 @@
 		<!--The value can also be defined by the environment variable IVU_APPSERVER_ISHTTPS. The environment variable value is used preferably.-->
 		<IsHttps>false</IsHttps>
 		<Username>trainpath</Username>
-		<Password>trainpath</Password>
+		<Password>dummy</Password>
 		<Path>intf.trainpath.standardimport.impl/TrainPathImportWebFacadeBean</Path>
 		<!--Timeout is by default 60 secs-->
 		<TimeoutInSecs>120</TimeoutInSecs>

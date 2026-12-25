@@ -11,6 +11,7 @@ using EBuEf2IVU.Shareds.Commons.Settings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Moq;
+using MySqlConnector;
 
 namespace EBuEf2IVU.CommonsTests;
 
@@ -18,11 +19,13 @@ namespace EBuEf2IVU.CommonsTests;
 // Check hosts file on C:\Windows\System32\drivers\etc for the following entry:
 // 127.0.0.1 db.ebuef
 // Check that the DB user ebuef2ivucore with rights for SELECT, INSERT, UPDATE is created
+[Collection(EnvironmentCollection.Name)]
 public class SessionTests
     : IDisposable
 {
     #region Private Fields
 
+    private const string NoPasswordMessage = "No database password, set MYSQL_STD_PASSWORD.";
     private const string NoSessionMessage = "No session in the state InPreparation, IsRunning or IsPaused found in the test database.";
 
     private readonly CancellationTokenSource cancellationTokenSource;
@@ -126,6 +129,10 @@ public class SessionTests
             .Get<EBuEfDBConnectorSettings>();
 
         var connectionString = connectorSettings.GetDBConnectionString();
+
+        Assert.SkipWhen(
+            condition: string.IsNullOrEmpty(new MySqlConnectionStringBuilder(connectionString ?? string.Empty).Password),
+            reason: NoPasswordMessage);
 
         databaseConnector.Initialize(
             connectionString: connectionString,

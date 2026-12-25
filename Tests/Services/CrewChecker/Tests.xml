@@ -17,7 +17,7 @@
 	<EBuEfDBConnector>
 		<!--The connection string can also be defined by the environment variables. The environment variable value is used preferably.-->
 		<!--The variables are MYSQL_STD_HOST, MYSQL_STD_DBNAME, MYSQL_STD_USER, and MYSQL_STD_PASSWORD.-->
-		<ConnectionString>SERVER=db.ebuef;PORT=3306;DATABASE=ebuef_fahrplan;UID=ebuef2ivucore;PASSWORD=uKQAx5hS2RxDs7oU;SslMode=none;</ConnectionString>
+		<ConnectionString>SERVER=db.ebuef;PORT=3306;DATABASE=ebuef_fahrplan;UID=ebuef2ivucore;SslMode=none;</ConnectionString>
 	</EBuEfDBConnector>
 	<StatusReceiver>
 		<!--The message format can also be defined by the environment variable MESSAGE_FORMAT=mqtt/multicast. The environment variable value is used preferably.-->
@@ -39,7 +39,7 @@
 		<!--The value can also be defined by the environment variable IVU_APPSERVER_ISHTTPS. The environment variable value is used preferably.-->
 		<IsHttps>false</IsHttps>
 		<Username>crewontrip</Username>
-		<Password>crewontrip</Password>
+		<Password>dummy</Password>
 		<Path>intf.crewontrip.impl/CrewOnTripWebFacadeBean</Path>
 		<AbfrageIntervalSek>60</AbfrageIntervalSek>
 		<AbfrageVergangenheitMin>120</AbfrageVergangenheitMin>
