@@ -15,7 +15,8 @@
 - PR titles and PR descriptions are also written in English.
 
 ## Language Conventions
-- All code comments, XML docs, log messages, exception messages and UI strings are written in English.
+- All code comments, XML docs, exception messages and UI strings are written in English.
+- Log messages are written in German.
 - Identifiers are English.
 
 ## Code Structure

@@ -5,7 +5,7 @@ public interface IMQTTReceiver
 {
     #region Public Methods
 
-    void Initialize(string? server, int? port, string? topic, int? retryTime, string messageType);
+    void Initialize(string? host, int? port, string? topic, int? retryTime, string messageType);
 
     #endregion Public Methods
 }

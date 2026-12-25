@@ -108,7 +108,7 @@ public abstract class Worker
             {
                 logger.LogCritical(
                     exception: exception,
-                    message: "The worker failed and the service is stopped: {message}",
+                    message: "Der Worker ist fehlgeschlagen, der Dienst wird gestoppt: {message}",
                     exception.Message);
             }
 
@@ -118,6 +118,33 @@ public abstract class Worker
             await failureSource.CancelAsync();
 
             throw;
+        }
+    }
+
+    // Never faults, so callers may start it without awaiting it.
+    protected async Task ApplySessionStateAsync(StateType stateType)
+    {
+        try
+        {
+            if (stateType == StateType.IsEnded)
+            {
+                CancelSession();
+            }
+
+            await HandleSessionStateAsync(stateType);
+        }
+        catch (OperationCanceledException)
+        { }
+        catch (Exception exception)
+        {
+            if (logger.IsEnabled(LogLevel.Error))
+            {
+                logger.LogError(
+                    exception,
+                    "Fehler beim Verarbeiten der Session-Änderung ({stateType}): {message}",
+                    stateType,
+                    exception.Message);
+            }
         }
     }
 
@@ -175,7 +202,7 @@ public abstract class Worker
             var topic = receiverSettings.GetMQTTTopic(StatusReceiverSettings.EnvironmentMQTTTopic);
 
             sessionStateHandler.Initialize(
-                server: host,
+                host: host,
                 port: port,
                 topic: topic,
                 retryTime: receiverSettings.RetryTime,
@@ -244,31 +271,10 @@ public abstract class Worker
         }
     }
 
-    private async void OnSessionChanged(object? sender, StateChangedArgs e)
+    private void OnSessionChanged(object? sender, StateChangedArgs e)
     {
-        // An exception in an async void event handler would terminate the process.
-        try
-        {
-            if (e.StateType == StateType.IsEnded)
-            {
-                CancelSession();
-            }
-
-            await HandleSessionStateAsync(e.StateType);
-        }
-        catch (OperationCanceledException)
-        { }
-        catch (Exception exception)
-        {
-            if (logger.IsEnabled(LogLevel.Error))
-            {
-                logger.LogError(
-                    exception,
-                    "Fehler beim Verarbeiten der Session-Änderung ({stateType}): {message}",
-                    e.StateType,
-                    exception.Message);
-            }
-        }
+        // Not awaited, the task handles all exceptions itself.
+        _ = ApplySessionStateAsync(e.StateType);
     }
 
     #endregion Private Methods

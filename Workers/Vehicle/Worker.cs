@@ -1,3 +1,4 @@
+using System;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -21,7 +22,9 @@ public class Worker
 
     private const string MessageTypePositions = "Echtzeit-Positionen";
 
-    private static readonly Lock initializationLock = new();
+    private static readonly SemaphoreSlim initializationSemaphore = new(
+        initialCount: 1,
+        maxCount: 1);
 
     private readonly IMessage2LegConverter messageConverter;
     private readonly IMQTTReceiver mqttReceiver;
@@ -42,10 +45,10 @@ public class Worker
               logger: logger)
     {
         this.multicastReceiver = multicastReceiver;
-        this.multicastReceiver.MessageReceivedEvent += OnMessageReceivedAsync;
+        this.multicastReceiver.MessageReceivedEvent += OnMessageReceived;
 
         this.mqttReceiver = mqttReceiver;
-        this.mqttReceiver.MessageReceivedEvent += OnMessageReceivedAsync;
+        this.mqttReceiver.MessageReceivedEvent += OnMessageReceived;
 
         this.messageConverter = messageConverter;
         this.realtimeSender = realtimeSender;
@@ -78,7 +81,9 @@ public class Worker
         {
             await InitializeSessionAsync();
 
-            lock (initializationLock)
+            await initializationSemaphore.WaitAsync();
+
+            try
             {
                 if (ebuefSession != default)
                 {
@@ -88,7 +93,11 @@ public class Worker
                         sessionStart: ebuefSession.SessionStart);
                 }
 
-                SendInitialAllocations();
+                await SendInitialAllocationsAsync();
+            }
+            finally
+            {
+                initializationSemaphore.Release();
             }
         }
     }
@@ -99,8 +108,7 @@ public class Worker
 
         while (!workerCancellationToken.IsCancellationRequested)
         {
-            _ = HandleSessionStateAsync(
-                stateType: sessionStateHandler.StateType);
+            _ = ApplySessionStateAsync(sessionStateHandler.StateType);
 
             var sessionCancellationToken = GetSessionCancellationToken(
                 workerCancellationToken: workerCancellationToken);
@@ -178,7 +186,7 @@ public class Worker
             var topic = receiverSettings.GetMQTTTopic(PositionsReceiverSettings.EnvironmentMQTTTopic);
 
             mqttReceiver.Initialize(
-                server: host,
+                host: host,
                 port: port,
                 topic: topic,
                 retryTime: receiverSettings.RetryTime,
@@ -201,18 +209,19 @@ public class Worker
         realtimeSender.Initialize(settings);
     }
 
-    private async void OnMessageReceivedAsync(object? sender, MessageReceivedArgs e)
+    // Never faults, so it may be started without awaiting it.
+    private async Task HandleMessageAsync(string content)
     {
         if (logger.IsEnabled(LogLevel.Debug))
         {
             logger.LogDebug(
                 "Positions-Nachricht empfangen: {content}",
-                e.Content);
+                content);
         }
 
         try
         {
-            var message = JsonConvert.DeserializeObject<RealTimeMessage>(e.Content);
+            var message = JsonConvert.DeserializeObject<RealTimeMessage>(content);
 
             if (string.IsNullOrWhiteSpace(message?.Zugnummer))
             {
@@ -222,6 +231,18 @@ public class Worker
                 && message.Modus == MessageType.Prognose)
             {
                 logger.LogDebug("In der Nachricht enthält eine Prognose, diese wird laut aktueller Einstellung verworfen.");
+            }
+            else if (message.GetInvalidFields() is { Length: > 0 } invalidFields)
+            {
+                if (logger.IsEnabled(LogLevel.Warning))
+                {
+                    logger.LogWarning(
+                        "Die Positions-Nachricht enthält ungültige Felder ({fields}) und wird verworfen: {message}",
+                        string.Join(
+                            separator: ", ",
+                            value: invalidFields),
+                        message);
+                }
             }
             else
             {
@@ -250,8 +271,8 @@ public class Worker
         {
             logger.LogError(
                 exception: timeoutException,
-                message: "Matching a mapping pattern timed out for message: {content}",
-                e.Content);
+                message: "Zeitüberschreitung beim Prüfen eines Mapping-Musters für die Nachricht: {content}",
+                content);
         }
         catch (JsonReaderException readerException)
         {
@@ -267,9 +288,27 @@ public class Worker
                 "Die Nachricht kann nicht in eine Echtzeitmeldung umgeformt werden: {message}",
                 serializationException.Message);
         }
+        catch (OperationCanceledException)
+        { }
+        catch (Exception exception)
+        {
+            if (logger.IsEnabled(LogLevel.Error))
+            {
+                logger.LogError(
+                    exception,
+                    "Fehler beim Verarbeiten der Positions-Nachricht: {message}",
+                    exception.Message);
+            }
+        }
     }
 
-    private void SendInitialAllocations()
+    private void OnMessageReceived(object? sender, MessageReceivedArgs e)
+    {
+        // Not awaited, the task handles all exceptions itself.
+        _ = HandleMessageAsync(e.Content);
+    }
+
+    private async Task SendInitialAllocationsAsync()
     {
         var session = ebuefSession;
 
@@ -292,7 +331,7 @@ public class Worker
             logger.LogDebug(
                 "Die initiale Fahrzeug-Grundaufstellung wird gesendet.");
 
-            var allocations = Task.Run(databaseConnector.GetVehicleAllocationsAsync).Result;
+            var allocations = await databaseConnector.GetVehicleAllocationsAsync();
 
             if (allocations.AnyItem())
             {

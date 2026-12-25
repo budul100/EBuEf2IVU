@@ -70,14 +70,14 @@ public class Handler
         }
     }
 
-    public void Initialize(string? server, int? port, string? topic, int? retryTime, string? sessionStartPattern,
-        string? sessionStatusPattern)
+    public void Initialize(string? host, int? port, string? topic, int? retryTime, string? startPattern,
+        string? statusPattern)
     {
-        ArgumentNullException.ThrowIfNull(sessionStartPattern);
-        ArgumentNullException.ThrowIfNull(sessionStatusPattern);
+        ArgumentNullException.ThrowIfNull(startPattern);
+        ArgumentNullException.ThrowIfNull(statusPattern);
 
         mqttReceiver.Initialize(
-            server: server,
+            host: host,
             port: port,
             topic: topic,
             retryTime: retryTime,
@@ -85,15 +85,15 @@ public class Handler
 
         messageReceiver = mqttReceiver;
 
-        sessionStartRegex = sessionStartPattern.GetSessionStartRegex();
-        sessionStatusRegex = sessionStatusPattern.GetSessionStatusRegex();
+        sessionStartRegex = startPattern.GetSessionStartRegex();
+        sessionStatusRegex = statusPattern.GetSessionStatusRegex();
     }
 
-    public void Initialize(string? host, int port, int? retryTime, string? sessionStartPattern,
-        string? sessionStatusPattern)
+    public void Initialize(string? host, int port, int? retryTime, string? startPattern,
+        string? statusPattern)
     {
-        ArgumentNullException.ThrowIfNull(sessionStartPattern);
-        ArgumentNullException.ThrowIfNull(sessionStatusPattern);
+        ArgumentNullException.ThrowIfNull(startPattern);
+        ArgumentNullException.ThrowIfNull(statusPattern);
 
         multicastReceiver.Initialize(
             host: host,
@@ -103,8 +103,8 @@ public class Handler
 
         messageReceiver = multicastReceiver;
 
-        sessionStartRegex = sessionStartPattern.GetSessionStartRegex();
-        sessionStatusRegex = sessionStatusPattern.GetSessionStatusRegex();
+        sessionStartRegex = startPattern.GetSessionStartRegex();
+        sessionStatusRegex = statusPattern.GetSessionStatusRegex();
     }
 
     #endregion Public Methods
@@ -160,7 +160,7 @@ public class Handler
         {
             logger.LogError(
                 exception: exception,
-                message: "Matching the status pattern timed out for message: {content}",
+                message: "Zeitüberschreitung beim Prüfen des Status-Musters für die Nachricht: {content}",
                 e.Content);
         }
     }

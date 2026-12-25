@@ -140,7 +140,7 @@ public class ReceiverTests
         };
 
         receiver.Initialize(
-            server: MqttServer,
+            host: MqttServer,
             port: default,
             topic: MqttTopic,
             retryTime: 30,

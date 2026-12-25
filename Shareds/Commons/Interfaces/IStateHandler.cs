@@ -26,7 +26,7 @@ public interface IStateHandler
 
     void Initialize(string? host, int port, int? retryTime, string? startPattern, string? statusPattern);
 
-    void Initialize(string? server, int? port, string? topic, int? retryTime, string? startPattern,
+    void Initialize(string? host, int? port, string? topic, int? retryTime, string? startPattern,
         string? statusPattern);
 
     #endregion Public Methods

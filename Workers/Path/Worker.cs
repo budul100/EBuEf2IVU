@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using EBuEf2IVU.Shareds.Commons.Enums;
@@ -22,7 +23,9 @@ public class Worker
 
     private const string MessageTypePaths = "Zugtrassen";
 
-    private static readonly Lock initializationLock = new();
+    private static readonly SemaphoreSlim initializationSemaphore = new(
+        initialCount: 1,
+        maxCount: 1);
 
     private readonly IMessage2TrainRunConverter messageConverter;
     private readonly IMQTTReceiver mqttReceiver;
@@ -78,9 +81,15 @@ public class Worker
         {
             await InitializeSessionAsync();
 
-            lock (initializationLock)
+            await initializationSemaphore.WaitAsync();
+
+            try
             {
-                SendInitialPathes();
+                await SendInitialPathesAsync();
+            }
+            finally
+            {
+                initializationSemaphore.Release();
             }
         }
     }
@@ -91,8 +100,7 @@ public class Worker
 
         while (!workerCancellationToken.IsCancellationRequested)
         {
-            _ = HandleSessionStateAsync(
-                stateType: sessionStateHandler.StateType);
+            _ = ApplySessionStateAsync(sessionStateHandler.StateType);
 
             var sessionCancellationToken = GetSessionCancellationToken(
                 workerCancellationToken: workerCancellationToken);
@@ -194,7 +202,7 @@ public class Worker
             var topic = receiverSettings.GetMQTTTopic(TrainPathReceiverSettings.EnvironmentMQTTTopic);
 
             mqttReceiver.Initialize(
-                server: host,
+                host: host,
                 port: port,
                 topic: topic,
                 retryTime: receiverSettings.RetryTime,
@@ -204,15 +212,15 @@ public class Worker
         }
     }
 
-    private void ImportInitialPathes(EBuEfSession session, SessionId sessionId,
+    private async Task ImportInitialPathesAsync(EBuEfSession session, SessionId sessionId,
         TrainPathSenderSettings senderSettings)
     {
         logger.LogInformation(
             "Die initialen Zugtrassen werden importiert.");
 
-        var trainRuns = Task.Run(() => databaseConnector.GetTrainRunsSessionAsync(
+        var trainRuns = await databaseConnector.GetTrainRunsSessionAsync(
             weekday: session.Wochentag,
-            preferPrognosis: senderSettings.PreferPrognosis)).Result;
+            preferPrognosis: senderSettings.PreferPrognosis);
 
         if (trainRuns.AnyItem())
         {
@@ -226,6 +234,45 @@ public class Worker
             logger.LogInformation(
                 "In der Datenbank sind keine Züge eingetragen.");
         }
+    }
+
+    // A train is rejected as a whole, a path with missing positions must not be sent to IVU.
+    private TrainPathMessage[] GetValidMessages(TrainPathMessage?[]? messages)
+    {
+        var relevants = messages?.OfType<TrainPathMessage>().ToArray() ?? [];
+
+        var invalids = relevants
+            .Where(m => m.GetInvalidFields().Length > 0).ToArray();
+
+        foreach (var invalid in invalids)
+        {
+            if (logger.IsEnabled(LogLevel.Warning))
+            {
+                logger.LogWarning(
+                    "Die Zugtrassen-Nachricht enthält ungültige Felder ({fields}): {message}",
+                    string.Join(
+                        separator: ", ",
+                        value: invalid.GetInvalidFields()),
+                    invalid);
+            }
+        }
+
+        // Without train ID an invalid position cannot be assigned, so any train could be incomplete.
+        if (invalids.Any(m => m.ZugId <= 0))
+        {
+            logger.LogWarning(
+                "Mindestens eine Position ist keinem Zug zuzuordnen, die gesamte Nachricht wird verworfen.");
+
+            return [];
+        }
+
+        var invalidIds = invalids
+            .Select(m => m.ZugId).ToHashSet();
+
+        var result = relevants
+            .Where(m => !invalidIds.Contains(m.ZugId)).ToArray();
+
+        return result;
     }
 
     private void InitializePathSender()
@@ -275,7 +322,8 @@ public class Worker
 
         try
         {
-            var messages = JsonConvert.DeserializeObject<TrainPathMessage[]>(e.Content);
+            var received = JsonConvert.DeserializeObject<TrainPathMessage?[]>(e.Content);
+            var messages = GetValidMessages(received);
             var trainRuns = messageConverter.Convert(
                 messages: messages);
 
@@ -312,7 +360,7 @@ public class Worker
         }
     }
 
-    private void SendInitialPathes()
+    private async Task SendInitialPathesAsync()
     {
         var session = ebuefSession;
 
@@ -338,7 +386,7 @@ public class Worker
         if (isNewSession)
         {
             // The locations can change between sessions, so they are reloaded for every import.
-            var locationShortnames = Task.Run(() => GetLocationShortnamesAsync(senderSettings)).Result;
+            var locationShortnames = await GetLocationShortnamesAsync(senderSettings);
 
             trainPathSender.SetLocationShortnames(locationShortnames);
         }
@@ -350,7 +398,7 @@ public class Worker
 
         if (isNewSession)
         {
-            ImportInitialPathes(
+            await ImportInitialPathesAsync(
                 session: session,
                 sessionId: sessionId,
                 senderSettings: senderSettings);

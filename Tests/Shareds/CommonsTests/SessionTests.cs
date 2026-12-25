@@ -170,8 +170,8 @@ public class SessionTests
             host: default,
             port: default,
             retryTime: 30,
-            sessionStartPattern: "ZN SET DISPATCH",
-            sessionStatusPattern: "SESSION NEW STATUS $");
+            startPattern: "ZN SET DISPATCH",
+            statusPattern: "SESSION NEW STATUS $");
 
         var eventsSend = 0;
         sessionStateHandler.SessionChangedEvent += (o, e) =>

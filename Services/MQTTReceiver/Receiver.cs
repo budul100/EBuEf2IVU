@@ -204,7 +204,7 @@ public class Receiver
             if (logger.IsEnabled(LogLevel.Debug))
             {
                 logger.LogDebug(
-                    "MQTT receiver is subscribed on {address} (topic {topic}) for messages of type {type}.",
+                    "Der MQTT-Empfänger hat {address} (topic {topic}) für Nachrichten vom Typ {type} abonniert.",
                     address,
                     topic,
                     messageType);
@@ -215,7 +215,7 @@ public class Receiver
             // Without retry time, the retry policy does not log anything.
             logger.LogWarning(
                 exception,
-                "The connection to the MQTT broker {address} has been lost.",
+                "Die Verbindung zum MQTT-Broker {address} wurde unterbrochen.",
                 address);
 
             throw new IOException(

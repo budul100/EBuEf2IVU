@@ -252,6 +252,39 @@ public class WorkerTests
         Assert.True(wasCalled);
     }
 
+    [Theory]
+    [InlineData("\"zug_id\":\"1\",\"zugnummer\":\"5\"")]
+    [InlineData("\"zugnummer\":\"5\",\"betriebsstelle\":\"XAB\"")]
+    public async Task MessageReceived_InvalidPosition_AddsNoTrainRun(string invalidFields)
+    {
+        var trainPathSenderMock = new Mock<ITrainPathSender>();
+        var multicastReceiverMock = new Mock<IMulticastReceiver>();
+        var settingsPath = Path.GetFullPath(SettingsPath);
+
+        using var host = Host
+            .CreateDefaultBuilder()
+            .GetHostBuilder()
+            .ConfigureAppConfiguration((_, config) => config.ConfigureAppConfiguration(settingsPath))
+            .ConfigureServices(services =>
+            {
+                ConfigureServices(services, GetDatabaseConnectorMock(), GetStateHandlerMock(), multicastReceiverMock.Object, Mock.Of<IMQTTReceiver>());
+                services.AddSingleton(trainPathSenderMock.Object);
+            })
+            .Build();
+
+        await host.StartAsync(TestContext.Current.CancellationToken);
+
+        const string validFields = "\"zug_id\":\"1\",\"zugnummer\":\"5\",\"abfahrt_soll\":\"15:00\",\"betriebsstelle\":";
+        var content = $"[{{{validFields}\"XAB\"}},{{{validFields}\"XZO\"}},{{{invalidFields}}}]";
+        multicastReceiverMock.Raise(m => m.MessageReceivedEvent += null, new MessageReceivedArgs(content));
+
+        trainPathSenderMock.Verify(
+            s => s.Add(It.IsAny<IEnumerable<TrainRun>>()),
+            Times.Never);
+
+        await host.StopAsync(TestContext.Current.CancellationToken);
+    }
+
     #endregion Public Methods
 
     #region Private Methods
