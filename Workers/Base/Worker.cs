@@ -113,10 +113,13 @@ public abstract class Worker
         { }
         catch (Exception exception)
         {
-            logger.LogCritical(
-                exception: exception,
-                message: "The worker failed and the service is stopped: {message}",
-                exception.Message);
+            if (logger.IsEnabled(LogLevel.Critical))
+            {
+                logger.LogCritical(
+                    exception: exception,
+                    message: "The worker failed and the service is stopped: {message}",
+                    exception.Message);
+            }
 
             // A non-zero exit code marks the container as failed.
             Environment.ExitCode = 1;

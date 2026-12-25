@@ -153,6 +153,10 @@ public abstract class SenderBase(ILogger logger)
                 var relevants = errors?
                     .Where(e => e.Code != 0).ToArray();
 
+                var decoder = currentMessage.Vehicles.Count > 0
+                    ? currentMessage.Vehicles[0]
+                    : default;
+
                 if (relevants?.Length > 0)
                 {
                     if (logger.IsEnabled(LogLevel.Error))
@@ -162,18 +166,19 @@ public abstract class SenderBase(ILogger logger)
                             "(Zug: {trainNumber}, Betriebsstelle: {location}, Decoder: {decoder}): {message}.",
                             currentMessage.TripNumber,
                             currentMessage.StopArea,
-                            currentMessage.Vehicles.FirstOrDefault(),
+                            decoder,
                             relevants.Select(e => e.Message).Merge());
                     }
                 }
                 else if (logger.IsEnabled(LogLevel.Debug))
                 {
+
                     logger.LogDebug(
                         "Ist-Zeit-Nachricht wurde erfolgreich an IVU.rail gesendet " +
                         "(Zug: {trainNumber}, Betriebsstelle: {location}, Decoder: {decoder}).",
                         currentMessage.TripNumber,
                         currentMessage.StopArea,
-                        currentMessage.Vehicles.FirstOrDefault());
+                        decoder);
                 }
 
                 messagesQueue.TryDequeue(out _);
