@@ -196,19 +196,6 @@ public class Worker
         }
     }
 
-    private void InitializeRealtimeSender()
-    {
-        logger.LogInformation(
-            "Der Ist-Daten-Sender von EBuEf2IVUVehicle wird gestartet.");
-
-        var settings = config.GetRequiredSettings<RealtimeSenderSettings>(
-            RealtimeSenderSettings.SectionName);
-
-        ignorePrognosis = settings.IgnorePrognosis;
-
-        realtimeSender.Initialize(settings);
-    }
-
     // Never faults, so it may be started without awaiting it.
     private async Task HandleMessageAsync(string content)
     {
@@ -300,6 +287,19 @@ public class Worker
                     exception.Message);
             }
         }
+    }
+
+    private void InitializeRealtimeSender()
+    {
+        logger.LogInformation(
+            "Der Ist-Daten-Sender von EBuEf2IVUVehicle wird gestartet.");
+
+        var settings = config.GetRequiredSettings<RealtimeSenderSettings>(
+            RealtimeSenderSettings.SectionName);
+
+        ignorePrognosis = settings.IgnorePrognosis;
+
+        realtimeSender.Initialize(settings);
     }
 
     private void OnMessageReceived(object? sender, MessageReceivedArgs e)

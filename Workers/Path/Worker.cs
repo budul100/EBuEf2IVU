@@ -212,30 +212,6 @@ public class Worker
         }
     }
 
-    private async Task ImportInitialPathesAsync(EBuEfSession session, SessionId sessionId,
-        TrainPathSenderSettings senderSettings)
-    {
-        logger.LogInformation(
-            "Die initialen Zugtrassen werden importiert.");
-
-        var trainRuns = await databaseConnector.GetTrainRunsSessionAsync(
-            weekday: session.Wochentag,
-            preferPrognosis: senderSettings.PreferPrognosis);
-
-        if (trainRuns.AnyItem())
-        {
-            trainPathSender.Add(
-                trainRuns: trainRuns);
-
-            importedSession = sessionId;
-        }
-        else
-        {
-            logger.LogInformation(
-                "In der Datenbank sind keine Züge eingetragen.");
-        }
-    }
-
     // A train is rejected as a whole, a path with missing positions must not be sent to IVU.
     private TrainPathMessage[] GetValidMessages(TrainPathMessage?[]? messages)
     {
@@ -273,6 +249,30 @@ public class Worker
             .Where(m => !invalidIds.Contains(m.ZugId)).ToArray();
 
         return result;
+    }
+
+    private async Task ImportInitialPathesAsync(EBuEfSession session, SessionId sessionId,
+        TrainPathSenderSettings senderSettings)
+    {
+        logger.LogInformation(
+            "Die initialen Zugtrassen werden importiert.");
+
+        var trainRuns = await databaseConnector.GetTrainRunsSessionAsync(
+            weekday: session.Wochentag,
+            preferPrognosis: senderSettings.PreferPrognosis);
+
+        if (trainRuns.AnyItem())
+        {
+            trainPathSender.Add(
+                trainRuns: trainRuns);
+
+            importedSession = sessionId;
+        }
+        else
+        {
+            logger.LogInformation(
+                "In der Datenbank sind keine Züge eingetragen.");
+        }
     }
 
     private void InitializePathSender()

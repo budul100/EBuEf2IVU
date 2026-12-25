@@ -71,6 +71,33 @@ public abstract class Worker
 
     #region Protected Methods
 
+    // Never faults, so callers may start it without awaiting it.
+    protected async Task ApplySessionStateAsync(StateType stateType)
+    {
+        try
+        {
+            if (stateType == StateType.IsEnded)
+            {
+                CancelSession();
+            }
+
+            await HandleSessionStateAsync(stateType);
+        }
+        catch (OperationCanceledException)
+        { }
+        catch (Exception exception)
+        {
+            if (logger.IsEnabled(LogLevel.Error))
+            {
+                logger.LogError(
+                    exception,
+                    "Fehler beim Verarbeiten der Session-Änderung ({stateType}): {message}",
+                    stateType,
+                    exception.Message);
+            }
+        }
+    }
+
     // Runs connection setup and worker loop side by side, a failure in either one stops the host.
     protected override sealed async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -118,33 +145,6 @@ public abstract class Worker
             await failureSource.CancelAsync();
 
             throw;
-        }
-    }
-
-    // Never faults, so callers may start it without awaiting it.
-    protected async Task ApplySessionStateAsync(StateType stateType)
-    {
-        try
-        {
-            if (stateType == StateType.IsEnded)
-            {
-                CancelSession();
-            }
-
-            await HandleSessionStateAsync(stateType);
-        }
-        catch (OperationCanceledException)
-        { }
-        catch (Exception exception)
-        {
-            if (logger.IsEnabled(LogLevel.Error))
-            {
-                logger.LogError(
-                    exception,
-                    "Fehler beim Verarbeiten der Session-Änderung ({stateType}): {message}",
-                    stateType,
-                    exception.Message);
-            }
         }
     }
 
