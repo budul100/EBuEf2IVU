@@ -27,6 +27,24 @@ public class Worker(IConfiguration config, IStateHandler sessionStateHandler, ID
 
     #region Protected Methods
 
+    protected override async Task HandleSessionStateAsync(StateType stateType)
+    {
+        if (stateType == StateType.IsRunning)
+        {
+            await InitializeSessionAsync();
+
+            if (base.logger.IsEnabled(LogLevel.Debug))
+            {
+                base.logger.LogDebug(
+                    "Die EBuEf-DB wird für den Crew-Check alle {interval} Sekunden " +
+                    "nach Zügen im Zeitraum von -{minTime} und +{maxTime} abgefragt.",
+                    serviceInterval.TotalSeconds,
+                    queryDurationPast.ToString(@"hh\:mm"),
+                    queryDurationFuture.ToString(@"hh\:mm"));
+            }
+        }
+    }
+
     protected override async Task RunWorkerAsync(CancellationToken workerCancellationToken)
     {
         InitializeCrewChecker();
@@ -66,24 +84,6 @@ public class Worker(IConfiguration config, IStateHandler sessionStateHandler, ID
 
             base.logger.LogInformation(
                 "EBuEf2IVUCrew wird gestoppt.");
-        }
-    }
-
-    protected override async Task HandleSessionStateAsync(StateType stateType)
-    {
-        if (stateType == StateType.IsRunning)
-        {
-            await InitializeSessionAsync();
-
-            if (base.logger.IsEnabled(LogLevel.Debug))
-            {
-                base.logger.LogDebug(
-                    "Die EBuEf-DB wird für den Crew-Check alle {interval} Sekunden " +
-                    "nach Zügen im Zeitraum von -{minTime} und +{maxTime} abgefragt.",
-                    serviceInterval.TotalSeconds,
-                    queryDurationPast.ToString(@"hh\:mm"),
-                    queryDurationFuture.ToString(@"hh\:mm"));
-            }
         }
     }
 

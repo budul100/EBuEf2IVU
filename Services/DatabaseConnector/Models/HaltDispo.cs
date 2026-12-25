@@ -7,7 +7,7 @@ namespace EBuEf2IVU.Services.DatabaseConnector.Models;
 [Table("fahrplan_sessionfahrplan")]
 internal sealed class HaltDispo
 {
-    #region Public Properties
+#region Public Properties
 
 [Column("abfahrt_ist")]
     public TimeSpan? AbfahrtIst { get; set; }
@@ -64,5 +64,5 @@ internal sealed class HaltDispo
     [Column("zug_id")]
     public int ZugID { get; set; }
 
-    #endregion Public Properties
+#endregion Public Properties
 }

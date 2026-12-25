@@ -69,17 +69,6 @@ public abstract class Worker
 
     #region Protected Methods
 
-    protected CancellationToken GetSessionCancellationToken(CancellationToken workerCancellationToken)
-    {
-        var previousSource = sessionCancellationTokenSource;
-
-        sessionCancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(workerCancellationToken);
-
-        previousSource?.Dispose();
-
-        return sessionCancellationTokenSource.Token;
-    }
-
     // Runs connection setup and worker loop side by side, a failure in either one stops the host.
     protected override sealed async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -128,6 +117,17 @@ public abstract class Worker
 
             throw;
         }
+    }
+
+    protected CancellationToken GetSessionCancellationToken(CancellationToken workerCancellationToken)
+    {
+        var previousSource = sessionCancellationTokenSource;
+
+        sessionCancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(workerCancellationToken);
+
+        previousSource?.Dispose();
+
+        return sessionCancellationTokenSource.Token;
     }
 
     protected abstract Task HandleSessionStateAsync(StateType stateType);

@@ -62,20 +62,6 @@ internal static class Program
         }
     }
 
-    private static IRealtimeSender CreateRealtimeSender(IServiceProvider provider)
-    {
-        var settings = provider
-            .GetRequiredService<IConfiguration>()
-            .GetSection(RealtimeSenderSettings.SectionName)
-            .Get<RealtimeSenderSettings>();
-
-        IRealtimeSender result = settings?.UseInterfaceServer == true
-            ? ActivatorUtilities.CreateInstance<Services.RealtimeSender.InterfaceServerSender>(provider)
-            : ActivatorUtilities.CreateInstance<Services.RealtimeSender.AppServerSender>(provider);
-
-        return result;
-    }
-
     private static IHostBuilder CreateHostBuilder(string[] args)
     {
         var options = default(CommandLineArgs);
@@ -93,6 +79,20 @@ internal static class Program
             .ConfigureAppConfiguration((config) => config.ConfigureAppConfiguration(settingsPath))
             .ConfigureServices((config) => ConfigureServices(config, serviceType))
             .UseSerilog((hostingContext, loggerConfiguration) => hostingContext.GetSerilogConfiguration(loggerConfiguration));
+
+        return result;
+    }
+
+    private static IRealtimeSender CreateRealtimeSender(IServiceProvider provider)
+    {
+        var settings = provider
+            .GetRequiredService<IConfiguration>()
+            .GetSection(RealtimeSenderSettings.SectionName)
+            .Get<RealtimeSenderSettings>();
+
+        IRealtimeSender result = settings?.UseInterfaceServer == true
+            ? ActivatorUtilities.CreateInstance<Services.RealtimeSender.InterfaceServerSender>(provider)
+            : ActivatorUtilities.CreateInstance<Services.RealtimeSender.AppServerSender>(provider);
 
         return result;
     }

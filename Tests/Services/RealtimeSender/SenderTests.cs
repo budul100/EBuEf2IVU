@@ -88,6 +88,48 @@ public class SenderTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_InterfaceServer_SendsRealtimeInfoToClient()
+    {
+        var sent = new TaskCompletionSource<RealtimeSenderIS.importRealTimeInfoRequest>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+
+        var clientMock = new Mock<RealtimeSenderIS.RealTimeInformationImportFacade>();
+
+        clientMock
+            .Setup(c => c.importRealTimeInfoAsync(It.IsAny<RealtimeSenderIS.importRealTimeInfoRequest>()))
+            .Callback<RealtimeSenderIS.importRealTimeInfoRequest>(r => sent.TrySetResult(r))
+            .ReturnsAsync(new RealtimeSenderIS.importRealTimeInfoResponse([]));
+
+        var sender = new InterfaceServerSender(GetLoggerMock<InterfaceServerSender>().Object);
+        sender.Initialize(GetSettings());
+        sender.SetClient(clientMock.Object);
+        sender.SetSession(
+            ivuDatum: new DateTime(2024, 01, 11),
+            sessionStart: TimeSpan.FromHours(10));
+
+        using var cancellationTokenSource = new CancellationTokenSource();
+
+        var task = sender.ExecuteAsync(cancellationTokenSource.Token);
+
+        sender.Add(GetTrainLeg());
+
+        var request = await sent.Task.WaitAsync(
+            TimeSpan.FromSeconds(5),
+            TestContext.Current.CancellationToken);
+
+        await cancellationTokenSource.CancelAsync();
+
+        await task.WaitAsync(
+            TimeSpan.FromSeconds(5),
+            TestContext.Current.CancellationToken);
+
+        var message = Assert.Single(request.importRealTimeInfo);
+
+        Assert.Equal("123", message.tripNumber);
+        Assert.Equal("1234", Assert.Single(message.vehicles).number);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_TrainLeg_SendsRealtimeInfoToChannel()
     {
         var sentRequest = default(importRealTimeInfo);
@@ -137,48 +179,6 @@ public class SenderTests
         Assert.False(errorLogged.Task.IsCompleted);
 
         channelMock.Verify(c => c.Dispose(), Times.Once);
-    }
-
-    [Fact]
-    public async Task ExecuteAsync_InterfaceServer_SendsRealtimeInfoToClient()
-    {
-        var sent = new TaskCompletionSource<RealtimeSenderIS.importRealTimeInfoRequest>(
-            TaskCreationOptions.RunContinuationsAsynchronously);
-
-        var clientMock = new Mock<RealtimeSenderIS.RealTimeInformationImportFacade>();
-
-        clientMock
-            .Setup(c => c.importRealTimeInfoAsync(It.IsAny<RealtimeSenderIS.importRealTimeInfoRequest>()))
-            .Callback<RealtimeSenderIS.importRealTimeInfoRequest>(r => sent.TrySetResult(r))
-            .ReturnsAsync(new RealtimeSenderIS.importRealTimeInfoResponse([]));
-
-        var sender = new InterfaceServerSender(GetLoggerMock<InterfaceServerSender>().Object);
-        sender.Initialize(GetSettings());
-        sender.SetClient(clientMock.Object);
-        sender.SetSession(
-            ivuDatum: new DateTime(2024, 01, 11),
-            sessionStart: TimeSpan.FromHours(10));
-
-        using var cancellationTokenSource = new CancellationTokenSource();
-
-        var task = sender.ExecuteAsync(cancellationTokenSource.Token);
-
-        sender.Add(GetTrainLeg());
-
-        var request = await sent.Task.WaitAsync(
-            TimeSpan.FromSeconds(5),
-            TestContext.Current.CancellationToken);
-
-        await cancellationTokenSource.CancelAsync();
-
-        await task.WaitAsync(
-            TimeSpan.FromSeconds(5),
-            TestContext.Current.CancellationToken);
-
-        var message = Assert.Single(request.importRealTimeInfo);
-
-        Assert.Equal("123", message.tripNumber);
-        Assert.Equal("1234", Assert.Single(message.vehicles).number);
     }
 
     #endregion Public Methods

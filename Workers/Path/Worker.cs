@@ -56,6 +56,29 @@ public class Worker
 
     #region Protected Methods
 
+    protected override async Task HandleSessionStateAsync(StateType stateType)
+    {
+        // A preparation after a running or paused session is a restart, even without an "ended" telegram.
+        var isRestart = stateType == StateType.InPreparation
+            && (previousStateType == StateType.IsRunning || previousStateType == StateType.IsPaused);
+        previousStateType = stateType;
+
+        if (stateType == StateType.IsEnded || isRestart)
+        {
+            importedSession = default;
+        }
+
+        if (stateType == StateType.InPreparation || stateType == StateType.IsRunning)
+        {
+            await InitializeSessionAsync();
+
+            lock (initializationLock)
+            {
+                SendInitialPathes();
+            }
+        }
+    }
+
     protected override async Task RunWorkerAsync(CancellationToken workerCancellationToken)
     {
         var pathReceiver = GetPathReceiver();
@@ -100,29 +123,6 @@ public class Worker
 
             logger.LogInformation(
                 "EBuEf2IVUPath wird gestoppt.");
-        }
-    }
-
-    protected override async Task HandleSessionStateAsync(StateType stateType)
-    {
-        // A preparation after a running or paused session is a restart, even without an "ended" telegram.
-        var isRestart = stateType == StateType.InPreparation
-            && (previousStateType == StateType.IsRunning || previousStateType == StateType.IsPaused);
-        previousStateType = stateType;
-
-        if (stateType == StateType.IsEnded || isRestart)
-        {
-            importedSession = default;
-        }
-
-        if (stateType == StateType.InPreparation || stateType == StateType.IsRunning)
-        {
-            await InitializeSessionAsync();
-
-            lock (initializationLock)
-            {
-                SendInitialPathes();
-            }
         }
     }
 
