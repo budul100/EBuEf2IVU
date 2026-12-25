@@ -59,7 +59,18 @@ Die Zugangsdaten werden über Umgebungsvariablen gesetzt, sie haben Vorrang vor 
 | `IVU_APPSERVER_USER` | IVU-Benutzer (optional) | `IVU_<WORKER>_USER` |
 | `IVU_APPSERVER_PASSWORD` | IVU-Passwort | `IVU_<WORKER>_PASSWORD` |
 
-`<WORKER>` ist `CREW`, `PATH` oder `VEHICLE`. Für Docker Compose `.env.example` nach `.env` kopieren und ausfüllen. Der Service-Test von `Build.ps1` liest `.env` nicht, er übernimmt `MYSQL_STD_*` und `IVU_<WORKER>_*` aus der Umgebung der PowerShell-Sitzung. Ohne Docker (Visual Studio, `dotnet run`, `dotnet test`) die Variablen im Container-Namen als Umgebungsvariablen des Benutzers setzen.
+`<WORKER>` ist `CREW`, `PATH` oder `VEHICLE`. Für Docker Compose `.env.example` nach `.env` kopieren und ausfüllen. Der Service-Test von `Build.ps1` liest `.env` nicht, er übernimmt `MYSQL_STD_*` und `IVU_<WORKER>_*` aus der Umgebung der PowerShell-Sitzung. `dotnet test` liest die Variablen mit den Container-Namen aus der Umgebung, die Datenbanktests zusätzlich die User Secrets (siehe unten).
+
+Lokal (Visual Studio, `dotnet run`) eignen sich User Secrets des Projekts `Host` ("Benutzergeheimnisse verwalten"). Sie überschreiben die Settings-Datei, Umgebungsvariablen haben weiterhin Vorrang:
+
+```json
+{
+  "EBuEfDBConnector:ConnectionString": "SERVER=db.ebuef;PORT=3306;DATABASE=ebuef_fahrplan;UID=ebuef2ivucore;PASSWORD=<password>;SslMode=none;",
+  "CrewChecker:Password": "<password>",
+  "TrainPathSender:Password": "<password>",
+  "RealtimeSender:Password": "<password>"
+}
+```
 
 Sind zusätzlich `MYSQL_STD_HOST` und `MYSQL_STD_DBNAME` sowie Benutzer und Passwort gesetzt, wird der Connection-String vollständig aus den vier Variablen gebildet.
 
@@ -132,7 +143,7 @@ dotnet build EBuEf2IVU.slnx
 dotnet test --solution EBuEf2IVU.slnx
 ```
 
-Die Tests laufen mit xUnit v3 auf Microsoft.Testing.Platform (Runner in `global.json`). Tests mit Datenbank oder MQTT-Broker lesen ihre Einstellungen aus der jeweiligen `Tests.xml` im Testprojekt. Das Datenbankpasswort kommt aus `MYSQL_STD_PASSWORD`, ohne Passwort werden die Datenbanktests übersprungen.
+Die Tests laufen mit xUnit v3 auf Microsoft.Testing.Platform (Runner in `global.json`). Tests mit Datenbank oder MQTT-Broker lesen ihre Einstellungen aus der jeweiligen `Tests.xml` im Testprojekt. Das Datenbankpasswort kommt aus den User Secrets des Projekts `Host` (`EBuEfDBConnector:ConnectionString`) oder aus `MYSQL_STD_PASSWORD`, ohne Passwort werden die Datenbanktests übersprungen.
 Tests, die eine laufende Fahrplan-Session in der Test-Datenbank voraussetzen (Status in Vorbereitung, laufend oder pausiert), werden übersprungen, wenn keine vorhanden ist.
 
 ## License

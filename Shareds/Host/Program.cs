@@ -30,6 +30,17 @@ internal static class Program
 
     #region Private Methods
 
+    private static void ConfigureConfiguration(IConfigurationBuilder config, string settingsPath)
+    {
+        config.ConfigureAppConfiguration(settingsPath);
+
+        // Added after the settings file, so that local secrets override its values in every environment.
+        config.AddUserSecrets(
+            assembly: typeof(Program).Assembly,
+            optional: true,
+            reloadOnChange: true);
+    }
+
     private static void ConfigureServices(IServiceCollection services, ServiceType? serviceType)
     {
         services.AddTransient<IMulticastReceiver, Services.MulticastReceiver.Receiver>();
@@ -76,7 +87,9 @@ internal static class Program
         var result = Microsoft.Extensions.Hosting.Host
             .CreateDefaultBuilder()
             .GetHostBuilder()
-            .ConfigureAppConfiguration((config) => config.ConfigureAppConfiguration(settingsPath))
+            .ConfigureAppConfiguration((config) => ConfigureConfiguration(
+                config: config,
+                settingsPath: settingsPath))
             .ConfigureServices((config) => ConfigureServices(config, serviceType))
             .UseSerilog((hostingContext, loggerConfiguration) => hostingContext.GetSerilogConfiguration(loggerConfiguration));
 

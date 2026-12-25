@@ -22,7 +22,7 @@ public class ConnectorTests
 {
     #region Private Fields
 
-    private const string NoPasswordMessage = "No database password, set MYSQL_STD_PASSWORD.";
+    private const string NoPasswordMessage = "No database password, set the user secrets of the Host project or MYSQL_STD_PASSWORD.";
     private const string SettingsPath = "../../../Tests.xml";
 
     private readonly CancellationTokenSource cancellationTokenSource;
@@ -40,6 +40,10 @@ public class ConnectorTests
         configBuilder.AddXmlFile(
             path: path,
             optional: false,
+            reloadOnChange: false);
+        configBuilder.AddUserSecrets(
+            assembly: typeof(ConnectorTests).Assembly,
+            optional: true,
             reloadOnChange: false);
 
         config = configBuilder.Build();

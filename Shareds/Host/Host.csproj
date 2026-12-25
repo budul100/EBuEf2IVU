@@ -6,6 +6,7 @@
     <AssemblyVersion>$(Version)</AssemblyVersion>
     <AssemblyName>ebuef2ivu</AssemblyName>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <UserSecretsId>a9896f02-84f9-4b32-b070-437a21bc5982</UserSecretsId>
     <RootNamespace>EBuEf2IVU.Shareds.$(MSBuildProjectName.Replace(" ", ""))</RootNamespace>
   </PropertyGroup>
   <ItemGroup>

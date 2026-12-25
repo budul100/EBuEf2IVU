@@ -25,7 +25,7 @@ public class SessionTests
 {
     #region Private Fields
 
-    private const string NoPasswordMessage = "No database password, set MYSQL_STD_PASSWORD.";
+    private const string NoPasswordMessage = "No database password, set the user secrets of the Host project or MYSQL_STD_PASSWORD.";
     private const string NoSessionMessage = "No session in the state InPreparation, IsRunning or IsPaused found in the test database.";
 
     private readonly CancellationTokenSource cancellationTokenSource;
@@ -43,6 +43,10 @@ public class SessionTests
         configBuilder.AddXmlFile(
             path: path,
             optional: false,
+            reloadOnChange: false);
+        configBuilder.AddUserSecrets(
+            assembly: typeof(SessionTests).Assembly,
+            optional: true,
             reloadOnChange: false);
 
         config = configBuilder.Build();

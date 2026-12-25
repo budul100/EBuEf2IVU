@@ -5,6 +5,8 @@
 		<IsPackable>false</IsPackable>
 		<OutputType>Exe</OutputType>
 		<IsTestProject>true</IsTestProject>
+		<!-- Shared with the Host project, the database tests read its user secrets -->
+		<UserSecretsId>a9896f02-84f9-4b32-b070-437a21bc5982</UserSecretsId>
 		<TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
 	</PropertyGroup>
 	
